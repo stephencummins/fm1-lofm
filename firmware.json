@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "lofm",
+  "name": "LoFM-1",
+  "author": "Stephen Cummins",
+  "license": "GPL-3.0-only",
+  "tagline": "Lofi from a worn record: put the needle down",
+  "description": "A lofi record player for the FM-1. A small band plays a tune onto a worn record, with quiet drums and a bass behind it; the knobs are the filter, the wobble and the dust.",
+  "tags": ["generative", "sampler"],
+  "source": "https://github.com/stephencummins/fm1-lofm",
+  "hardware": {
+    "models": ["FM-1"],
+    "flash": ["856014", "B36014"],
+    "features": ["usb-audio-in", "usb-audio-out", "screen-reader"]
+  },
+  "credits": "LoFM-1 is built on fm1-base by Charles Vestal and felucca-bsp, which come from Felucca by Leo Kuroshita, Hügelton Instruments. Its drums are Karoryfer Samples' Big Rusty Drums and its piano and bells are from Versilian Studios' VCSL (both CC0 1.0)."
+}

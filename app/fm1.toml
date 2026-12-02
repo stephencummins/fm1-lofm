@@ -1,0 +1,21 @@
+# LoFM-1's build settings (base/tools/build.py)
+name = "lofm"                  # APP_NAME is in app.h; this names the build's files
+id_prefix = "FM-1_357"         # PROVISIONAL: check the hub's list for a free number before anything is released
+usb_manufacturer = "lofm"
+title = "LoFM-1"               # the name people see
+usb_product = "LOFM-1 FM-1"
+o2 = ["core/*.c"]              # the core (app/core is a link to ../core): the music, no hardware in it
+include = ["core"]
+ram_layout = "packed"          # one SRAM budget: the record's ring will need more than the fixed pool gives
+words = "words.tsv"
+ble = false
+ble_central = false
+companion = false
+lcd_panel = true               # the FM-1 panel's own voltages and gamma at start-up: without them the screen is pale
+tagline = "Lofi from a worn record: put the needle down"
+repo = "https://github.com/stephencummins/fm1-lofm"
+licence = "GPL-3.0-only"
+credits = "LoFM-1 is built on fm1-base by Charles Vestal and felucca-bsp, which come from Felucca by Leo Kuroshita, Hügelton Instruments. Its drums are Karoryfer Samples' Big Rusty Drums and its piano and bells are from Versilian Studios' VCSL (both CC0 1.0)."
+author = "Stephen Cummins"
+description = "A lofi record player for the FM-1. A small band plays a tune onto a worn record, with quiet drums and a bass behind it; the knobs are the filter, the wobble and the dust."
+tags = ["generative", "sampler"]

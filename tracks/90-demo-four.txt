@@ -1,0 +1,25 @@
+# A loop of LoFM-1's own, to try the sound with: hip-hop leaning, on the electric piano.
+name    DEMO IN FOUR
+credit  LoFM-1
+bar     16
+tempo   78
+swing   60
+kit     sticks
+keys    ep
+loop    loop
+
+beat alone
+  comp  7.....5.........
+
+beat main
+  kick  6......3..5.....
+  snare ....r..2....r...
+  hat   R.2.4.2.R.2.4.3.
+  comp  7.....5.........
+  bass  R.......5.....a.
+
+section in beat alone parts keys tune
+  chords Dm9 | G13 | Cmaj9 | A7#5
+  tune   -:8 A4:4 C5:4 | -:4 B4:6 -:6 | D5:6 B4:6 G4:4 | -:8 F4:8
+
+section loop like in beat main parts all

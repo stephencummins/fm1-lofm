@@ -1,0 +1,26 @@
+# A loop of LoFM-1's own in three: jazz leaning, brushes, on the piano.
+name    DEMO IN THREE
+credit  LoFM-1
+bar     12
+tempo   54
+swing   56
+kit     brushes
+keys    piano
+loop    loop
+
+beat alone
+  comp  7.....5.....
+
+beat main
+  kick  5.........3.
+  snare s.....4...2.
+  hat   R.2.2.R.2.3.
+  foot  ......4.....
+  comp  7.....5.....
+  bass  R.....5...a.
+
+section in beat alone parts keys tune
+  chords Dm9 | G13 | Cmaj9 | A7#5
+  tune   -:6 A4:4 C5:2 | B4:6 -:6 | -:6 D5:2 B4:2 G4:2 | F4:8 -:4
+
+section loop like in beat main parts all

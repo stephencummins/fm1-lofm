@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# LoFM-1's words for a screen reader (fm1-reader): the text sent <TAB> what to say.
+# url: https://lofm.stephen8n.com/words/
+LOFM-1	lo F M one
+LOFM-1.	lo F M one.
+PLAYING	playing
+STOPPED	stopped
+SAVED	saved
+FILTER	filter
+WOBBLE	wobble
+DUST	dust
+CHOP	chop
+DEMO IN FOUR	demo in four
+DEMO IN THREE	demo in three
+IN THE BLEAK MIDWINTER	in the bleak midwinter

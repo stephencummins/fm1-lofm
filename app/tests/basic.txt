@@ -1,0 +1,51 @@
+# LoFM-1 in the host simulator: ./build.sh --host, then
+#   app/build/host/lofm_host app/tests/basic.txt app/build/host
+wait 600
+expect track 0
+expect playing 0
+shot boot.png
+# PLAY: the needle down, and the bars go by
+tap PLAY
+wait 30
+expect playing 1
+wav play.wav
+wait 9000
+expect bar 2
+shot playing.png
+wavstop
+# the knobs: FILTER goes both ways from the middle, the others stop at their ends
+turn K1 -6
+wait 30
+expect filter -6
+turn K1 40
+wait 30
+expect filter 20
+turn K2 -30
+wait 30
+expect wobble 0
+turn K3 5
+wait 30
+expect dust 12
+expect dirty 1
+shot knobs.png
+# SAVE keeps the knobs; the record does not come back, the needle is up at switch-on
+tap SAVE
+wait 30
+expect dirty 0
+expect store_writes 1
+# PRESET: the next record, from its start; and round to the first again
+turn PRESET 1
+wait 2500
+expect track 1
+expect bar 0
+turn PRESET 2
+wait 30
+expect track 0
+tap PLAY
+wait 30
+expect playing 0
+reboot
+wait 600
+expect filter 20
+expect dust 12
+expect playing 0

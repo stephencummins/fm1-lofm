@@ -1,0 +1,253 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+"""Makes core/lf_tracks.c from tracks/*.txt (in file-name order). The format is in tracks/README.md.
+It refuses a track that does not add up: a bar of the wrong length, a chord it cannot spell, a pattern too short.
+Usage: python3 tools/track.py [--check]"""
+import glob, os, re, sys
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+PC = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+# a chord's notes for the keys, as steps above its root, in the order they stack. The ninths and thirteenths leave
+# the root to the bass.
+QUALITY = {
+    "": (0, 4, 7), "m": (0, 3, 7), "6": (0, 4, 7, 9), "m6": (0, 3, 7, 9), "69": (4, 7, 9, 2),
+    "maj7": (0, 4, 7, 11), "m7": (0, 3, 7, 10), "7": (0, 4, 7, 10), "maj9": (4, 7, 11, 2), "m9": (3, 7, 10, 2),
+    "9": (4, 7, 10, 2), "13": (10, 2, 4, 9), "7b9": (4, 7, 10, 1), "7#5": (10, 4, 8), "dim": (0, 3, 6),
+    "dim7": (0, 3, 6, 9), "m7b5": (0, 3, 6, 10), "sus4": (0, 5, 7), "sus2": (0, 2, 7), "7sus4": (0, 5, 7, 10),
+    "add9": (0, 4, 7, 2),
+}
+PARTS = {"keys": 1, "bass": 2, "drums": 4, "tune": 8, "bells": 16, "all": 31}
+PATTERN = {"kick": "123456789", "snare": "123456789rs", "hat": "123456789oR", "foot": "123456789",
+           "comp": "123456789", "bass": "R5oa"}
+
+
+class Bad(Exception):
+    pass
+
+
+def pc_of(name):
+    m = re.fullmatch(r"([A-G])([#b]?)", name)
+    if not m:
+        raise Bad(f"'{name}' is not a note name")
+    return (PC[m.group(1)] + {"": 0, "#": 1, "b": -1}[m.group(2)]) % 12
+
+
+def chord(sym, low):
+    """-> (the bass's note, the keys' notes): the keys' notes stacked upward from `low`, in the turn of the chord
+    that sits nearest the middle of the keys' range"""
+    m = re.fullmatch(r"([A-G][#b]?)([^/]*)(?:/([A-G][#b]?))?", sym)
+    if not m or m.group(2) not in QUALITY:
+        raise Bad(f"'{sym}' is not a chord this knows (it knows: {' '.join(q or 'major' for q in QUALITY)})")
+    root, tones = pc_of(m.group(1)), QUALITY[m.group(2)]
+    best = None
+    for turn in range(len(tones)):
+        notes, at = [], low
+        for t in tones[turn:] + tones[:turn]:
+            n = at + ((root + t - at) % 12)
+            notes.append(n)
+            at = n + 1
+        score = abs((notes[0] + notes[-1]) / 2 - (low + 6))
+        if best is None or score < best[0]:
+            best = (score, notes)
+    b = pc_of(m.group(3)) if m.group(3) else root
+    return 33 + ((b - 33) % 12), best[1]
+
+
+def notes(text, steps, what):
+    """'A4:6 Bb4:2 -:8 | ...' -> [(at, note, len, vel)], and how many bars"""
+    out, bars = [], [b for b in text.split("|")]
+    if bars and not bars[-1].strip():
+        bars.pop()
+    for bi, b in enumerate(bars):
+        at = 0
+        for tok in b.split():
+            m = re.fullmatch(r"(?:([A-G][#b]?)(-?\d)|-):(\d+)(?:@([1-9]))?", tok)
+            if not m:
+                raise Bad(f"{what}, bar {bi + 1}: '{tok}' is not NOTE:STEPS (as A4:6, Bb4:2@7, or -:4 for a rest)")
+            ln = int(m.group(3))
+            if m.group(1):
+                n = pc_of(m.group(1)) + 12 * (int(m.group(2)) + 1)
+                if not 21 <= n <= 108 or not 1 <= ln <= 255:
+                    raise Bad(f"{what}, bar {bi + 1}: '{tok}' is out of range")
+                out.append((bi * steps + at, n, ln, int(m.group(4) or 6)))
+            at += ln
+        if at != steps:
+            raise Bad(f"{what}, bar {bi + 1} is {at} steps long, not {steps}")
+    return out, len(bars)
+
+
+def parse(path):
+    t = {"name": None, "credit": "", "bar": 16, "tempo": 76.0, "swing": 58.0, "kit": "sticks", "keys": "piano",
+         "voice": 52, "loop": None, "beats": {}, "sections": []}
+    cur, where = None, ""
+    for ln, raw in enumerate(open(path), 1):
+        line = "" if raw.lstrip().startswith("#") else re.sub(r"\s#\s.*$", "", raw).rstrip()   # (a sharp is not a comment)
+        if not line.strip():
+            continue
+        try:
+            key, _, rest = line.strip().partition(" ")
+            rest = rest.strip()
+            if not line[0].isspace():
+                cur = None
+                if key in ("name", "credit", "kit", "keys", "loop"):
+                    t[key] = rest
+                elif key in ("bar", "voice"):
+                    t[key] = int(rest)
+                elif key in ("tempo", "swing"):
+                    t[key] = float(rest)
+                elif key == "beat":
+                    cur = t["beats"][rest] = {"_kind": "beat"}
+                elif key == "section":
+                    w = rest.split()
+                    cur = {"_kind": "section", "name": w[0], "beat": None, "parts": 31, "chords": "", "tune": "", "bells": ""}
+                    i = 1
+                    while i < len(w):
+                        if w[i] == "like":
+                            src = next((s for s in t["sections"] if s["name"] == w[i + 1]), None)
+                            if not src:
+                                raise Bad(f"section '{w[i + 1]}' is not written yet")
+                            cur.update({k: src[k] for k in ("beat", "parts", "chords", "tune", "bells")})
+                            i += 2
+                        elif w[i] == "beat":
+                            cur["beat"] = w[i + 1]
+                            i += 2
+                        elif w[i] == "parts":
+                            cur["parts"] = 0
+                            i += 1
+                            while i < len(w) and w[i] in PARTS:
+                                cur["parts"] |= PARTS[w[i]]
+                                i += 1
+                        else:
+                            raise Bad(f"'{w[i]}' is not 'like', 'beat' or 'parts'")
+                    t["sections"].append(cur)
+                else:
+                    raise Bad(f"'{key}' is not a setting, 'beat' or 'section'")
+            elif cur is None:
+                raise Bad("an indented line outside a beat or a section")
+            elif cur["_kind"] == "beat":
+                if key not in PATTERN:
+                    raise Bad(f"'{key}' is not a beat's line ({' '.join(PATTERN)})")
+                cur[key] = rest
+            else:
+                if key not in ("chords", "tune", "bells"):
+                    raise Bad(f"'{key}' is not a section's line (chords, tune, bells)")
+                if key in ("tune", "bells") and cur.get("_own_" + key) is None:
+                    cur[key] = ""            # a copied section's line is replaced, not added to
+                    cur["_own_" + key] = 1
+                if key == "chords" and cur.get("_own_chords") is None:
+                    cur["chords"] = ""
+                    cur["_own_chords"] = 1
+                cur[key] += (" | " if cur[key].strip() and not cur[key].rstrip().endswith("|") else " ") + rest   # a new line is a new bar
+        except (Bad, ValueError, IndexError) as e:
+            raise Bad(f"{os.path.basename(path)}:{ln}: {e}")
+    return t
+
+
+def build(path):
+    t, base = parse(path), os.path.basename(path)
+    steps = t["bar"]
+    try:
+        if not t["name"]:
+            raise Bad("no name")
+        if steps not in (12, 16):
+            raise Bad("bar must be 16 (four beats) or 12 (two beats of three)")
+        if t["kit"] not in ("sticks", "brushes") or t["keys"] not in ("piano", "ep"):
+            raise Bad("kit is sticks or brushes; keys is piano or ep")
+        if not 40 <= t["tempo"] <= 200 or not 50 <= t["swing"] <= 70:
+            raise Bad("tempo is 40..200, swing 50..70")
+        if not t["beats"] or not t["sections"]:
+            raise Bad("a track needs a beat and a section")
+        beats = list(t["beats"])
+        for name, b in t["beats"].items():
+            for k, ok in PATTERN.items():
+                p = b.setdefault(k, "." * steps)
+                if len(p) != steps or any(c not in ok + "." for c in p):
+                    raise Bad(f"beat {name}: {k} '{p}' must be {steps} of '{ok}' or '.'")
+        secs = []
+        for s in t["sections"]:
+            what = f"section {s['name']}"
+            if s["beat"] is None:
+                s["beat"] = beats[0]
+            if s["beat"] not in t["beats"]:
+                raise Bad(f"{what}: no beat called '{s['beat']}'")
+            ch, last = [], None
+            bars = [b.split() for b in s["chords"].split("|")]
+            if bars and not bars[-1]:
+                bars.pop()
+            for bi, b in enumerate(bars):
+                if len(b) not in (1, 2):
+                    raise Bad(f"{what}, bar {bi + 1}: one chord or two, not {len(b)}")
+                for sym in (b if len(b) == 2 else b * 2):
+                    if sym == "%":
+                        if last is None:
+                            raise Bad(f"{what}: '%' with no chord before it")
+                    else:
+                        last = chord(sym, t["voice"])
+                    ch.append(last)
+            if not 1 <= len(bars) <= 64:
+                raise Bad(f"{what}: {len(bars)} bars of chords (1..64)")
+            tune, tb = notes(s["tune"], steps, what + " tune")
+            bell, bb = notes(s["bells"], steps, what + " bells")
+            if tb > len(bars) or bb > len(bars):
+                raise Bad(f"{what}: {max(tb, bb)} bars of notes over {len(bars)} bars of chords")
+            secs.append((s, len(bars), ch, tune, bell))
+        loop = 0
+        if t["loop"]:
+            names = [s["name"] for s in t["sections"]]
+            if t["loop"] not in names:
+                raise Bad(f"loop: no section called '{t['loop']}'")
+            loop = names.index(t["loop"])
+    except Bad as e:
+        raise Bad(f"{base}: {e}" if not str(e).startswith(base) else str(e))
+    return t, beats, secs, loop
+
+
+def emit(tracks):
+    o = ["/* SPDX-License-Identifier: GPL-3.0-only */", "/* Made by tools/track.py from the files in tracks/: do not edit. */",
+         '#include "lofm.h"', ""]
+    for ti, (t, beats, secs, loop) in enumerate(tracks):
+        p = f"t{ti}"
+        o.append(f"/* {t['name']} */")
+        o.append(f"static const LfBeat {p}_beat[] = {{")
+        for b in beats:
+            bb = t["beats"][b]
+            o.append("    { " + ", ".join(f'"{bb[k]}"' for k in ("kick", "snare", "hat", "foot", "comp", "bass")) + f" }},   /* {b} */")
+        o.append("};")
+        for si, (s, bars, ch, tune, bell) in enumerate(secs):
+            o.append(f"static const LfChord {p}_c{si}[] = {{ " + ", ".join(
+                "{ %d, { %s } }" % (r, ", ".join(str(n) for n in (ns + [0] * 4)[:4])) for r, ns in ch) + " };")
+            for nm, arr in (("n", tune), ("b", bell)):
+                if arr:
+                    o.append(f"static const LfNote {p}_{nm}{si}[] = {{ " + ", ".join("{ %d, %d, %d, %d }" % x for x in arr) + " };")
+        o.append(f"static const LfSection {p}_sec[] = {{")
+        for si, (s, bars, ch, tune, bell) in enumerate(secs):
+            o.append(f"    {{ {bars}, {beats.index(s['beat'])}, {s['parts']}, {p}_c{si}, "
+                     + (f"{p}_n{si}, {len(tune)}, " if tune else "0, 0, ") + (f"{p}_b{si}, {len(bell)}" if bell else "0, 0")
+                     + f" }},   /* {s['name']} */")
+        o.append("};")
+        esc = lambda x: x.replace("\\", "\\\\").replace('"', '\\"')
+        o.append(f'static const LfTrack {p} = {{ "{esc(t["name"])}", "{esc(t["credit"])}", {t["bar"]}, '
+                 f'LF_KIT_{t["kit"].upper()}, LF_KEYS_{t["keys"].upper()}, {len(secs)}, {loop}, '
+                 f'{t["tempo"]:.1f}f, {t["swing"] / 100:.3f}f, {p}_beat, {p}_sec }};')
+        o.append("")
+    o.append("const LfTrack *const lf_tracks[] = { " + ", ".join(f"&t{i}" for i in range(len(tracks))) + " };")
+    o.append(f"const int lf_ntracks = {len(tracks)};")
+    return "\n".join(o) + "\n"
+
+
+def main():
+    files = sorted(glob.glob(os.path.join(ROOT, "tracks", "*.txt")))
+    try:
+        tracks = [build(f) for f in files]
+    except Bad as e:
+        sys.exit(f"track.py: {e}")
+    if "--check" not in sys.argv:
+        open(os.path.join(ROOT, "core", "lf_tracks.c"), "w").write(emit(tracks))
+    for f, (t, beats, secs, loop) in zip(files, tracks):
+        bars = sum(s[1] for s in secs)
+        secs_long = bars * (4 if t["bar"] == 16 else 2) * 60 / t["tempo"]
+        print(f"  {os.path.basename(f):22} {t['name']:26} {bars:3} bars, {secs_long:5.0f} s, {len(secs)} sections, back to '{secs[loop][0]['name']}'")
+
+
+if __name__ == "__main__":
+    main()

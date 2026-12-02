@@ -1,0 +1,46 @@
+# LoFM-1
+
+A lofi record player for the M-VAVE FM-1. A small band plays a tune onto a worn record (wow, flutter, crackle,
+a narrow band, 8 bits at a third of the rate), with quiet drums and a bass behind it, and the record dips on each kick.
+
+**Not released, and not yet tried on an FM-1.** So far: the sound engine, the track format, one track (In the
+Bleak Midwinter) and two demo loops, and a plain firmware that builds and plays in fm1-base's simulator.
+
+## Hear it
+
+    sh tools/sound.sh            # every track to build/sound/NN-name.wav, and its levels
+    sh tools/sound.sh 2 5        # twice round each track's loop; seed 5 (a different playing; 0 is the same every time)
+    build/lfwav out.wav 0 1 0 0 0.8 0.8     # track 0 once, WOBBLE and DUST well up (see port/host/render.c)
+
+## Build and test
+
+    ./build.sh --host            # the firmware in the simulator (plain cc)
+    sh tests/run_tests.sh        # the core's checks, then the simulator's script
+    ./build.sh                   # the firmware itself: needs JieLi's toolchain (base/README.md)
+
+The first build fetches the recordings the samples are made from (39 files, CC0 1.0) into `build/` and packs
+them into `core/lf_samples.c` (144 KB): `tools/samples/`. The tracks are written in `tracks/` (its README has the
+format) and made into `core/lf_tracks.c` by `tools/track.py`.
+
+## On the FM-1 (in the simulator, for now)
+
+| Control | Does |
+|---|---|
+| PLAY | puts the needle down, and lifts it |
+| PRESET | chooses the record |
+| K1 FILTER | left of the middle a low pass, right a high pass |
+| K2 WOBBLE | how far the record's speed wanders |
+| K3 DUST | crackle, hiss and a duller top |
+| K4 CHOP | nothing yet |
+| SAVE | keeps the knobs |
+
+## Layout
+
+- `core/` the music, no hardware in it: `lofm.c` (the band, the record, the mix), `lf_smp.c` (sample playback),
+  `lf_samples.c` (the packed samples, made by `tools/samples/pack.py`), `lf_tracks.c` (made from `tracks/`)
+- `app/` the firmware: screen, buttons, knobs, saved settings
+- `tracks/` the tracks, as text
+- `port/host/render.c` renders a track to a WAV
+- `base/` fm1-base (a git submodule)
+
+Licence: GPL-3.0-only. Credits: CREDITS.md.

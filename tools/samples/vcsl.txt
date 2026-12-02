@@ -1,0 +1,15 @@
+# LoFM-1's pitched samples: which recordings of Versilian Studios' VCSL (CC0 1.0) become which sound.
+# https://github.com/sgossner/VCSL at c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e
+# The piano is the Knight upright, sampled by Simon Dalzell of Ivy Audio: its file names run an octave below the
+# usual ones (A-1 is the piano's lowest A, MIDI 21; the glockenspiel's C6 sounds MIDI 96). root: the MIDI note the recording sounds (0: no pitch);
+# pack.py measures each and says if it disagrees.
+# name | rate | secs | root | file
+piano_45 | 12000 | 2.2 | 45 | Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_A1.wav
+piano_51 | 12000 | 2.2 | 51 | Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_D#2.wav
+piano_57 | 12000 | 2.0 | 57 | Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_A2.wav
+piano_63 | 12000 | 1.8 | 63 | Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_D#3.wav
+piano_69 | 12000 | 1.6 | 69 | Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_A3.wav
+piano_75 | 12000 | 1.3 | 75 | Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_D#4.wav
+piano_81 | 12000 | 1.1 | 81 | Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_A4.wav
+glock    | 16000 | 1.0 | 96 | Idiophones/Struck Idiophones/Glockenspiel/glock_soft_C6_01.wav
+sleigh   | 22050 | 0.35 | 0 | Idiophones/Struck Idiophones/Sleigh Bells/Sleighbells_Hit_rr1_Mid.wav

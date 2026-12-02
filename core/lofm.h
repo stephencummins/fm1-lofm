@@ -1,0 +1,56 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* LoFM-1's sound: a band plays a track, the keys and bells go onto "the record" (wow, flutter, crackle, a narrow
+   band, 8 bits at a third of the rate), and quiet drums and a bass play over it, the record dipping on each kick.
+   No hardware in here: the firmware (app/) and the simulator's renderer (port/host/render.c) both call it.
+   The tracks are written in tracks/NAME.txt and made into core/lf_tracks.c by tools/track.py. */
+#ifndef LOFM_H
+#define LOFM_H
+#include <stdint.h>
+
+typedef struct { uint8_t root; uint8_t n[4]; } LfChord;        /* the bass's note; the keys' notes (0: none) */
+typedef struct { uint16_t at; uint8_t note, len, vel; } LfNote;   /* at, len: in steps, from the section's start; vel 1..9 */
+
+/* A beat: a bar of patterns, a character a step ('.': nothing):
+     kick   '1'..'9' how hard
+     snare  '1'..'9' the snare (the brush, in the brushes kit), 'r' a rim click, 's' a brush stir
+     hat    '1'..'9' closed, 'o' open, 'R' the ride
+     foot   '1'..'9' the hi-hat closed with the foot
+     comp   '1'..'9' the keys play the chord
+     bass   'R' the root, '5' its fifth, 'o' the root an octave up, 'a' a step below the next chord's root */
+typedef struct { const char *kick, *snare, *hat, *foot, *comp, *bass; } LfBeat;
+
+typedef struct {
+    uint8_t bars, beat, parts;           /* how long; which beat; which parts play (LF_P_*) */
+    const LfChord *chord;                /* two a bar: its first half, its second */
+    const LfNote *tune; uint16_t n_tune; /* the tune, on the keys */
+    const LfNote *bell; uint16_t n_bell; /* and the glockenspiel's notes */
+} LfSection;
+
+typedef struct {
+    const char *name, *credit;
+    uint8_t steps;                       /* a bar: 16 (4/4, four steps a beat) or 12 (6/8, six steps a beat) */
+    uint8_t kit, keys;                   /* LF_KIT_*, LF_KEYS_* */
+    uint8_t n_sections, loop_to;         /* after the last section, the one played next */
+    float bpm, swing;                    /* beats a minute; 0.5 straight .. 0.66 */
+    const LfBeat *beat;
+    const LfSection *section;
+} LfTrack;
+enum { LF_KIT_STICKS, LF_KIT_BRUSHES };
+enum { LF_KEYS_PIANO, LF_KEYS_EP };      /* the upright piano; an electric piano */
+
+enum { LF_FILTER, LF_WOBBLE, LF_DUST, LF_CHOP, LF_KNOBS };   /* FILTER -1 low pass .. 0 off .. 1 high pass; the rest 0..1 */
+enum { LF_P_KEYS = 1, LF_P_BASS = 2, LF_P_DRUMS = 4, LF_P_TUNE = 8, LF_P_BELLS = 16, LF_P_ALL = 31 };
+
+void lf_init(float sr, uint32_t seed);          /* seed 0: every playing the same, for measuring */
+void lf_play(const LfTrack *t);                 /* the needle down at the track's start */
+void lf_seed(uint32_t seed);                    /* another playing from here on: no two alike */
+void lf_knob(int knob, float v);
+void lf_parts(unsigned mask);                   /* which parts may play (LF_P_*): a part left out finishes its notes */
+void lf_render(float *lr, int n);               /* n frames, left and right in turn, -1..1 */
+int lf_bar(void);                               /* bars played since lf_play (-1 before the first) */
+int lf_section(void);                           /* the section playing */
+int lf_loops(void);                             /* how many times the track has come round to loop_to */
+
+extern const LfTrack *const lf_tracks[];        /* lf_tracks.c */
+extern const int lf_ntracks;
+#endif
