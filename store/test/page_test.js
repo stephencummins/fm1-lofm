@@ -35,7 +35,7 @@ const fake = `
 
   /* a computer */
   const page = await open({ viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 2 }, true);
-  check(await page.$$eval(".sleeve", a => a.length) === 11, "ten sleeves and a pack's card");
+  check(await page.$$eval(".sleeve", a => a.length) === 13, "eleven sleeves and two packs' cards");
   check((await front(page)).startsWith("IN THE BLEAK MIDWINTER"), "the first record is in front");
   const size = await page.$eval(".sleeve.front", el => el.getBoundingClientRect().width);
   check(size === 480, `the front sleeve is 480 across (${size})`);
@@ -77,7 +77,7 @@ const fake = `
   await page.focus("#crate");
   await page.keyboard.press("End");
   check(!(await page.$eval("#crate", el => el.classList.contains("playing"))), "flicking on stops it");
-  check((await front(page)).startsWith("TREE TWINKLE") && await page.$eval("#on", b => b.disabled), "End is the last");
+  check((await front(page)).startsWith("FIRST PRESSING") && await page.$eval("#on", b => b.disabled), "End is the last");
   await page.waitForTimeout(500);
   await page.mouse.click(box.x, box.y);
   check(await front(page) === "SNOW GNOMES", "a click on the last comes round to the first: " + await front(page));
@@ -85,7 +85,7 @@ const fake = `
   await page.keyboard.press("End");
 
   /* the list */
-  const add = async name => { await page.focus("#crate"); for (let i = 0; i < 12 && !(await front(page)).startsWith(name); i++) await page.keyboard.press("ArrowLeft"); await page.click("#notes [data-do=add]"); };
+  const add = async name => { await page.focus("#crate"); for (let i = 0; i < 14 && !(await front(page)).startsWith(name); i++) await page.keyboard.press("ArrowLeft"); await page.click("#notes [data-do=add]"); };
   await add("O HOLY NIGHT"); await add("SLOW BELLS"); await add("IN THE BLEAK");
   check(await page.$eval("#count", el => el.textContent) === "3 of 32", "three on the list");
   check(await page.$$eval("#slots li", a => a.length) === 32, "32 slots");

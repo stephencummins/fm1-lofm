@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include "plat.h"
 
-#define APP_NAME "LOFM-1"
+#define APP_NAME "LO-FM"
 #define APP_SPLASH_RGB RGB(222, 96, 104)
 #define APP_SYSEX                        /* the record store's frames: app_sysex (crate.c) */
 #define APP_BLOCK 256u                   /* frames per audio block: 5.8 ms at 44.1 kHz */

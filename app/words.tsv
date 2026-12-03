@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# LoFM-1's words for a screen reader (fm1-reader): the text sent <TAB> what to say.
+# Lo-FM's words for a screen reader (fm1-reader): the text sent <TAB> what to say.
 # url: https://lofm.stephen8n.com/words/
-LOFM-1	lo F M one
-LOFM-1.	lo F M one.
+LO-FM	lo F M
+LO-FM.	lo F M.
+FIRST PRESSING	first pressing
+RECORD STORE	record store
 PLAYING	playing
 STOPPED	stopped
 SAVED	saved
@@ -31,8 +33,9 @@ SKIP	skip
 SPIN BACK	spin back
 O HOLY NIGHT	o holy night
 TEMPO	tempo
-WELCOME	welcome to lo F M one. play starts and stops. master is the volume. turn algorithm for more tips.
-TIP RECORDS	the records. turn presets for the next record. each has a tune and a picture of its own.
+WELCOME	welcome to lo F M. play starts and stops. master is the volume. turn algorithm for more tips.
+TIP RECORDS	the records. turn presets for the next record. each has a tune and a cover of its own.
+TIP STORE	the record store. more records at lo F M dot stephen eight n dot com. this F M one holds thirty two of them.
 TIP KNOBS	the four knobs. knob one filter, knob two wobble, knob three dust, knob four chop.
 TIP FILTER	knob one, filter. left of the middle the sound is muffled. right of it, thin.
 TIP WORN	wobble and dust. knob two bends the record. knob three snows on it. all the way down, the record is new.

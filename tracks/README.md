@@ -61,3 +61,15 @@ give it `beat none` and `parts none` to leave the recording alone, or let the ba
 - `section again like head parts all` copies a section; lines under it replace the copied ones.
 
 `sh tools/sound.sh` renders every track to `build/sound/`.
+
+## Which records the firmware carries, and covers
+
+`builtin.list` names the records compiled into the firmware (one, FIRST PRESSING): they play on an FM-1 that holds
+nothing from the record store. Every track is also made into a record's file (`build/records/NAME.lfr`), which is
+what the store puts on an FM-1.
+
+A record's cover is `covers/NAME.png`: square, 240 pixels or more across. The store shows it large; the record's
+file carries it at 80 by 80 in 16 colours, and that is the picture on the FM-1's screen while the record plays. A
+record with no cover shows a plain sleeve. (`shot` in a track's file named a scene the Christmas edition drew in
+code; this firmware draws none, and shows the cover.)
+

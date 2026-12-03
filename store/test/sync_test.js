@@ -76,7 +76,7 @@ const fnv = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.ch
       const cmd = x.out[4];
       o.push("sysex_out", "sysex " + hex(x.out), "wait " + (cmd === 0x03 ? 60 : cmd === 0x01 || cmd === 0x07 ? 30 : 12), "expect_sysex " + hex(x.in));
     }
-    o.push(`expect records ${s.list.length}`, `expect tracks ${s.list.length || 10}`);
+    o.push(`expect records ${s.list.length}`, `expect tracks ${s.list.length || 1}`);
     names(s.list).forEach((n, i) => { o.push(`expect name ${fnv(n)}`, "turn PRESET 1", "wait 400"); });
     if (s.list.length) o.push(`expect name ${fnv(names(s.list)[0])}`);
   }

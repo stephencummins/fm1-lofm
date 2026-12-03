@@ -1,0 +1,45 @@
+# Lo-FM (stephencummins/fm1-lofm): a lofi record player for the FM-1 that takes its records from the record store.
+# It answers the box's HELLO as LO-FM. For the VOXBOX: copy this file into the card's PROFILES folder.
+# (The Christmas edition, LoFM-1 0.1.0, answers as LOFM-1 and has its own file, LOFM1.TXT.)
+match = LO-FM
+name = LO-FM
+channel = 1
+
+# The strip: the first eight records on the FM-1, whichever they are (a program change, 0 the first)
+piece 1 = RECORD 1, pc 0
+piece 2 = RECORD 2, pc 1
+piece 3 = RECORD 3, pc 2
+piece 4 = RECORD 4, pc 3
+piece 5 = RECORD 5, pc 4
+piece 6 = RECORD 6, pc 5
+piece 7 = RECORD 7, pc 6
+piece 8 = RECORD 8, pc 7
+
+# The four knobs, both ways: Lo-FM sends these CCs when its own knobs are turned, so the faders follow.
+# FILTER: 64 is off, lower closes a low pass, higher opens a high pass. The others show 0-20, as Lo-FM does.
+knob 1 = FILTER, cc 20, start 64, follow
+knob 2 = WOBBLE, cc 21, follow, show 20
+knob 3 = DUST, cc 22, follow, show 20
+knob 4 = CHOP, cc 23, start 0, follow, show 20
+
+# The pad: across the filter, up the chopping
+pad across = FILTER, cc 20
+pad up = CHOP, cc 23
+
+# The ten moves (the black keys): a tap holds one, a second tap lets it go
+effect 1 = TAPE STOP, cc 30
+effect 2 = HALF, cc 31
+effect 3 = BACKWARDS, cc 32
+effect 4 = STUTTER, cc 33
+effect 5 = NO DRUMS, cc 34
+effect 6 = NO BASS, cc 35
+effect 7 = KEYS ALONE, cc 36
+effect 8 = SLEIGH, cc 37
+effect 9 = SKIP, cc 38
+effect 10 = SPIN BACK, cc 39
+
+# Notes 53-79 on this channel are Lo-FM's own 27 keys: the 16 white ones play the last two bars as 16 slices.
+# Lo-FM sends no notes, so the landscape paints nothing from it.
+
+# Colours from its first record's cover: a plum night, a gold head, a cream arm
+theme = background #241848, text #F4F0E8, accent #F0C040, fader #4C3C78

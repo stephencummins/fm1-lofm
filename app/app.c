@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* LoFM-1 on the FM-1: a band on a worn record, with clean drums and bass over it (the core, ../core).
+/* Lo-FM on the FM-1: a band on a worn record, with clean drums and bass over it (the core, ../core).
  * PLAY puts the needle down and lifts it; PRESET chooses the record (left alone, the records follow one another); K1 is FILTER (left of the middle a low pass,
  * right a high pass), K2 WOBBLE, K3 DUST, K4 CHOP (the record cut up by itself, more and more); SELECT is the tempo; SAVE keeps the knobs for this record.
  * The sixteen white keys are the last two bars in sixteen slices: one held plays its slice over, several held play in
@@ -193,7 +193,6 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 void app_panic(void) { silent = 1; }
 
 static void say_on_screen(const char *a, int32_t knob);
-static uint8_t sleeve_again;             /* the records have changed: the one chosen shows its sleeve anew */
 static void crate_close(void)            /* the store closes: the records counted again, the first on the turntable */
 {
     crate_scan();
@@ -202,7 +201,6 @@ static void crate_close(void)            /* the store closes: the records counte
     crate_slot = -1;
     crate_seen = 0;
     crate_open = 0;
-    sleeve_again = 1;
 }
 int app_sysex(const uint8_t *p, uint32_t n) { return crate_sysex(p, n); }
 
@@ -324,8 +322,9 @@ static char said[28];
 typedef struct { const char *say, *head, *line[TIP_LINES]; uint8_t at[TIP_LINES + 1]; } Tip;   /* at: for the heading and each line, the control it means (AT_*), or 0 */
 enum { AT_SELECT = 1, AT_PRESET, AT_KNOBS, AT_BUTTONS, AT_KEYS };    /* where a control is, seen from the screen: an arrow points at it */
 static const Tip TIPS[] = {
-    {"WELCOME", "WELCOME TO LOFM-1", {"PLAY starts", "and stops.", "MASTER is", "the volume.", "Turn ALGORITHM", "for more tips."}, {0, AT_BUTTONS, 0, AT_SELECT, 0, AT_PRESET}},
-    {"TIP RECORDS", "THE RECORDS", {"Turn PRESETS for", "the next record.", "Each has a tune", "and a picture", "of its own."}, {0, AT_PRESET}},
+    {"WELCOME", "WELCOME TO LO-FM", {"PLAY starts", "and stops.", "MASTER is", "the volume.", "Turn ALGORITHM", "for more tips."}, {0, AT_BUTTONS, 0, AT_SELECT, 0, AT_PRESET}},
+    {"TIP RECORDS", "THE RECORDS", {"Turn PRESETS for", "the next record.", "Each has a tune", "and a cover", "of its own."}, {0, AT_PRESET}},
+    {"TIP STORE", "THE RECORD STORE", {"More records at", "lofm.stephen8n", ".com: this FM-1", "holds 32 of", "them."}, {0}},
     {"TIP KNOBS", "THE FOUR KNOBS", {"K1 filter", "K2 wobble", "K3 dust", "K4 chop"}, {AT_KNOBS}},
     {"TIP FILTER", "K1 FILTER", {"Left of the middle", "the sound is", "muffled: fog.", "Right of it,", "thin: frost."}, {AT_KNOBS}},
     {"TIP WORN", "WOBBLE AND DUST", {"K2 bends the", "record. K3 snows", "on it. All the", "way down, the", "record is new."}, {AT_KNOBS}},
@@ -500,9 +499,6 @@ static void input(void)
 
 void app_input_only(void) { input(); }
 
-#define SLEEVE_MS 3000u
-static int32_t sleeve_for = -1;          /* the record whose sleeve was last held up, and until when */
-static uint32_t sleeve_until;
 /* what the picture is shown: the time, the beat, the slice playing, the knobs */
 static void look(void)
 {
@@ -514,13 +510,7 @@ static void look(void)
     view_ms = now;
     if (dt > 0.25f)
         dt = 0.25f;
-    if (want != sleeve_for || sleeve_again) {                /* another record: its sleeve held up for a moment, then its picture */
-        sleeve_for = want;
-        sleeve_again = 0;
-        sleeve_until = now + SLEEVE_MS;
-    }
-    view.cover = crate_n ? crate_cov[want] : 0;
-    view.shot = view.cover && (int32_t)(sleeve_until - now) > 0 ? LF_SHOT_COVER : t->shot;
+    view.cover = crate_n ? crate_cov[want] : lf_covers[want];        /* the picture is the record's cover */
     view.t += dt;
     if (view.t > 4096.0f)
         view.t -= 4096.0f;
@@ -532,18 +522,14 @@ static void look(void)
     for (k = 0; k < 16u; k++)                /* the keys held: their bulbs */
         if (h >> WHITE[k] & 1u)
             view.held |= 1u << k % t->steps;
-    view.out = ((h >> BLACK[LF_M_NODRUMS] | h >> BLACK[LF_M_ALONE]) & 1u ? 1 : 0) | ((h >> BLACK[LF_M_NOBASS] | h >> BLACK[LF_M_ALONE]) & 1u ? 2 : 0);
     view.stopped += ((h >> BLACK[LF_M_STOP] & 1u ? 1.0f : 0.0f) - view.stopped) * (dt * 6.0f > 1.0f ? 1.0f : dt * 6.0f);
     if (needle && playing == want && bar >= 0) {
         view.beat = lf_beat();               /* the music as it is heard: a slice again, backwards, stopped */
         view.slot = lf_slot();
         view.kick = lf_kick();
-        view.section = lf_section() + lf_loops();
     } else {
         view.slot = -1;
         view.kick = 0.0f;
-        if (!needle)
-            view.section = 0;
     }
 }
 
@@ -751,8 +737,8 @@ int app_expect(const char *what, int *got)
     }
     else if (!strcmp(what, "lasttrack"))
         *got = want == NTRACKS - 1;
-    else if (!strcmp(what, "shot"))
-        *got = view.shot;
+    else if (!strcmp(what, "cover"))      /* the picture: 1 a record's cover, 0 the plain sleeve */
+        *got = view.cover != 0;
     else if (!strcmp(what, "slot"))
         *got = lf_slot();
     else if (!strcmp(what, "hands"))

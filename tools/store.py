@@ -40,7 +40,7 @@ def main(out):
     for f in ("index.html", "crate.js"):
         shutil.copy(os.path.join(ROOT, "store", f), os.path.join(out, f))
     subprocess.run(["cc", "-std=c99", "-O2", "-ffp-contract=off", "-Ibase/include", "core/lofm.c", "core/lf_smp.c", "core/lf_samples.c",
-                    "core/lf_tracks.c", "port/host/render.c", "-lm", "-o", "build/lfwav"], cwd=ROOT, check=True)
+                    "build/lf_all_tracks.c", "port/host/render.c", "-lm", "-o", "build/lfwav"], cwd=ROOT, check=True)
     number = {l.split("\t")[1]: l.split("\t")[0] for l in subprocess.run([os.path.join(ROOT, "build", "lfwav"), "--list"], capture_output=True, text=True, check=True).stdout.splitlines()}
     packs, seen = shelves(), set()
     for p in packs:

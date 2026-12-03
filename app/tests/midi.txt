@@ -1,4 +1,16 @@
-# SELECT, and LoFM-1 over MIDI, in the simulator
+# SELECT, and Lo-FM over MIDI, in the simulator
+# the crate filled as the record store fills it: SNOW GNOMES' ten records, a slot each (build/records, tools/track.py)
+data build/records/01-midwinter.lfr 0x97000
+data build/records/02-snowflake-lucy.lfr 0x99000
+data build/records/03-snow-mans-sky.lfr 0x9B000
+data build/records/04-xmas-mince-pie.lfr 0x9D000
+data build/records/05-slow-bells.lfr 0x9F000
+data build/records/06-silvery-bells.lfr 0xA1000
+data build/records/07-o-come.lfr 0xA3000
+data build/records/08-o-holy-night.lfr 0xA5000
+data build/records/90-ice-jazz.lfr 0xA7000
+data build/records/91-tree-twinkle.lfr 0xA9000
+reboot
 wait 600
 # SELECT is the tempo: eight clicks either way and no further
 turn SELECT 3

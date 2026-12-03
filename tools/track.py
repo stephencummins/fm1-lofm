@@ -236,7 +236,7 @@ def build(path):
     return t, beats, secs, loop
 
 
-def emit(tracks):
+def emit(tracks, covers=None):
     o = ["/* SPDX-License-Identifier: GPL-3.0-only */", "/* Made by tools/track.py from the files in tracks/: do not edit. */",
          '#include "lofm.h"', ""]
     for ti, (t, beats, secs, loop) in enumerate(tracks):
@@ -272,7 +272,14 @@ def emit(tracks):
                  f'LF_KIT_{t["kit"].upper()}, LF_KEYS_{t["keys"].upper()}, {len(secs)}, {loop}, {t["swing8"]}, '
                  f'{t["tempo"]:.4f}f, {t["swing"] / 100:.3f}f, {p}_beat, {p}_sec, {rec}, {SHOTS.index(t["shot"])}, {10 ** (t["drums"] / 20):.4f}f }};')
         o.append("")
+    covers = covers or [None] * len(tracks)
+    for i, c in enumerate(covers):                          # a cover, as a record's file keeps it (core/lf_rec.h)
+        if c:
+            o.append(f"static const uint8_t t{i}_cover[] = {{")
+            o.extend("    " + ",".join(str(b) for b in c[k:k + 40]) + "," for k in range(0, len(c), 40))
+            o.append("};")
     o.append("const LfTrack *const lf_tracks[] = { " + ", ".join(f"&t{i}" for i in range(len(tracks))) + " };")
+    o.append("const uint8_t *const lf_covers[] = { " + ", ".join(f"t{i}_cover" if c else "0" for i, c in enumerate(covers)) + " };")
     o.append(f"const int lf_ntracks = {len(tracks)};")
     return "\n".join(o) + "\n"
 
@@ -291,8 +298,12 @@ def cover_of(path):
     if im.size != (80, 80):
         side = min(im.size)
         im = im.crop(((im.width - side) // 2, (im.height - side) // 2, (im.width + side) // 2, (im.height + side) // 2))
-        im = im.resize((80, 80), Image.LANCZOS)
-    q = im.quantize(16, method=Image.MEDIANCUT, dither=Image.NONE)
+        # a master that is the cover's own pixels enlarged a whole number of times comes back exactly; any other is averaged down
+        im = im.resize((80, 80), Image.BOX if side % 80 == 0 else Image.LANCZOS)
+    if len(im.getcolors(6400) or range(17)) <= 16:          # 16 colours or fewer: the cover's own, untouched
+        q = im.convert("P", palette=Image.ADAPTIVE, colors=16, dither=Image.NONE)
+    else:                                                   # more: the 16 that suit it best (k-means from a median cut)
+        q = im.quantize(16, method=Image.MEDIANCUT, kmeans=8, dither=Image.NONE)
     pal = (q.getpalette() or [])[:48] + [0] * 48
     out = bytearray()
     for i in range(16):
@@ -360,7 +371,21 @@ def main():
     except Bad as e:
         sys.exit(f"track.py: {e}")
     if "--check" not in sys.argv:
-        open(os.path.join(ROOT, "core", "lf_tracks.c"), "w").write(emit(tracks))
+        # The firmware carries only the records named in tracks/builtin.list (core/lf_tracks.c, with their covers):
+        # the rest reach an FM-1 from the record store, as files. This computer's tools and tests are given every
+        # track compiled (build/lf_all_tracks.c).
+        stem = lambda f: os.path.splitext(os.path.basename(f))[0]
+        cover = lambda f: cover_of(os.path.join(ROOT, "tracks", "covers", stem(f) + ".png"))
+        own = [l.split("#")[0].strip() for l in open(os.path.join(ROOT, "tracks", "builtin.list"))]
+        own = [s for s in own if s]
+        missing = [s for s in own if s not in map(stem, files)]
+        if missing or not own:
+            sys.exit(f"track.py: tracks/builtin.list: {', '.join(missing) or 'no record named'}")
+        mine = [(f, tr) for f, tr in zip(files, tracks) if stem(f) in own]
+        mine.sort(key=lambda x: own.index(stem(x[0])))
+        os.makedirs(os.path.join(ROOT, "build"), exist_ok=True)
+        open(os.path.join(ROOT, "core", "lf_tracks.c"), "w").write(emit([tr for _, tr in mine], [cover(f) for f, _ in mine]))
+        open(os.path.join(ROOT, "build", "lf_all_tracks.c"), "w").write(emit(tracks).replace('#include "lofm.h"', '#include "../core/lofm.h"'))
         out = os.path.join(ROOT, "build", "records")           # and each as a record's file, with its cover if it has one
         os.makedirs(out, exist_ok=True)
         for f, tr in zip(files, tracks):

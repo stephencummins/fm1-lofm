@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LoFM record store</title>
-<meta name="description" content="Records for LoFM on the M-VAVE FM-1. Flick through the crate, listen, and put up to 32 on your FM-1.">
+<title>Lo-FM record store</title>
+<meta name="description" content="Records for Lo-FM on the M-VAVE FM-1. Flick through the crate, listen, and put up to 32 on your FM-1.">
 <link rel="icon" type="image/svg+xml" href="../mark.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -122,7 +122,7 @@
     <div class="head">
       <span class="label">record store</span>
       <h1>Flick through the records</h1>
-      <p>Every record here plays on an FM-1 running LoFM. Listen, pick up to 32, and put them on over USB.</p>
+      <p>Every record here plays on an FM-1 running Lo-FM. Listen, pick up to 32, and put them on over USB.</p>
     </div>
 
     <section class="bin" aria-label="The crate">
@@ -152,7 +152,7 @@
 
     <ol class="steps">
       <li>Click the front record to flick through the crate, and add the ones you want. They play in the order of your list.</li>
-      <li>Plug the FM-1 in by USB, with LoFM running, and open this page in Chrome or Edge on a computer.</li>
+      <li>Plug the FM-1 in by USB, with Lo-FM running, and open this page in Chrome or Edge on a computer.</li>
       <li>Put them on. They stay on the FM-1 until you change the list; PRESET chooses one, and its cover comes up on the screen.</li>
     </ol>
   </main>
@@ -361,11 +361,11 @@
       return o && i ? C.midiLink(i, o) : null;
     };
     var link = pick(/lofm/i) || pick(/fm-?1/i);
-    if (!link) throw new C.StoreError("none", "No FM-1 found. Plug it in by USB with LoFM running, then try again.");
+    if (!link) throw new C.StoreError("none", "No FM-1 found. Plug it in by USB with Lo-FM running, then try again.");
     acc.onstatechange = function (e) { if (e.port && e.port.state === "disconnected" && S.fm && !S.busy) { S.fm = null; mine(); say("The FM-1 was unplugged."); } };
     var dir;
     try { dir = await C.dir(link, S.slots); }
-    catch (e) { throw new C.StoreError("old", "An FM-1 is there, but its LoFM does not take records from the store."); }
+    catch (e) { throw new C.StoreError("old", "An FM-1 is there, but its Lo-FM does not take records from the store."); }
     S.fm = { link: link, dir: dir };
   }
   function report() {

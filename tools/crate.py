@@ -4,6 +4,7 @@
 
   crate.py frames SLOT FILE.lfr        the frames, a line each (hex)
   crate.py test OUT.txt DIR            app/tests/store.txt: the simulator's script, from the records in DIR
+  crate.py bare FILE.lfr OUT.lfr       the record without its cover (for the tests)
 
 The record store's page does the same in the browser; this is its reference, and the tests' tool."""
 import os, struct, sys, zlib
@@ -73,11 +74,23 @@ def put(o, slot, rec, result="00", upto=None):
     o += ["sysex_out", f"sysex {end(slot)}", "wait 12", f"expect_sysex {HEAD} 45 {slot:02X} {result} F7"]
 
 
+def bare(rec):
+    """the record's file with its cover taken off (the cover is the last thing in it)"""
+    at = struct.unpack("<H", rec[40:42])[0]
+    if not at:
+        return rec
+    b = bytearray(rec[:at])
+    b[40:42] = b"\0\0"
+    b[4:6] = struct.pack("<H", len(b))
+    b[8:12] = struct.pack("<I", zlib.crc32(bytes(b[12:])) & 0xFFFFFFFF)
+    return bytes(b)
+
+
 def test(out, d):
     rec = {f[:2]: open(os.path.join(d, f), "rb").read() for f in sorted(os.listdir(d)) if f.endswith(".lfr")}
     holy, jazz, lucy, mid = rec["08"], rec["90"], rec["02"], rec["01"]
     o = ["# The record store and the crate, in the simulator. Made by tools/crate.py test: do not edit.",
-         "wait 600", "expect records 0", "expect tracks 10", "expect store 0",
+         "wait 600", "expect records 0", "expect tracks 1", "expect store 0",
          "# nothing is written before the store is opened",
          "sysex_out", f"sysex {begin(0, holy)}", "wait 20", f"expect_sysex {HEAD} 43 00 05 F7",
          "# the store opens: the needle lifts, and stays up",
@@ -103,9 +116,9 @@ def test(out, d):
           "# the store closes: three records, in the slots' order, the first chosen",
           "sysex_out", f"sysex {HEAD} 07 F7", "wait 30", f"expect_sysex {HEAD} 47 03 F7",
           "expect store 0", "expect records 3", "expect tracks 3", f"expect name {fnv(name_of(holy))}",
-          "# its sleeve is held up for a moment, then its own picture (the night)",
-          "wait 200", "expect shot 10", "shot store-sleeve.png",
-          "tap PLAY", "wait 4000", "expect playing 1", "expect bar >0", "expect shot 8", "wav store-holy.wav", "shot store-holy.png",
+          "# its cover is the picture",
+          "wait 200", "expect cover 1", "shot store-sleeve.png",
+          "tap PLAY", "wait 4000", "expect playing 1", "expect bar >0", "expect cover 1", "wav store-holy.wav", "shot store-holy.png",
           "turn PRESET 1", "wait 600", f"expect name {fnv(name_of(jazz))}", "expect bar <1",
           "turn PRESET 1", "wait 600", f"expect name {fnv(name_of(lucy))}", "turn PRESET 1", "wait 600", f"expect name {fnv(name_of(holy))}",
           "# they are still there after a restart", "tap PLAY", "wait 100", "expect playing 0", "reboot", "wait 600", "expect records 3", f"expect name {fnv(name_of(holy))}",
@@ -118,11 +131,11 @@ def test(out, d):
           "tap PLAY", "wait 5000", "expect playing 1", "expect bar >0", "tap PLAY", "wait 100",
           "# a store that goes quiet is closed for it", "sysex_out", f"sysex {HEAD} 01 F7", "wait 30", "expect store 1",
           "wait 4200", "expect store 0", "expect records 3",
-          "# every slot emptied: the firmware's own records again",
+          "# every slot emptied: the firmware's own record again",
           "sysex_out", f"sysex {HEAD} 01 F7", "wait 30"]
     for s in (1, 5, 31):
         o += ["sysex_out", f"sysex {HEAD} 06 {s:02X} F7", "wait 20", f"expect_sysex {HEAD} 46 {s:02X} 00 F7"]
-    o += [f"sysex {HEAD} 07 F7", "wait 30", "expect records 0", "expect tracks 10", "tap PLAY", "wait 5000", "expect playing 1", "expect bar >0"]
+    o += [f"sysex {HEAD} 07 F7", "wait 30", "expect records 0", "expect tracks 1", f"expect name {fnv('FIRST PRESSING')}", "tap PLAY", "wait 5000", "expect playing 1", "expect bar >0"]
     open(out, "w").write("\n".join(o) + "\n")
 
 
@@ -133,6 +146,8 @@ if __name__ == "__main__":
         for _, f in data(int(sys.argv[2]), r):
             print(f)
         print(end(int(sys.argv[2])))
+    elif len(sys.argv) == 4 and sys.argv[1] == "bare":
+        open(sys.argv[3], "wb").write(bare(open(sys.argv[2], "rb").read()))
     elif len(sys.argv) == 4 and sys.argv[1] == "test":
         test(sys.argv[2], sys.argv[3])
     else:

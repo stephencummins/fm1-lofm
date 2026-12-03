@@ -12,3 +12,7 @@ about  Ten records for the snow: carols, bells, an upright piano and a nylon gui
 08-o-holy-night
 90-ice-jazz
 91-tree-twinkle
+
+pack   LO-FM
+about  The record every Lo-FM comes with. Here so it can sit among the others on your list.
+00-first-pressing

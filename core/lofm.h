@@ -2,7 +2,8 @@
 /* LoFM-1's sound: a band plays a track, the keys and bells go onto "the record" (wow, flutter, crackle, a narrow
    band, 8 bits at a third of the rate), and quiet drums and a bass play over it, the record dipping on each kick.
    No hardware in here: the firmware (app/) and the simulator's renderer (port/host/render.c) both call it.
-   The tracks are written in tracks/NAME.txt and made into core/lf_tracks.c by tools/track.py. */
+   The records are written in tracks/NAME.txt. tools/track.py makes each into a record's file for the record store
+   (lf_rec.h), and the few the firmware carries into core/lf_tracks.c. */
 #ifndef LOFM_H
 #define LOFM_H
 #include <stdint.h>
@@ -89,6 +90,7 @@ int lf_midi(LfMidi *m);                         /* the next message; 0: no more 
 void lf_quiet(void);                            /* the needle lifts: every note off, the clock stopped; nothing more till lf_play */
 int lf_sounding(void);                          /* the notes on and not yet off */
 
-extern const LfTrack *const lf_tracks[];        /* lf_tracks.c */
+extern const LfTrack *const lf_tracks[];        /* lf_tracks.c: the records the firmware carries (tracks/builtin.list) */
+extern const uint8_t *const lf_covers[];        /* and each one's cover, as a record's file keeps it (lf_rec.h): 0, none */
 extern const int lf_ntracks;
 #endif

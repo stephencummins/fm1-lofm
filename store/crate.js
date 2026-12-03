@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* LoFM's record store, the page's side of the crate (app/crate.c; tools/crate.py is its reference): a record's file
+/* Lo-FM's record store, the page's side of the crate (app/crate.c; tools/crate.py is its reference): a record's file
    read, its cover drawn, and the SysEx frames that put records in an FM-1's 32 slots. No page in here: the store's
    page and the tests (store/test) both use it. */
 (function (root) {
@@ -108,7 +108,7 @@
     wanted.forEach(r => { if (!read(r)) throw new StoreError("file", "That is not a record's file."); });
     let a;
     try { a = await ask(link, frames.open(), 0x41); }
-    catch (e) { throw e instanceof StoreError && e.why !== "answer" ? e : new StoreError("old", "This FM-1 did not answer as a LoFM that takes records."); }
+    catch (e) { throw e instanceof StoreError && e.why !== "answer" ? e : new StoreError("old", "This FM-1 did not answer as a Lo-FM that takes records."); }
     const slots = a[1], total = wanted.reduce((n, r) => n + r.length, 0);
     let sent = 0, failed;
     try {
