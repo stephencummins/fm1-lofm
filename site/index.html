@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LoFM-1 for the FM-1</title>
-<meta name="description" content="A lofi tool for the M-VAVE FM-1: a small band plays onto a worn record, and you wear it down and chop it up. Its records come in sound packs; the first is XMAS GNOMES, eight records for winter.">
+<meta name="description" content="A lofi tool for the M-VAVE FM-1: a small band plays onto a worn record, and you wear it down and chop it up. Its records come in sound packs; the first is SNOW GNOMES, eight records for winter.">
 <meta property="og:title" content="LoFM-1: lofi from a worn record">
 <meta property="og:image" content="https://lofm.stephen8n.com/img/tree.png">
 <link rel="icon" type="image/svg+xml" href="mark.svg">
@@ -91,13 +91,14 @@
   <header class="bar">
     <img class="mark" src="mark.svg" alt="">
     <a class="word" href="./">lofm-1</a>
-    <span class="model">a lofi tool for the m-vave fm-1 · records in sound packs · not released yet</span>
+    <span class="model">a lofi tool for the m-vave fm-1 · records in sound packs · 0.1.0 is here</span>
     <nav aria-label="LoFM-1">
       <button type="button" id="theme">theme</button>
       <button type="button" id="snowbtn" aria-pressed="true">snow</button>
       <a href="#records">packs</a>
       <a href="#controls">controls</a>
       <a href="emu/">emulator</a>
+      <a href="install/">install</a>
       <a href="https://zodiac.stephen8n.com/">zodiac</a>
       <a href="https://aisling.stephen8n.com/">aisling</a>
       <a href="https://stephen8n.com">stephen8n</a>
@@ -110,8 +111,9 @@
       <div class="words">
         <h1>Put the needle down.</h1>
         <p>LoFM-1 is a lofi tool for the M-VAVE FM-1. A small band plays a tune onto a worn record: it wobbles, it crackles, it dips on every kick, with soft drums and a bass behind. Leave it playing and the records follow one another, or cut one up under your fingers.</p>
-        <p>The records come in sound packs, eight at a time, each record with its own moving picture. The first pack is <strong>XMAS GNOMES</strong>: eight records for winter, with the gnomes out in the snow. More packs will follow. What you hear below are recordings of the firmware playing, made in the simulator.</p>
-        <span class="soon">coming soon to an FM-1 near you</span>
+        <p>The records come in sound packs, eight at a time, each record with its own moving picture. The first pack is <strong>SNOW GNOMES</strong>: eight records for winter, with the gnomes out in the snow. More packs will follow. What you hear below are recordings of the firmware playing, made in the simulator.</p>
+        <span class="soon">it's here: LoFM-1 0.1.0</span>
+        <p><a class="btn go" href="install/">Connect your FM-1 and install it</a></p>
       </div>
       <div class="player" aria-label="Record player">
         <div class="screen">
@@ -134,7 +136,7 @@
     </div>
 
     <div class="packhead" id="records">
-      <h2><svg viewBox="0 0 100 70" aria-hidden="true"><use href="#holly"/></svg><span class="label">pack 1</span>XMAS GNOMES</h2>
+      <h2><svg viewBox="0 0 100 70" aria-hidden="true"><use href="#holly"/></svg><span class="label">pack 1</span>SNOW GNOMES</h2>
       <p>Pack one of many to come. Press a record to play it; when one ends the next goes on, round and round, as it does on an FM-1 left alone.</p>
     </div>
     <ul class="recs" id="recs"></ul>
@@ -168,19 +170,19 @@
       </section>
       <section>
         <h2>to install</h2>
-        <p style="margin:0 0 12px">Not yet. LoFM-1 is still being built and has not been released. When it is, this page will have an install button that works from Chrome or Edge, and the firmware will go onto the VOXBOX card like any other.</p>
+        <p style="margin:0 0 12px">LoFM-1 0.1.0 is here. <a href="install/">The install page</a> writes it to an FM-1 over USB, from Chrome or Edge.</p>
         <ol>
           <li>Connect the FM-1 to a computer by USB.</li>
-          <li>Open the install page in Chrome or Edge and press Install.</li>
+          <li>Open <a href="install/">the install page</a> in Chrome or Edge and press Install.</li>
           <li>Do not unplug the cable while it writes. The FM-1 restarts as LoFM-1.</li>
         </ol>
-        <p class="label" style="margin:14px 0 0">The same page will put M-VAVE's own firmware back. An FM-1 holds one firmware at a time.</p>
+        <p class="label" style="margin:14px 0 0">The same page puts M-VAVE's own firmware back. An FM-1 holds one firmware at a time.</p>
       </section>
     </div>
   </main>
 
   <footer>
-    <p>LoFM-1 will be free software under the GNU General Public License, version 3.</p>
+    <p>LoFM-1 is free software under the GNU General Public License, version 3.</p>
     <p>From the same hand: <a href="https://aisling.stephen8n.com/">AISLING</a>, an ambient instrument for the FM-1 that you play, and <a href="https://zodiac.stephen8n.com/">Zodiac</a>, twelve signs that play themselves.</p>
     <p>Built on fm1-base by Charles Vestal and felucca-bsp, which come from Felucca by Leo Kuroshita, Hügelton Instruments. The drums are Karoryfer Samples' Big Rusty Drums; the piano and bells are from Versilian Studios' VCSL (both CC0 1.0). The carols follow the Mutopia Project's public-domain scores.</p>
     <p>Not made by or connected with M-VAVE.</p>
