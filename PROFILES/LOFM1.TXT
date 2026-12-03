@@ -40,5 +40,8 @@ effect 10 = SPIN BACK, cc 39
 # Notes 53-79 on this channel are LoFM-1's own 27 keys: the 16 white ones play the last two bars as 16 slices.
 # LoFM-1 sends no notes, so the landscape paints nothing from it.
 
-# Colours from its little-tree shot: a plum night, bulb yellow, snow white
-theme = background #241848, text #F4F0E8, accent #F0C040, fader #4C3C78
+# The colours are the sound pack's. SNOW GNOMES: a pine green page, snow white words, berry red faders and
+# switches, gold for what is on. For another pack, change this line, or take it out for the box's own colours.
+theme = background #0A2A1E, text #F7F2E8, accent #F5C84C, fader #C22B34
+# LoFM-1's own, from before the pack: a plum night, bulb yellow, snow white
+#theme = background #241848, text #F4F0E8, accent #F0C040, fader #4C3C78
