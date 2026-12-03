@@ -127,6 +127,28 @@ int main(void)
             CHECK(sum / (40 * 44100 * 2) > 1e-6, "%s, knobs %d: silent", T->name, k);
         }
     }
+    /* CHOP's cuts are counted (lf_chops), for the picture: none while it is down, many with it right up, each at a
+       slice's place */
+    {
+        const LfTrack *T = lf_tracks[0];
+        int at = -1, n;
+        lf_init(44100.0f, 0); lf_play(T);
+        for (int i = 0; i < 12 * 44100 / 256; i++) lf_render(buf[1], 256);
+        CHECK(lf_chops(&at) == 0, "nothing chopped, and %d cuts counted", lf_chops(0));
+        lf_knob(LF_CHOP, 1.0f);
+        for (int i = 0; i < 30 * 44100 / 256; i++) {
+            lf_render(buf[1], 256);
+            lf_chops(&at);
+            CHECK(at >= 0 && at < T->steps, "a cut at place %d of %d", at, T->steps);
+        }
+        n = lf_chops(0);
+        CHECK(n >= 20, "CHOP right up for 30 s, and only %d cuts", n);
+        lf_knob(LF_CHOP, 0.0f);
+        for (int i = 0; i < 2 * 44100 / 256; i++) lf_render(buf[1], 256);
+        n = lf_chops(0);
+        for (int i = 0; i < 10 * 44100 / 256; i++) lf_render(buf[1], 256);
+        CHECK(lf_chops(0) == n, "CHOP down again, and %d more cuts", lf_chops(0) - n);
+    }
     printf(fails ? "core: %d FAILED\n" : "core: as expected\n", fails);
     return fails != 0;
 }

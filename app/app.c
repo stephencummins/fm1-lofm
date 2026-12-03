@@ -313,6 +313,42 @@ static uint16_t strips[2][240u * STRIP] PLAT_POOL;
 static uint16_t *strip = strips[0];
 static LfView view;
 static uint32_t view_ms, said_until;     /* said_until: the words stay till then (plat_ms) */
+
+/* CHOP on the picture: each time the chopper cuts in (lf_chops), a slash across the cover, diagonal, the far side slid
+   along it; it stays open half a second and closes in the next. Four at once at most: with CHOP right up the picture is never whole */
+static struct { float a; uint8_t dir; int8_t sign; int16_t px, py; } cuts[4];
+static int chops_seen;
+static void cuts_step(float dt, int on, int slots)
+{
+    static const int16_t DIR[6][2] = {{210, 147}, {181, 181}, {147, 210}, {-210, 147}, {-181, 181}, {-147, 210}};   /* along the cut, a unit times 256: 35, 45 and 55 degrees, and their mirror images */
+    int at = 0, n = lf_chops(&at), k, w = 0;
+    if (!on)
+        for (k = 0; k < 4; k++) cuts[k].a = 0.0f;
+    else if (n > chops_seen) {
+        uint32_t h = (uint32_t)n * 2654435761u;
+        h ^= h >> 15; h *= 2246822519u; h ^= h >> 13;
+        for (k = 1; k < 4; k++) if (cuts[k].a < cuts[w].a) w = k;      /* the one most nearly closed makes way */
+        cuts[w].a = 1.0f; cuts[w].dir = (uint8_t)(h % 6u); cuts[w].sign = h >> 8 & 1u ? 1 : -1;
+        cuts[w].px = (int16_t)(30 + at * 180 / (slots > 0 ? slots : 16));   /* across the picture as the slice is across the two bars */
+        cuts[w].py = (int16_t)(60 + (h >> 12) % 120u);
+    }
+    chops_seen = n;
+    view.slashes = 0;
+    for (k = 0; k < 4; k++) {
+        float a = cuts[k].a > 0.6f ? 1.0f : cuts[k].a * (1.0f / 0.6f), vx, vy;    /* open wide for half a second, then closing */
+        int d = cuts[k].dir, ax = -DIR[d][1], ay = DIR[d][0];           /* across the cut */
+        if (cuts[k].a <= 0.0f) { cuts[k].a = 0.0f; continue; }
+        a = a * a * (3.0f - 2.0f * a);
+        vx = ((float)(DIR[d][0] * 30 * cuts[k].sign + ax * 5)) * a * (1.0f / 256.0f);
+        vy = ((float)(DIR[d][1] * 30 * cuts[k].sign + ay * 5)) * a * (1.0f / 256.0f);
+        view.slash[view.slashes].ax = (int16_t)ax; view.slash[view.slashes].ay = (int16_t)ay;
+        view.slash[view.slashes].c = (int32_t)ax * cuts[k].px + (int32_t)ay * cuts[k].py;
+        view.slash[view.slashes].sx = (int16_t)(vx + (vx < 0.0f ? -0.5f : 0.5f)); view.slash[view.slashes].sy = (int16_t)(vy + (vy < 0.0f ? -0.5f : 0.5f));
+        view.slash[view.slashes].gap = (int32_t)(5.0f * 256.0f * a);
+        view.slashes++;
+        cuts[k].a -= dt * (1.0f / 1.4f);
+    }
+}
 static int32_t said_knob = -1;
 static char said[28];
 
@@ -527,9 +563,11 @@ static void look(void)
         view.beat = lf_beat();               /* the music as it is heard: a slice again, backwards, stopped */
         view.slot = lf_slot();
         view.kick = lf_kick();
+        cuts_step(dt, 1, t->steps);
     } else {
         view.slot = -1;
         view.kick = 0.0f;
+        cuts_step(dt, 0, t->steps);
     }
 }
 

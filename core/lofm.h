@@ -70,6 +70,7 @@ void lf_move(int move, int down);
 int lf_bar(void);                               /* bars played since lf_play (-1 before the first) */
 int lf_section(void);                           /* the section playing */
 int lf_slot(void);                              /* the slice heard: 0 .. steps-1 over two bars (-1 before the first) */
+int lf_chops(int *at);                          /* how often CHOP has put something else in a slice's place since lf_play; at: the last such place */
 float lf_kick(void);                            /* 1 at a kick, falling */
 float lf_beat(void);                            /* where the music HEARD is, in beats from the start: it goes back with a slice
                                                    played again, backwards with the record, and stops with the tape */

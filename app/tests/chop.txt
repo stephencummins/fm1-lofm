@@ -47,6 +47,8 @@ wait 30
 expect chop 20
 wait 8000
 expect playing 1
+# (the picture is slashed across by now: look at it)
+shot chop-cut.png
 # the last black key is the eleventh move, MORE COWBELL: struck, and the record plays on
 key b10 down
 wait 100

@@ -23,22 +23,41 @@ static inline uint16_t mix(uint16_t a, uint16_t b, int t)      /* t 0..16: a to 
 /* ---- the cover: 80 x 80 in 16 colours (lf_rec.h), each pixel three across and three down. It sways a little with
         the music, as a sleeve held up would. A record with none: a plain sleeve, the record showing through its
         round window ---- */
+static inline uint16_t sleeve(int x, int y)                    /* the plain sleeve, and the record in its window */
+{
+    int dx = x - 120, dy = y - 120, d2 = dx * dx + dy * dy;
+    return d2 < 5 * 5 ? RGB(0xb9a98au) : d2 < 30 * 30 ? RGB(0xb8232bu) : d2 < 74 * 74 ? (((d2 >> 7) & 3) ? RGB(0x0c0b10u) : RGB(0x26242eu))
+         : d2 < 78 * 78 ? RGB(0x8a7c62u) : ((x + 2 * y) & 31) == 0 ? RGB(0xb0a082u) : RGB(0xb9a98au);
+}
 static void cover(const LfView *v)
 {
     const uint8_t *c = v->cover;
-    int sway = (int)(1.5f * sn(v->beat * 0.25f) + 1.5f) - 1;
+    int sway = (int)(1.5f * sn(v->beat * 0.25f) + 1.5f) - 1, n = v->slashes < 0 ? 0 : v->slashes > 4 ? 4 : v->slashes;
     for (int y = Y0; y < Y1; y++) {
         uint16_t *row = PX + (y - Y0) * W;
+        if (n) {                                                /* CHOP has cut it: what lies past each slash has slid along it */
+            int32_t s0[4];
+            for (int k = 0; k < n; k++) s0[k] = (int32_t)v->slash[k].ay * y - v->slash[k].c;
+            for (int x = 0; x < W; x++) {
+                int sx = x, sy = y + sway, open = 0;
+                for (int k = 0; k < n; k++) {
+                    int32_t s = s0[k] + (int32_t)v->slash[k].ax * x;
+                    if (s > v->slash[k].gap) { sx -= v->slash[k].sx; sy -= v->slash[k].sy; }
+                    else if (s > 0) open = 1;
+                }
+                if (open || sx < 0 || sx >= W || sy < 0 || sy >= H) { row[x] = RGB(0x0a0810u); continue; }    /* the cut itself, and past the picture's edge */
+                if (c) {
+                    int cx = sx / 3, i = cx & 1 ? c[32 + (sy / 3) * 40 + (cx >> 1)] & 15 : c[32 + (sy / 3) * 40 + (cx >> 1)] >> 4;
+                    row[x] = (uint16_t)(c[2 * i] | c[2 * i + 1] << 8);
+                } else row[x] = sleeve(sx, sy);
+            }
+            continue;
+        }
         int sy = y + sway, cy = sy / 3;
         if (cy < 0) cy = 0;
         if (cy > 79) cy = 79;
         if (!c) {
-            int dy = sy - 120;
-            for (int x = 0; x < W; x++) {
-                int dx = x - 120, d2 = dx * dx + dy * dy;
-                row[x] = d2 < 5 * 5 ? RGB(0xb9a98au) : d2 < 30 * 30 ? RGB(0xb8232bu) : d2 < 74 * 74 ? (((d2 >> 7) & 3) ? RGB(0x0c0b10u) : RGB(0x26242eu))
-                       : d2 < 78 * 78 ? RGB(0x8a7c62u) : ((x + 2 * sy) & 31) == 0 ? RGB(0xb0a082u) : RGB(0xb9a98au);
-            }
+            for (int x = 0; x < W; x++) row[x] = sleeve(x, sy);
             continue;
         }
         const uint8_t *line = c + 32 + cy * 40;
@@ -125,7 +144,10 @@ static void television(const LfView *v, int y)
         noise = hash(noise + (uint32_t)k);
         int x = (int)(noise % 240u), n = 1 + (int)(noise >> 9 & 3u);
         if ((noise >> 12 & 7u) > 2u) continue;
-        for (int q = 0; q < n && x + q < W; q++) if (p[x + q]) p[x + q] = mix(p[x + q], RGB(0xd8d4e0u), fleck);
+        for (int q = 0; q < n && x + q < W; q++) {              /* pale on what is dark, dark on what is light: it shows on any cover */
+            uint16_t c = p[x + q];
+            if (c) p[x + q] = (c >> 11) + (c >> 5 & 63) + (c & 31) > 56 ? mix(c, RGB(0x16121eu), fleck + 2) : mix(c, RGB(0xd8d4e0u), fleck);
+        }
     }
 }
 

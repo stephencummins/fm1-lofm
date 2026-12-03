@@ -20,6 +20,11 @@ typedef struct {
     uint32_t held;            /* the slices held (bit i): their lamps glow */
     float stopped;            /* 0..1: the tape stopped: the picture loses its hold */
     const uint8_t *cover;     /* 16 colours (two bytes each, low first), then 80 rows of 80 pixels, two a byte (lf_rec.h); 0: a plain sleeve */
+    /* CHOP's cuts: slashes across the picture, each a line (ax * x + ay * y = c, the pair a unit vector times 256) with
+       what lies past it slid along the cut and a little away, by sx, sy pixels; gap: how wide the cut shows, in
+       256ths of a pixel. The app starts one at each chop and lets it close again */
+    struct { int16_t ax, ay, sx, sy; int32_t c, gap; } slash[4];
+    int slashes;
 } LfView;
 
 /* rows y0 .. y0+n-1 of the 240 x 240 picture, into px (240 * n, RGB565) */

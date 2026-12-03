@@ -284,6 +284,7 @@ static uint8_t ring_set[32];
 static struct { float lag, dlag; } hd, hd_old;
 static int xf, loop_len, loop_n, shot_n;               /* shot_n: a move that ends by itself, the samples it has left */
 static int chop_slot = -1, show_slice = -1, slot_len, held_i;
+static int chops, chop_at;                              /* how often CHOP has cut in, and at which slice's place last (lf_chops) */
 static uint32_t held_keys, moves;
 static volatile float beat_heard;
 static float speed = 1.0f;                                      /* lf_speed */
@@ -336,6 +337,7 @@ static void slot_begin(int c, int ns, float chop)      /* a slice begins: what i
                 loop_len = slot_len / (rnd() < 0.5f ? 2 : 4); loop_n = 0;
                 head_to((float)loop_len, 0.0f);
             } else { loop_len = 0; head_to(0.0f, 2.0f); }                               /* backwards from here */
+            chops++; chop_at = c;
             return;
         }
     }
@@ -668,6 +670,7 @@ void lf_play(const LfTrack *t)
     ZERO(drum); ZERO(key); ZERO(bass); ZERO(hand_v);
     ZERO(piano); ZERO(piano_hold); ZERO(bell); ZERO(recv); rec_i = rec_bar = 0; ZERO(org); org_next = org_on_any = 0; org_trem = 0.0f; ZERO(gtr); gtr_next = gtr_on_any = 0;
     ring_w = 0; ZERO(ring_set); hd.lag = hd.dlag = 0.0f; hd_old = hd; xf = loop_len = loop_n = shot_n = slot_len = 0;
+    chops = chop_at = 0;
     chop_slot = show_slice = -1; hush = hush_aim = 1.0f; held_keys = moves = 0; held_i = 0; stop_rate = 1.0f; beat_heard = 0.0f;
     ZERO(wow_buf); ZERO(svf_lo); ZERO(svf_bd);
     n_ev = 0; now = 0; next_due = INT32_MAX; step = 0; bar = -1; to_step = 0.0f; hat_voice = -1; duck = 0.0f;
@@ -684,6 +687,7 @@ int lf_bar(void) { return bar; }
 int lf_section(void) { return sec; }
 int lf_loops(void) { return loops; }
 int lf_slot(void) { return !trk || bar < 0 ? -1 : show_slice; }
+int lf_chops(int *at) { if (at) *at = chop_at; return chops; }
 void lf_slice(int k, int down)
 {
     if (k < 0 || k > 15 || !trk) return;
