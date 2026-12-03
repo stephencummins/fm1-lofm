@@ -1,0 +1,38 @@
+# Xmas Mince Pie: LoFM-1's own, written after a sketch of Stephen's (slow, in B flat minor, broken chords in the
+# middle, a slow line over them later). None of the sketch's sound or notes are in it.
+name    XMAS MINCE PIE
+credit  LoFM-1, after a sketch by Stephen Cummins
+shot    tree
+bar     16
+tempo   71
+swing   58
+kit     sticks
+keys    ep
+loop    a
+
+beat quiet
+  comp   5.......n.......
+
+beat main
+  kick   5.........3.....
+  snare  ....r.......r...
+  hat    2.1.2.1.2.1.2.1.
+  comp   5.......n.......
+  bass   o.......o.......
+
+section in beat quiet parts keys drums
+  chords Bbm9 Ab | Gbmaj7 | Bbm9 Ab | Ebm7
+
+section a beat main parts keys bass drums arp
+  chords Bbm9 Ab | Gbmaj7 | Bbm9 Ab | Ebm7 | Bbm9 Ab | Gbmaj7 | Bbm9 Ab | Ebm7 Ab7sus4
+  arp    Bb3:2@4 F4:2@3 Db5:2@4 C5:2@3 Ab3:2@4 Eb4:2@3 C5:2@4 -:2
+  arp    Gb3:2@4 Db4:2@3 F4:2@4 Bb4:2@3 Db5:2@4 Bb4:2@3 F4:2@3 -:2
+  arp    Bb3:2@4 F4:2@3 Db5:2@4 C5:2@3 Ab3:2@4 Eb4:2@3 C5:2@4 -:2
+  arp    Eb4:2@4 Gb4:2@3 Bb4:2@4 Db5:2@3 Gb5:2@4 Db5:2@3 Bb4:2@3 -:2
+  arp    Bb3:2@4 F4:2@3 Db5:2@4 C5:2@3 Ab3:2@4 Eb4:2@3 C5:2@4 -:2
+  arp    Gb3:2@4 Db4:2@3 F4:2@4 Bb4:2@3 Db5:2@4 Bb4:2@3 F4:2@3 -:2
+  arp    Bb3:2@4 F4:2@3 Db5:2@4 C5:2@3 Ab3:2@4 Eb4:2@3 C5:2@4 -:2
+  arp    Eb4:2@4 Gb4:2@3 Bb4:2@4 Db5:2@3 Ab3:2@4 Eb4:2@3 Gb4:2@4 Db5:2@3
+
+section b like a parts all
+  tune   -:8 F5:4@6 Db5:4@5 | -:16 | -:8 F5:4@6 Eb5:4@5 | -:8 Db5:8@6 | -:8 Ab5:4@6 F5:4@5 | -:16 | -:8 F5:4@6 Eb5:4@5 | Db5:8@6 -:8

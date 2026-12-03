@@ -6,6 +6,7 @@
 #ifndef LOFM_H
 #define LOFM_H
 #include <stdint.h>
+#include "lf_smp.h"
 
 typedef struct { uint8_t root; uint8_t n[4]; } LfChord;        /* the bass's note; the keys' notes (0: none) */
 typedef struct { uint16_t at; uint8_t note, len, vel; } LfNote;   /* at, len: in steps, from the section's start; vel 1..9 */
@@ -15,15 +16,19 @@ typedef struct { uint16_t at; uint8_t note, len, vel; } LfNote;   /* at, len: in
      snare  '1'..'9' the snare (the brush, in the brushes kit), 'r' a rim click, 's' a brush stir
      hat    '1'..'9' closed, 'o' open, 'R' the ride
      foot   '1'..'9' the hi-hat closed with the foot
-     comp   '1'..'9' the keys play the chord
-     bass   'R' the root, '5' its fifth, 'o' the root an octave up, 'a' a step below the next chord's root */
-typedef struct { const char *kick, *snare, *hat, *foot, *comp, *bass; } LfBeat;
+     shaker '1'..'9' a shaker
+     sleigh '1'..'9' sleigh bells
+     comp   '1'..'9' the keys play the chord, 'n' only where the chord is a new one
+     bass   'R' the root, '5' its fifth, 'o' the root an octave up, 'a' a step below the next chord's root,
+            'n' the root, only where the chord is a new one */
+typedef struct { const char *kick, *snare, *hat, *foot, *shaker, *sleigh, *comp, *bass; } LfBeat;
 
 typedef struct {
     uint8_t bars, beat, parts;           /* how long; which beat; which parts play (LF_P_*) */
     const LfChord *chord;                /* two a bar: its first half, its second */
     const LfNote *tune; uint16_t n_tune; /* the tune, on the keys */
-    const LfNote *bell; uint16_t n_bell; /* and the glockenspiel's notes */
+    const LfNote *bell; uint16_t n_bell; /* the glockenspiel's notes */
+    const LfNote *arp; uint16_t n_arp;   /* and a line for the other keyboard: the piano under an electric piano, or the other way */
 } LfSection;
 
 typedef struct {
@@ -31,15 +36,17 @@ typedef struct {
     uint8_t steps;                       /* a bar: 16 (4/4, four steps a beat) or 12 (6/8, six steps a beat) */
     uint8_t kit, keys;                   /* LF_KIT_*, LF_KEYS_* */
     uint8_t n_sections, loop_to;         /* after the last section, the one played next */
+    uint8_t swing8;                      /* 1: the swing is of the eighths (jazz), not of the sixteenths (hip-hop); 4/4 only */
     float bpm, swing;                    /* beats a minute; 0.5 straight .. 0.66 */
     const LfBeat *beat;
     const LfSection *section;
+    const LfSmp *rec; uint8_t rec_bars, shot;  /* a recording that is the record itself, started again every rec_bars bars (NULL: none); shot: the picture (lf_scene.h) */
 } LfTrack;
 enum { LF_KIT_STICKS, LF_KIT_BRUSHES };
-enum { LF_KEYS_PIANO, LF_KEYS_EP };      /* the upright piano; an electric piano */
+enum { LF_KEYS_PIANO, LF_KEYS_EP, LF_KEYS_ORGAN };   /* the upright piano; an electric piano; a small organ, for a hymn */
 
 enum { LF_FILTER, LF_WOBBLE, LF_DUST, LF_CHOP, LF_KNOBS };   /* FILTER -1 low pass .. 0 off .. 1 high pass; the rest 0..1 */
-enum { LF_P_KEYS = 1, LF_P_BASS = 2, LF_P_DRUMS = 4, LF_P_TUNE = 8, LF_P_BELLS = 16, LF_P_ALL = 31 };
+enum { LF_P_KEYS = 1, LF_P_BASS = 2, LF_P_DRUMS = 4, LF_P_TUNE = 8, LF_P_BELLS = 16, LF_P_ARP = 32, LF_P_ALL = 63 };   /* (a recording, LfTrack.rec, is no part: it always plays) */
 
 void lf_init(float sr, uint32_t seed);          /* seed 0: every playing the same, for measuring */
 void lf_play(const LfTrack *t);                 /* the needle down at the track's start */
@@ -47,8 +54,19 @@ void lf_seed(uint32_t seed);                    /* another playing from here on:
 void lf_knob(int knob, float v);
 void lf_parts(unsigned mask);                   /* which parts may play (LF_P_*): a part left out finishes its notes */
 void lf_render(float *lr, int n);               /* n frames, left and right in turn, -1..1 */
+
+/* The chopper's hands. Call these from where lf_render is called (the audio's side), not from beside it.
+   A slice is a pair of steps: 16 of them in two bars of four (12 in two bars of three: keys 12..15 are 0..3 again). */
+enum { LF_M_STOP, LF_M_HALF, LF_M_REVERSE, LF_M_STUTTER,      /* held: the tape stops; half speed; backwards; the last step over and over */
+       LF_M_NODRUMS, LF_M_NOBASS, LF_M_ALONE,                 /* held: the drums out; the bass out; the keys alone */
+       LF_M_SLEIGH, LF_M_SKIP, LF_M_SPINBACK,                 /* struck: sleigh bells; the needle skips; a spin back */
+       LF_MOVES };
+void lf_slice(int k, int down);                 /* a white key, 0..15: its slice, for as long as it is held; several, in turn */
+void lf_move(int move, int down);
 int lf_bar(void);                               /* bars played since lf_play (-1 before the first) */
 int lf_section(void);                           /* the section playing */
+int lf_slot(void);                              /* the slice heard: 0 .. steps-1 over two bars (-1 before the first) */
+float lf_kick(void);                            /* 1 at a kick, falling */
 int lf_loops(void);                             /* how many times the track has come round to loop_to */
 
 extern const LfTrack *const lf_tracks[];        /* lf_tracks.c */

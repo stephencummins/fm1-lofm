@@ -1,17 +1,24 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "lofm.h"
 #include "lf_smp.h"
+#include <stddef.h>
 #include "fastmath.h"   /* fm1-base's (base/include): the device has no libm to spend on a sample */
-#include <string.h>
 
 #define TAU 6.28318530718f
-static float SR, DT;
+/* (no <string.h>: the FM-1 has no C library to include) */
+#define ZERO(x) zero(&(x), sizeof(x))
+static void zero(void *p, uint32_t n) { volatile uint8_t *b = p; while (n--) *b++ = 0; }
+static float SR, DT, SR3, DT3;      /* the rate, and a third of it: the record's, and all that goes onto it, and the bass */
 static uint32_t rng;
 static inline uint32_t r32(void) { rng ^= rng << 13; rng ^= rng >> 17; rng ^= rng << 5; return rng; }
 static inline float rnd(void) { return (float)(r32() >> 8) * (1.0f / 16777216.0f); }       /* 0..1 */
 static inline float rnds(void) { return rnd() * 2.0f - 1.0f; }                              /* -1..1 */
 static inline float hz_of(float midi) { return 440.0f * fm_exp2f((midi - 69.0f) * (1.0f / 12.0f)); }
 static inline float pole(float hz) { float k = TAU * hz * DT; return k / (1.0f + k); }     /* a one-pole's step */
+static inline float pole3(float hz) { float k = TAU * hz * DT3; return k / (1.0f + k); }   /* and at the third rate */
+/* what stays the same while a track plays, worked out once (lf_init), so no sample has a divide in it */
+static struct { float bass_glide, bass_att, bass_gate, bass_rel, bass_pluck, key_att, key_rel, key_bark, key_tine, piano_rel,
+                drift, rec_hp, smooth, hiss, rumble, thump, duck, drum_lp, turn, flut, trem, thump_inc, stop, hush, org_att, org_rel, org_trem; } K;
 static inline float soft(float x) { x = x < -1.5f ? -1.5f : x > 1.5f ? 1.5f : x; return x - x * x * x * (4.0f / 27.0f); }
 
 /* ---- the knobs and the parts ---- */
@@ -32,68 +39,109 @@ static void drum_hit(int smp, float vel, float pitch, float pan, int is_hat)
     if (is_hat && hat_voice >= 0) lf_voice_choke(&drum[hat_voice]);
     int v = drum_next; drum_next = (drum_next + 1) % NDRUM;
     if (drum[v].s) for (int i = 0; i < NDRUM; i++) if (!drum[i].s) { v = i; break; }
-    int metal = is_hat || smp == LF_RIDE || smp == LF_RIDE_BRUSH || smp == LF_HAT_BRUSH;
-    lf_voice_on(&drum[v], smp, SR, pitch * (1.0f + 0.004f * rnds()), (metal ? 1.5f * vel : vel * fm_sqrtf(vel)) * level, pan,
+    int metal = is_hat || smp == LF_RIDE || smp == LF_RIDE_BRUSH || smp == LF_HAT_BRUSH || smp == LF_SHAKER || smp == LF_SLEIGH;
+    lf_voice_on(&drum[v], smp, SR, pitch * (1.0f + 0.004f * rnds()), (metal ? 1.2f * vel : vel * fm_sqrtf(vel)) * level, pan,
                 pole(metal ? 7000.0f + 6000.0f * vel : 1500.0f + 11000.0f * vel * vel));
     if (is_hat) hat_voice = v; else if (hat_voice == v) hat_voice = -1;
 }
 
-/* ---- the bass: a plucked low string, after an upright ---- */
+/* ---- the bass: a plucked low string, after an upright. At the third rate: there is nothing high in it ---- */
 static struct { float ph, hz, aim, env, pluck, hold, gate; } bass;
 static void bass_on(float midi, float secs, float vel)
 {
-    bass.aim = hz_of(midi); bass.hz = bass.aim * 1.05f; bass.gate = vel; bass.pluck = 1.0f; bass.hold = secs * SR;
+    bass.aim = hz_of(midi); bass.hz = bass.aim * 1.05f; bass.gate = vel; bass.pluck = 1.0f; bass.hold = secs * SR3;
 }
 static inline float bass_tick(void)
 {
     if (bass.gate <= 0.0f && bass.env < 1e-4f) return 0.0f;
-    bass.hz += (bass.aim - bass.hz) * pole(18.0f);
-    bass.ph += bass.hz * DT; if (bass.ph >= 1.0f) bass.ph -= 1.0f;
-    if (bass.hold > 0.0f) { bass.hold -= 1.0f; bass.env += (bass.gate - bass.env) * pole(90.0f); bass.gate *= 1.0f - DT / 1.4f; }
-    else { bass.gate = 0.0f; bass.env *= 1.0f - DT / 0.07f; }
-    bass.pluck *= 1.0f - DT / 0.09f;
+    bass.hz += (bass.aim - bass.hz) * K.bass_glide;
+    bass.ph += bass.hz * DT3; if (bass.ph >= 1.0f) bass.ph -= 1.0f;
+    if (bass.hold > 0.0f) { bass.hold -= 1.0f; bass.env += (bass.gate - bass.env) * K.bass_att; bass.gate *= K.bass_gate; }
+    else { bass.gate = 0.0f; bass.env *= K.bass_rel; }
+    bass.pluck *= K.bass_pluck;
     float p = bass.ph;
     float x = fm_sin_turns(p) + (0.45f + 0.6f * bass.pluck) * fm_sin_turns(2.0f * p) + (0.18f + 0.4f * bass.pluck) * fm_sin_turns(3.0f * p + 0.064f);
     return fm_tanhf(1.3f * x * bass.env);
 }
 
-/* ---- the keys: an electric piano from two FM pairs (the body, and the tine's ring) ---- */
+/* ---- the keys: an electric piano from two FM pairs (the body, and the tine's ring). At the third rate ---- */
 #define NKEY 10
-typedef struct { float pc, pm, pt, hz, env, bark, tine, vel, hold; int on; } Key;
+typedef struct { float pc, pm, pt, hz, env, bark, tine, vel, hold, body; int on; } Key;
 static Key key[NKEY];
-static int key_next;
+static int key_next, keys_on;
 static float trem_ph;
 static void key_on(float midi, float secs, float vel)
 {
     Key *k = &key[key_next]; key_next = (key_next + 1) % NKEY;
     for (int i = 0; i < NKEY; i++) if (!key[i].on) { k = &key[i]; break; }
-    k->hz = hz_of(midi); k->vel = vel; k->env = 0.0f; k->bark = 1.0f; k->tine = 1.0f; k->hold = secs * SR; k->on = 1;
+    k->hz = hz_of(midi); k->vel = vel; k->env = 0.0f; k->bark = 1.0f; k->tine = 1.0f; k->hold = secs * SR3; k->on = 1;
+    k->body = 1.0f - DT3 / (2.6f * (220.0f / (k->hz + 110.0f) + 0.45f));          /* low notes ring longer */
     k->pc = k->pm = k->pt = 0.0f;
+    keys_on = 1;
 }
 static inline float keys_tick(void)
 {
+    if (!keys_on) return 0.0f;
     float out = 0.0f;
+    int any = 0;
     for (int i = 0; i < NKEY; i++) {
         Key *k = &key[i];
         if (!k->on) continue;
-        if (k->hold > 0.0f) { k->hold -= 1.0f; k->env += (1.0f - k->env) * pole(250.0f); }
-        else { k->env *= 1.0f - DT / 0.16f; if (k->env < 1e-4f) { k->on = 0; continue; } }
-        k->bark *= 1.0f - DT / 0.55f; k->tine *= 1.0f - DT / 0.2f;
-        float body = 1.0f - DT / (2.6f * (220.0f / (k->hz + 110.0f) + 0.45f));     /* low notes ring longer */
-        k->vel *= body;
-        k->pc += k->hz * DT; if (k->pc >= 1.0f) k->pc -= 1.0f;
-        k->pm += k->hz * DT; if (k->pm >= 1.0f) k->pm -= 1.0f;
-        k->pt += k->hz * 14.0f * DT; if (k->pt >= 1.0f) k->pt -= 1.0f;
+        if (k->hold > 0.0f) { k->hold -= 1.0f; k->env += (1.0f - k->env) * K.key_att; }
+        else { k->env *= K.key_rel; if (k->env < 1e-4f) { k->on = 0; continue; } }
+        any = 1;
+        k->bark *= K.key_bark; k->tine *= K.key_tine; k->vel *= k->body;
+        k->pc += k->hz * DT3; if (k->pc >= 1.0f) k->pc -= 1.0f;
+        k->pm += k->hz * DT3; if (k->pm >= 1.0f) k->pm -= 1.0f;
+        k->pt += k->hz * 14.0f * DT3; if (k->pt >= 1.0f) k->pt -= 1.0f;
         float a = k->pc;                                         /* phases in turns: the indexes are radians / 2 pi */
         float x = fm_sin_turns(a + (0.0875f + 0.3f * k->vel * k->bark) * fm_sin_turns(k->pm))
                 + 0.35f * k->tine * fm_sin_turns(a + 0.095f * k->tine * fm_sin_turns(k->pt));
         out += x * k->env * k->vel;
     }
-    trem_ph += 4.4f * DT; if (trem_ph >= 1.0f) trem_ph -= 1.0f;
+    keys_on = any;
+    trem_ph += K.trem; if (trem_ph >= 1.0f) trem_ph -= 1.0f;
     return out * (0.86f + 0.14f * fm_sin_turns(trem_ph));
 }
 
-/* ---- the piano: the upright's recordings, the nearest one bent to the note ---- */
+/* ---- the organ: a small one, as in a chapel: four pipes to a note, a slow breath in and out. At the third rate ---- */
+#define NORG 12
+#define ORG_GAIN 0.09f
+typedef struct { float ph, hz, env, vel, hold; int on; } Org;
+static Org org[NORG];
+static int org_next, org_on_any;
+static float org_trem;
+static void organ_on(float midi, float secs, float vel)
+{
+    Org *o = &org[org_next]; org_next = (org_next + 1) % NORG;
+    for (int i = 0; i < NORG; i++) if (!org[i].on) { o = &org[i]; break; }
+    o->hz = hz_of(midi + 0.04f * rnds()); o->vel = 0.25f + 0.75f * vel; o->env = 0.0f; o->ph = rnd(); o->hold = secs * SR3; o->on = 1;
+    org_on_any = 1;
+}
+static inline float organ_tick(void)
+{
+    if (!org_on_any) return 0.0f;
+    float out = 0.0f;
+    int any = 0;
+    for (int i = 0; i < NORG; i++) {
+        Org *o = &org[i];
+        if (!o->on) continue;
+        if (o->hold > 0.0f) { o->hold -= 1.0f; o->env += (1.0f - o->env) * K.org_att; }
+        else { o->env *= K.org_rel; if (o->env < 1e-4f) { o->on = 0; continue; } }
+        any = 1;
+        o->ph += o->hz * DT3; if (o->ph >= 1.0f) o->ph -= 1.0f;
+        float p = o->ph;
+        float p2 = 2.0f * p; if (p2 >= 1.0f) p2 -= 1.0f;
+        float p3 = 3.0f * p; p3 -= (float)(int)p3;
+        float p4 = 2.0f * p2; if (p4 >= 1.0f) p4 -= 1.0f;
+        out += (fm_sin_turns(p) + 0.55f * fm_sin_turns(p2) + 0.22f * fm_sin_turns(p3) + 0.16f * fm_sin_turns(p4)) * o->env * o->vel;
+    }
+    org_on_any = any;
+    org_trem += K.org_trem; if (org_trem >= 1.0f) org_trem -= 1.0f;
+    return out * (0.93f + 0.07f * fm_sin_turns(org_trem));
+}
+
+/* ---- the piano: the upright's recordings, the nearest one bent to the note. At the third rate ---- */
 #define NPIANO 12
 static LfVoice piano[NPIANO];
 static float piano_hold[NPIANO];
@@ -107,29 +155,29 @@ static void piano_on(float midi, float secs, float vel)
     piano_next = (piano_next + 1) % NPIANO;
     if (piano[v].s) for (int i = 0; i < NPIANO; i++) if (!piano[i].s) { v = i; break; }
     /* an old upright: no note quite in tune, and the soft ones duller */
-    lf_voice_on(&piano[v], ZONE[z], SR, fm_exp2f((midi - (float)lf_smp[ZONE[z]].root) * (1.0f / 12.0f) + 0.003f * rnds()),
-                0.22f + 0.78f * vel, 0.5f, pole(650.0f + 5200.0f * vel));
-    piano_hold[v] = (secs + 0.1f) * SR;
+    lf_voice_on(&piano[v], ZONE[z], SR3, fm_exp2f((midi - (float)lf_smp[ZONE[z]].root) * (1.0f / 12.0f) + 0.003f * rnds()),
+                0.22f + 0.78f * vel, 0.5f, pole3(650.0f + 5200.0f * vel));
+    piano_hold[v] = (secs + 0.1f) * SR3;
 }
 static inline float piano_tick(void)
 {
     float out = 0.0f;
     for (int i = 0; i < NPIANO; i++) {
         if (!piano[i].s) continue;
-        if (piano_hold[i] > 0.0f && (piano_hold[i] -= 1.0f) <= 0.0f) lf_voice_off(&piano[i], 1.0f - DT / 0.2f);
+        if (piano_hold[i] > 0.0f && (piano_hold[i] -= 1.0f) <= 0.0f) lf_voice_off(&piano[i], K.piano_rel);
         out += lf_voice(&piano[i]);
     }
     return out;
 }
 
-/* ---- the bells: a glockenspiel, and sleigh bells ---- */
+/* ---- the bells: a glockenspiel, and sleigh bells. At the third rate ---- */
 #define NBELL 4
 static LfVoice bell[NBELL];
 static int bell_next;
 static void bell_on(int smp, float midi, float vel)
 {
     LfVoice *v = &bell[bell_next]; bell_next = (bell_next + 1) % NBELL;
-    lf_voice_on(v, smp, SR, lf_smp[smp].root ? fm_exp2f((midi - (float)lf_smp[smp].root) * (1.0f / 12.0f)) : 1.0f, vel, 0.5f, 1.0f);
+    lf_voice_on(v, smp, SR3, lf_smp[smp].root ? fm_exp2f((midi - (float)lf_smp[smp].root) * (1.0f / 12.0f)) : 1.0f, vel, 0.5f, 1.0f);
 }
 static inline float bells_tick(void)
 {
@@ -138,61 +186,172 @@ static inline float bells_tick(void)
     return out;
 }
 
-/* ---- the record: what the keys go onto ---- */
-#define WOW_N 4096
+/* ---- a recording that is the record itself (LfTrack.rec): played whole, and started again as it comes round ---- */
+#define REC_GAIN 0.6f
+static LfVoice recv[2];
+static int rec_i, rec_bar;
+static void rec_on(const LfSmp *smp)
+{
+    lf_voice_off(&recv[rec_i], 1.0f - DT3 / 0.004f);
+    rec_i ^= 1;
+    lf_voice_on_smp(&recv[rec_i], smp, SR3, 1.0f, 1.0f, 0.5f, 1.0f);
+}
+static inline float rec_tick(void)
+{
+    float out = 0.0f;
+    if (recv[0].s) out += lf_voice(&recv[0]);
+    if (recv[1].s) out += lf_voice(&recv[1]);
+    return out;
+}
+
+/* ---- the record: what the keys go onto. It is made at a third of the rate (record_slow), as an old sampler's
+        8 bits were, and its surface is laid over it at the full rate (record_fast) ---- */
+#define WOW_N 1024
 static float wow_buf[WOW_N];
 static int wow_w;
-static float wow_ph, flut_ph, drift, drift_aim, turn_ph;     /* turn_ph: where the record is in its 1.8 s turn */
-static float rec_hp, rec_lp1, rec_lp2, rec_acc, rec_hold, rec_smooth;
-static int rec_n;
+static float flut_ph, drift, drift_aim, turn_ph;              /* turn_ph: where the record is in its 1.8 s turn */
+static float rec_hp, rec_lp1, rec_lp2, rec_hold, rec_smooth, rec_cut, tick_p, hiss_g;   /* the last three: set a block */
 static float hiss_lp, rumble_lp, tick_y1, tick_y2, tick_a1, tick_a2, tick_in, tick_norm, thump, thump_ph;
 
-static inline float mulaw8(float x)                           /* through 8 bits, companded, as an old sampler's */
+/* through 8 bits, companded, as an old sampler's: the code kept (the chopper's ring), and what it plays back as */
+static float mu_tab[128];
+static inline int mu_enc(float x)
 {
-    float s = x < 0.0f ? -1.0f : 1.0f, a = fm_fabsf(x); if (a > 1.0f) a = 1.0f;
-    float c = fm_floorf(fm_logf(1.0f + 255.0f * a) * (127.0f / 5.5452f) + 0.5f);
-    return s * (fm_expf(c * (5.5452f / 127.0f)) - 1.0f) * (1.0f / 255.0f);
+    float a = fm_fabsf(x); if (a > 1.0f) a = 1.0f;
+    int c = (int)(fm_logf(1.0f + 255.0f * a) * (127.0f / 5.5452f) + 0.5f);
+    return x < 0.0f ? -c : c;
 }
+static inline float mu_dec(int c) { return c < 0 ? -mu_tab[-c] : mu_tab[c]; }
+
+/* ---- the chopper: the last of the record is kept, and can be played again from anywhere in it ----
+   What is kept is the record's own 8 bits, about nine seconds of them. It is heard through a head that reads `lag`
+   samples behind the writing: 0 is the record as it plays; a lag held still is a past slice in time; a lag growing by
+   2 a sample is the record backwards, by a half is half speed. A slice is a pair of steps (an eighth): sixteen of
+   them in two bars of four, twelve in two of three. Every jump is cross-faded. */
+#define RING_N 131072u
+#define XF 40
+enum { M_FREE = 1u << LF_M_STOP | 1u << LF_M_HALF | 1u << LF_M_REVERSE | 1u << LF_M_STUTTER };   /* the head is in the hand */
+static int8_t ring[RING_N];
+static uint32_t ring_w, ring_at[32], chop_due;         /* written since lf_play; where each slice began; when the next begins */
+static uint8_t ring_set[32];
+static struct { float lag, dlag; } hd, hd_old;
+static int xf, loop_len, loop_n, shot_n;               /* shot_n: a move that ends by itself, the samples it has left */
+static int chop_slot = -1, show_slice = -1, slot_len, held_i;
+static uint32_t held_keys, moves;
+static float stop_rate, hush = 1.0f, hush_aim = 1.0f;  /* hush: the drums and the bass, down for a tape stop and a spin back */
+
+static inline float ring_read(float lag)
+{
+    uint32_t il = (uint32_t)lag;
+    float fr = lag - (float)il;
+    if (il + 2u > ring_w) return 0.0f;                 /* before the record began */
+    float a = mu_dec(ring[(ring_w - 1u - il) & (RING_N - 1u)]);
+    return fr == 0.0f ? a : a + (mu_dec(ring[(ring_w - 2u - il) & (RING_N - 1u)]) - a) * fr;
+}
+static void head_to(float lag, float dlag) { hd_old = hd; hd.lag = lag; hd.dlag = dlag; xf = XF; }
+static void live(void)
+{
+    shot_n = 0;
+    if (!(moves & 1u << LF_M_STOP)) hush_aim = 1.0f;
+    if (hd.lag != 0.0f || hd.dlag != 0.0f || loop_len) { loop_len = 0; head_to(0.0f, 0.0f); }
+}
+static void slice_play(int j)                          /* slice j as it last went by */
+{
+    float lag = (float)(ring_w - ring_at[j]);
+    if (!ring_set[j] || lag > (float)(RING_N - 8192u)) { live(); return; }
+    loop_len = 0; shot_n = 0;
+    if (lag != hd.lag || hd.dlag != 0.0f) head_to(lag, 0.0f);
+    show_slice = j;
+}
+static void slot_begin(int c, int ns, float chop)      /* a slice begins: what is played for it */
+{
+    int was = (c + ns - 1) % ns;
+    slot_len = ring_set[was] ? (int)(ring_w - ring_at[was]) : 0;
+    ring_at[c] = ring_w; ring_set[c] = 1;
+    show_slice = c;
+    if ((moves & M_FREE) || shot_n) return;
+    if (held_keys) {                                   /* the keys held, in turn: the tune put in another order by hand */
+        do held_i = (held_i + 1) & 15; while (!(held_keys >> held_i & 1u));
+        slice_play(held_i % ns);
+        return;
+    }
+    if (chop > 0.02f && slot_len > 0) {                /* CHOP: now and then, something other than what comes next */
+        float p = chop * chop * 0.85f;
+        if (c % (ns / 2) == 0) p *= 0.25f;             /* (the one of each bar mostly left alone) */
+        if (rnd() < p) {
+            float r = rnd();
+            if (r < 0.32f) slice_play(was);                                             /* the last slice again */
+            else if (r < 0.52f) slice_play((c + ns / 2) % ns);                          /* this place, a bar ago */
+            else if (r < 0.70f) slice_play((c + 2 * ns - 2 - (int)(rnd() * 5.0f)) % ns);   /* one from further back */
+            else if (r < 0.88f) {                                                       /* the last of it, stuttered */
+                loop_len = slot_len / (rnd() < 0.5f ? 2 : 4); loop_n = 0;
+                head_to((float)loop_len, 0.0f);
+            } else { loop_len = 0; head_to(0.0f, 2.0f); }                               /* backwards from here */
+            return;
+        }
+    }
+    live();
+}
+static inline float chop_tick(int code, int ns, float chop)       /* one sample onto the ring, and one back from the head */
+{
+    ring[ring_w & (RING_N - 1u)] = (int8_t)code; ring_w++;
+    if (chop_slot >= 0 && (int32_t)(ring_w - chop_due) >= 0) { int c = chop_slot; chop_slot = -1; slot_begin(c, ns, chop); }
+    if (hd.lag == 0.0f && hd.dlag == 0.0f && !xf && !shot_n) return mu_dec(code);
+    if (moves & 1u << LF_M_STOP) { stop_rate *= K.stop; hd.dlag = 1.0f - stop_rate; }
+    hd.lag += hd.dlag;
+    if (loop_len && ++loop_n >= loop_len) { loop_n = 0; head_to(hd.lag + (float)loop_len, hd.dlag); }
+    if (shot_n && --shot_n == 0) live();
+    if (hd.lag > (float)(RING_N - 4096u) || (uint32_t)hd.lag + 2u > ring_w) { loop_len = 0; head_to(0.0f, hd.dlag); }   /* no further back */
+    float y = ring_read(hd.lag);
+    if (xf) {
+        hd_old.lag += hd_old.dlag;
+        y += (ring_read(hd_old.lag) - y) * ((float)xf * (1.0f / XF));
+        xf--;
+    }
+    if ((moves & 1u << LF_M_STOP) && stop_rate < 0.25f) y *= stop_rate * 4.0f;   /* a stopped tape is silent, not one held note */
+    return y;
+}
+
 static void tick_set(float hz, float q)                       /* the crackle's ring: a two-pole resonator */
 {
     float r = 1.0f - TAU * hz * DT / (2.0f * q);
     tick_a1 = 2.0f * r * fm_cosf(TAU * hz * DT); tick_a2 = -r * r;
     tick_norm = fm_sinf(TAU * hz * DT);                       /* so a tick peaks at what was put in, whatever its pitch */
 }
-static inline float record_tick(float x)
+static inline void record_slow(float x, int ns)
 {
-    float wob = knob_now[LF_WOBBLE], dust = knob_now[LF_DUST];
+    float wob = knob_now[LF_WOBBLE];
     /* wow (the turn of the record), flutter and a slow drift: a delay that moves */
     wow_buf[wow_w] = x;
-    turn_ph += DT / 1.8f; if (turn_ph >= 1.0f) { turn_ph -= 1.0f; tick_in += 0.03f + 0.1f * dust; tick_set(2600.0f, 3.0f); }
-    wow_ph = turn_ph; flut_ph += 7.3f * DT; if (flut_ph >= 1.0f) flut_ph -= 1.0f;
-    if ((wow_w & 1023) == 0) drift_aim = rnds();
-    drift += (drift_aim - drift) * pole(0.35f);
-    float d = SR * (0.012f + wob * (0.0022f * fm_sin_turns(wow_ph) + 0.00003f * fm_sin_turns(flut_ph) + 0.0012f * drift));
-    float rp = (float)wow_w - d; while (rp < 0.0f) rp += WOW_N;
+    turn_ph += K.turn; if (turn_ph >= 1.0f) { turn_ph -= 1.0f; tick_in += 0.03f + 0.1f * knob_now[LF_DUST]; tick_set(2600.0f, 3.0f); }
+    flut_ph += K.flut; if (flut_ph >= 1.0f) flut_ph -= 1.0f;
+    if ((wow_w & 255) == 0) drift_aim = rnds();
+    drift += (drift_aim - drift) * K.drift;
+    float d = SR3 * (0.012f + wob * (0.0022f * fm_sin_turns(turn_ph) + 0.00003f * fm_sin_turns(flut_ph) + 0.0012f * drift));
+    float rp = (float)wow_w - d; if (rp < 0.0f) rp += WOW_N;
     int i0 = (int)rp; float fr = rp - (float)i0;
     float y = wow_buf[i0 & (WOW_N - 1)] * (1.0f - fr) + wow_buf[(i0 + 1) & (WOW_N - 1)] * fr;
     wow_w = (wow_w + 1) & (WOW_N - 1);
-    /* a narrow band */
-    rec_hp += (y - rec_hp) * pole(110.0f); y -= rec_hp;
-    float cut = pole(5200.0f - 2700.0f * dust);
-    rec_lp1 += (y - rec_lp1) * cut; rec_lp2 += (rec_lp1 - rec_lp2) * cut; y = rec_lp2;
-    /* a third of the rate, 8 bits */
-    rec_acc += y;
-    if (++rec_n == 3) { rec_hold = mulaw8(fm_tanhf(1.5f * rec_acc * (1.0f / 3.0f))); rec_acc = 0.0f; rec_n = 0; }
-    rec_smooth += (rec_hold - rec_smooth) * pole(6500.0f);
-    y = rec_smooth;
+    /* a narrow band, a little overdriven, 8 bits */
+    rec_hp += (y - rec_hp) * K.rec_hp; y -= rec_hp;
+    rec_lp1 += (y - rec_lp1) * rec_cut; rec_lp2 += (rec_lp1 - rec_lp2) * rec_cut;
+    rec_hold = chop_tick(mu_enc(fm_tanhf(1.5f * rec_lp2)), ns, knob_now[LF_CHOP]);
+}
+static inline float record_fast(void)
+{
+    rec_smooth += (rec_hold - rec_smooth) * K.smooth;
+    float y = rec_smooth;
     /* the surface: hiss, rumble, crackle, and the needle's thump as it lands */
     float w = rnds();
-    hiss_lp += (w - hiss_lp) * pole(5000.0f);
-    rumble_lp += (w - rumble_lp) * pole(28.0f);
-    if (rnd() < (1.5f + 26.0f * dust * dust) * DT) {
-        float a = rnd(); tick_in += (rnd() < 0.5f ? -1.0f : 1.0f) * a * a * a * (0.07f + 0.36f * dust);
+    hiss_lp += (w - hiss_lp) * K.hiss;
+    rumble_lp += (w - rumble_lp) * K.rumble;
+    if (rnd() < tick_p) {
+        float a = rnd(); tick_in += (rnd() < 0.5f ? -1.0f : 1.0f) * a * a * a * (0.07f + 0.36f * knob_now[LF_DUST]);
         tick_set(1400.0f + 3200.0f * rnd(), 1.5f + 3.0f * rnd());
     }
     float t = tick_in + tick_a1 * tick_y1 + tick_a2 * tick_y2; tick_y2 = tick_y1; tick_y1 = t; tick_in = 0.0f;
-    if (thump > 1e-4f) { thump_ph += 58.0f * DT; thump *= 1.0f - DT / 0.05f; y += 0.35f * thump * fm_sin_turns(thump_ph); }
-    return y + hiss_lp * (0.006f + 0.02f * dust) + rumble_lp * 0.12f + t * tick_norm;
+    if (thump > 1e-4f) { thump_ph += K.thump_inc; thump *= K.thump; y += 0.35f * thump * fm_sin_turns(thump_ph); }
+    return y + hiss_lp * hiss_g + rumble_lp * 0.12f + t * tick_norm;
 }
 
 /* ---- the DJ filter over everything: one knob, a low pass to the left, a high pass to the right ---- */
@@ -206,7 +365,7 @@ static inline float dj(float x, int ch, float f, int hp)      /* f: the filter's
 }
 
 /* ---- the clock and what is waiting to be played ---- */
-enum { EV_DRUM, EV_HAT, EV_KEY, EV_BASS, EV_BELL };
+enum { EV_DRUM, EV_HAT, EV_KEY, EV_BASS, EV_BELL, EV_ARP, EV_REC };
 typedef struct { int32_t at; uint8_t kind, a; float vel, secs, pitch, pan; } Ev;
 #define NEV 64
 static Ev ev[NEV];
@@ -215,7 +374,8 @@ static int32_t now, next_due;
 static const LfTrack *trk;
 static float to_step, lead_in;
 static int step, bar, sec, sbar, loops;                        /* sec, sbar: the section, and the bar in it */
-static float drum_lp[2];
+static float drum_lp[2], bass_a, bass_b;                         /* bass_a, bass_b: the bass's last two samples, to draw a line between */
+static int slow_n;                                             /* which of the three frames of a slow one this is */
 
 static void post(float ms, int kind, int a, float vel, float secs, float pitch, float pan)
 {
@@ -234,9 +394,15 @@ static void fire(void)
         switch (e->kind) {
         case EV_DRUM: drum_hit(e->a, e->vel, e->pitch, e->pan, 0); if (e->a == LF_KICK || e->a == LF_KICK_SOFT) duck = e->vel; break;
         case EV_HAT: drum_hit(e->a, e->vel, e->pitch, e->pan, 1); break;
-        case EV_KEY: if (trk->keys == LF_KEYS_EP) key_on((float)e->a, e->secs, e->vel); else piano_on((float)e->a, e->secs, e->vel); break;
+        case EV_KEY:
+            if (trk->keys == LF_KEYS_EP) key_on((float)e->a, e->secs, e->vel);
+            else if (trk->keys == LF_KEYS_ORGAN) organ_on((float)e->a, e->secs, e->vel);
+            else piano_on((float)e->a, e->secs, e->vel);
+            break;
         case EV_BASS: bass_on((float)e->a, e->secs, e->vel); break;
         case EV_BELL: bell_on(LF_GLOCK, (float)e->a, e->vel); break;
+        case EV_ARP: if (trk->keys != LF_KEYS_PIANO) piano_on((float)e->a, e->secs, e->vel); else key_on((float)e->a, e->secs, e->vel); break;
+        case EV_REC: rec_on(trk->rec); break;
         }
         ev[i] = ev[--n_ev];
     }
@@ -244,6 +410,8 @@ static void fire(void)
 static float step_secs(int s)                                  /* a step's length: steps go in pairs, the first the longer */
 {
     float base = 60.0f / trk->bpm / (trk->steps == 12 ? 6.0f : 4.0f);
+    if (trk->swing8 && trk->steps == 16)                       /* the eighths swing: a beat's first two steps the longer */
+        return base * 2.0f * (s & 2 ? 1.0f - trk->swing : trk->swing);
     return base * 2.0f * (s & 1 ? 1.0f - trk->swing : trk->swing);
 }
 static float span(int from, int len)                           /* seconds in `len` steps from step `from` */
@@ -264,14 +432,24 @@ static const LfChord *chord_after(int slot)                    /* the chord afte
     if (slot + 1 < 2 * S->bars) return &S->chord[slot + 1];
     return &trk->section[sec + 1 < trk->n_sections ? sec + 1 : trk->loop_to].chord[0];
 }
+#define SLEIGH_VEL 0.65f
 static void do_step(void)
 {
     const LfTrack *t = trk;
     const LfSection *S = &t->section[sec];
     const LfBeat *B = &t->beat[S->beat];
     int s = step, brushes = t->kit == LF_KIT_BRUSHES, slot = 2 * sbar + (s >= t->steps / 2), at = sbar * t->steps + s;
-    const LfChord *ch = &S->chord[slot];
+    const LfChord *ch = &S->chord[slot], *was = slot ? &S->chord[slot - 1] : 0;
+    int fresh = !was || was->root != ch->root || was->n[0] != ch->n[0] || was->n[1] != ch->n[1] || was->n[2] != ch->n[2] || was->n[3] != ch->n[3];
     unsigned on = parts & S->parts;
+    if (moves & 1u << LF_M_NODRUMS) on &= ~(unsigned)LF_P_DRUMS;
+    if (moves & 1u << LF_M_NOBASS) on &= ~(unsigned)LF_P_BASS;
+    if (moves & 1u << LF_M_ALONE) on &= LF_P_KEYS | LF_P_TUNE | LF_P_ARP;
+    if (!(s & 1)) {                                            /* a slice begins when this step is heard: the notes' lag, and the record's */
+        chop_slot = ((bar & 1) * t->steps + s) / 2;
+        chop_due = ring_w + (uint32_t)(0.026f * SR3);
+    }
+    if (s == 0 && t->rec && rec_bar++ % t->rec_bars == 0) post(0.0f, EV_REC, 0, 1.0f, 0, 1.0f, 0.5f);
     float v;
     char c;
     if (on & LF_P_DRUMS) {
@@ -287,19 +465,23 @@ static void do_step(void)
             post(9.0f + 6.0f * rnds(), EV_DRUM, brushes ? LF_BRUSH_SOFT : LF_SNARE_SOFT, 0.28f + 0.1f * rnd(), 0, 0.94f, 0.46f);
         c = B->hat[s];
         if (c == 'R') post(-4.0f + 5.0f * rnds(), EV_DRUM, brushes ? LF_RIDE_BRUSH : LF_RIDE, 0.36f + 0.08f * rnds(), 0, 1.0f, 0.36f);
-        else if (c == 'o') post(-5.0f + 5.0f * rnds(), EV_HAT, LF_HAT_OPEN, 0.5f + 0.1f * rnds(), 0, 1.0f, 0.62f);
+        else if (c == 'o') post(-5.0f + 5.0f * rnds(), EV_HAT, LF_HAT_OPEN, 0.3f + 0.06f * rnds(), 0, 1.0f, 0.62f);
         else if (c != '.' && rnd() > 0.06f) { v = (float)(c - '0') / 9.0f * (1.0f + 0.12f * rnds());
             post(-6.0f + 6.0f * rnds(), EV_HAT, brushes ? LF_HAT_BRUSH : (v < 0.5f ? LF_HAT_SOFT : LF_HAT), v, 0, 1.0f, 0.62f); }
         if ((c = B->foot[s]) != '.')
             post(3.0f * rnds(), EV_HAT, LF_HAT_FOOT, (float)(c - '0') / 9.0f * (1.0f + 0.1f * rnds()), 0, 1.0f, 0.62f);
+        if ((c = B->sleigh[s]) != '.')                          /* far off, to one side: a horse somewhere up the lane */
+            post(-4.0f + 8.0f * rnds(), EV_DRUM, LF_SLEIGH, (float)(c - '0') / 9.0f * SLEIGH_VEL * (1.0f + 0.2f * rnds()), 0, 1.0f + 0.02f * rnds(), 0.72f);
+        if ((c = B->shaker[s]) != '.')
+            post(-3.0f + 6.0f * rnds(), EV_DRUM, LF_SHAKER, (float)(c - '0') / 9.0f * (1.0f + 0.15f * rnds()), 0, 1.0f, 0.3f);
     }
-    if ((on & LF_P_BASS) && (c = B->bass[s]) != '.') {
+    if ((on & LF_P_BASS) && (c = B->bass[s]) != '.' && (c != 'n' || fresh)) {
         int n = c == '5' ? ch->root + 7 : c == 'o' ? ch->root + 12 : c == 'a' ? chord_after(slot)->root - 1 : ch->root;
         post(4.0f + 3.0f * rnds(), EV_BASS, n, 0.8f + 0.1f * rnds(), until(B->bass, s) * 0.92f, 1.0f, 0.5f);
     }
-    if ((on & LF_P_KEYS) && (c = B->comp[s]) != '.') {
+    if ((on & LF_P_KEYS) && (c = B->comp[s]) != '.' && (c != 'n' || fresh)) {
         float secs = until(B->comp, s) * 0.96f, lag = 6.0f + 8.0f * rnd(), strum = 9.0f + 14.0f * rnd();
-        v = (float)(c - '0') / 9.0f;
+        v = c == 'n' ? 0.55f : (float)(c - '0') / 9.0f;
         for (int i = 0; i < 4 && ch->n[i]; i++)
             post(lag + strum * (float)i, EV_KEY, ch->n[i], v * (0.4f + 0.1f * rnds()), secs, 1.0f, 0.5f);
     }
@@ -308,6 +490,11 @@ static void do_step(void)
             const LfNote *n = &S->tune[i];
             if (n->at == at)                                    /* the tune sits a little behind the beat */
                 post(8.0f + 22.0f * rnd(), EV_KEY, n->note, (float)n->vel / 9.0f * (0.9f + 0.1f * rnds()), span(s, n->len), 1.0f, 0.5f);
+        }
+    if (on & LF_P_ARP)
+        for (int i = 0; i < S->n_arp; i++) {
+            const LfNote *n = &S->arp[i];
+            if (n->at == at) post(5.0f + 10.0f * rnd(), EV_ARP, n->note, (float)n->vel / 9.0f * (0.45f + 0.08f * rnds()), span(s, n->len), 1.0f, 0.5f);
         }
     if (on & LF_P_BELLS)
         for (int i = 0; i < S->n_bell; i++) {
@@ -318,19 +505,31 @@ static void do_step(void)
 
 void lf_init(float sr, uint32_t seed)
 {
-    SR = sr; DT = 1.0f / sr; rng = seed ? seed * 2654435761u + 1u : 0x1F0F1u; if (!rng) rng = 1;
+    SR = sr; DT = 1.0f / sr; SR3 = sr / 3.0f; DT3 = 3.0f / sr;
+    K.bass_glide = pole3(18.0f); K.bass_att = pole3(90.0f); K.bass_gate = 1.0f - DT3 / 1.4f; K.bass_rel = 1.0f - DT3 / 0.07f;
+    K.bass_pluck = 1.0f - DT3 / 0.09f; K.key_att = pole3(250.0f); K.key_rel = 1.0f - DT3 / 0.16f; K.key_bark = 1.0f - DT3 / 0.55f;
+    K.key_tine = 1.0f - DT3 / 0.2f; K.piano_rel = 1.0f - DT3 / 0.2f; K.drift = pole3(0.35f); K.rec_hp = pole3(110.0f);
+    K.turn = DT3 / 1.8f; K.flut = 7.3f * DT3; K.trem = 4.4f * DT3;
+    K.smooth = pole(6500.0f); K.hiss = pole(5000.0f); K.rumble = pole(28.0f); K.thump = 1.0f - DT / 0.05f; K.thump_inc = 58.0f * DT;
+    K.org_att = pole3(14.0f); K.org_rel = 1.0f - DT3 / 0.09f; K.org_trem = 5.3f * DT3;
+    K.stop = 1.0f - DT3 / 0.16f; K.hush = pole(40.0f);
+    for (int c = 0; c < 128; c++) mu_tab[c] = (fm_expf((float)c * (5.5452f / 127.0f)) - 1.0f) * (1.0f / 255.0f);
+    K.duck = 1.0f - DT / 0.2f; K.drum_lp = pole(5200.0f);        /* the drums sit behind the record: duller, and lower */
+    rng = seed ? seed * 2654435761u + 1u : 0x1F0F1u; if (!rng) rng = 1;
     knob[LF_FILTER] = 0.0f; knob[LF_WOBBLE] = 0.35f; knob[LF_DUST] = 0.35f; knob[LF_CHOP] = 0.0f;
-    memcpy(knob_now, knob, sizeof knob);
+    for (int k = 0; k < LF_KNOBS; k++) knob_now[k] = knob[k];
     parts = LF_P_ALL; trk = NULL;
 }
 void lf_play(const LfTrack *t)
 {
-    memset(drum, 0, sizeof drum); memset(key, 0, sizeof key); memset(&bass, 0, sizeof bass);
-    memset(piano, 0, sizeof piano); memset(piano_hold, 0, sizeof piano_hold); memset(bell, 0, sizeof bell);
-    memset(wow_buf, 0, sizeof wow_buf); memset(svf_lo, 0, sizeof svf_lo); memset(svf_bd, 0, sizeof svf_bd);
+    ZERO(drum); ZERO(key); ZERO(bass);
+    ZERO(piano); ZERO(piano_hold); ZERO(bell); ZERO(recv); rec_i = rec_bar = 0; ZERO(org); org_next = org_on_any = 0; org_trem = 0.0f;
+    ring_w = 0; ZERO(ring_set); hd.lag = hd.dlag = 0.0f; hd_old = hd; xf = loop_len = loop_n = shot_n = slot_len = 0;
+    chop_slot = show_slice = -1; hush = hush_aim = 1.0f; held_keys = moves = 0; held_i = 0; stop_rate = 1.0f;
+    ZERO(wow_buf); ZERO(svf_lo); ZERO(svf_bd);
     n_ev = 0; now = 0; next_due = INT32_MAX; step = 0; bar = -1; to_step = 0.0f; hat_voice = -1; duck = 0.0f;
     sec = 0; sbar = -1; loops = 0;
-    rec_hp = rec_lp1 = rec_lp2 = rec_acc = rec_hold = rec_smooth = 0.0f; rec_n = 0; turn_ph = 0.35f;
+    rec_hp = rec_lp1 = rec_lp2 = rec_hold = rec_smooth = 0.0f; slow_n = 0; bass_a = bass_b = 0.0f; keys_on = 0; turn_ph = 0.35f;
     tick_y1 = tick_y2 = tick_in = 0.0f; tick_set(2000.0f, 2.0f);
     drift = drift_aim = flut_ph = hiss_lp = rumble_lp = trem_ph = thump_ph = 0.0f; wow_w = 0;
     drum_next = key_next = piano_next = bell_next = 0; drum_lp[0] = drum_lp[1] = 0.0f;
@@ -339,17 +538,46 @@ void lf_play(const LfTrack *t)
 int lf_bar(void) { return bar; }
 int lf_section(void) { return sec; }
 int lf_loops(void) { return loops; }
+int lf_slot(void) { return !trk || bar < 0 ? -1 : show_slice; }
+void lf_slice(int k, int down)
+{
+    if (k < 0 || k > 15 || !trk) return;
+    if (down) { held_keys |= 1u << k; held_i = k; if (!(moves & M_FREE) && !shot_n) slice_play(k % trk->steps); }
+    else { held_keys &= ~(1u << k); if (!held_keys && !(moves & M_FREE) && !shot_n) live(); }
+}
+void lf_move(int m, int down)
+{
+    if (m < 0 || m >= LF_MOVES || !trk) return;
+    uint32_t bit = 1u << m;
+    if (down) moves |= bit; else moves &= ~bit;
+    switch (m) {
+    case LF_M_STOP: if (down) { stop_rate = 1.0f; loop_len = 0; head_to(hd.lag, 0.0f); hush_aim = 0.0f; } break;
+    case LF_M_HALF: if (down) { loop_len = 0; head_to(hd.lag, 0.5f); } break;
+    case LF_M_REVERSE: if (down) { loop_len = 0; head_to(hd.lag, 2.0f); } break;
+    case LF_M_STUTTER: if (down) { loop_len = (int)(step_secs(step) * SR3); loop_n = 0; head_to((float)loop_len, 0.0f); } break;
+    case LF_M_SLEIGH: if (down) drum_hit(LF_SLEIGH, 0.5f, 1.0f, 0.7f, 0); break;
+    case LF_M_SKIP: if (down && slot_len > 0 && !(moves & M_FREE)) { tick_in += 0.4f; loop_len = 0; head_to((float)slot_len, 0.0f); shot_n = slot_len; } break;
+    case LF_M_SPINBACK: if (down && !(moves & M_FREE)) { loop_len = 0; head_to(hd.lag, 4.0f); shot_n = (int)(0.32f * SR3); hush_aim = 0.0f; } break;
+    default: break;
+    }
+    if (!down && (bit & M_FREE) && !(moves & M_FREE)) {          /* the head let go: back to the record, or to a key still held */
+        if (m == LF_M_STOP) hush_aim = 1.0f;
+        if (held_keys) slice_play(held_i % trk->steps); else live();
+    }
+}
+float lf_kick(void) { return duck; }
 void lf_seed(uint32_t seed) { rng = seed ? seed : 1u; }
 
 void lf_render(float *lr, int n)
 {
-    if (!trk) { memset(lr, 0, (size_t)n * 2 * sizeof *lr); return; }
+    if (!trk) { for (int i = 0; i < 2 * n; i++) lr[i] = 0.0f; return; }
     for (int k = 0; k < LF_KNOBS; k++) knob_now[k] += (knob[k] - knob_now[k]) * 0.2f;
     float f = knob_now[LF_FILTER], af = fm_fabsf(f);
     int hp = f > 0.0f;
     float fhz = hp ? 20.0f * fm_exp2f(7.6f * af) : 9000.0f * fm_exp2f(-5.6f * af);
     float fc = 2.0f * fm_sinf(3.14159265f * fhz * DT), wet = af * 25.0f > 1.0f ? 1.0f : af * 25.0f;   /* off in the middle */
-    float dk = 1.0f - DT / 0.2f, dlp = pole(5200.0f);            /* the drums sit behind the record: duller, and lower */
+    float dust = knob_now[LF_DUST];
+    rec_cut = pole3(5200.0f - 2700.0f * dust); tick_p = (1.5f + 26.0f * dust * dust) * DT; hiss_g = 0.006f + 0.02f * dust;
     for (int i = 0; i < n; i++) {
         if (lead_in > 0.0f) {                                   /* the needle lands, then the music starts */
             lead_in -= 1.0f;
@@ -371,20 +599,27 @@ void lf_render(float *lr, int n)
         }
         if (now >= next_due) fire();
         now++;
-        float rec = record_tick(keys_tick() * 0.3f + piano_tick() * 0.34f + bells_tick() * 0.22f);
-        duck *= dk;
+        if (++slow_n >= 3) {                                    /* every third frame: the band, onto the record; and the bass */
+            slow_n = 0;
+            record_slow(keys_tick() * 0.3f + piano_tick() * 0.34f + bells_tick() * 0.28f + organ_tick() * ORG_GAIN + rec_tick() * REC_GAIN, trk->steps);
+            bass_a = bass_b; bass_b = bass_tick() * 0.16f;
+        }
+        float rec = record_fast();
+        duck *= K.duck;
         float l = 0.0f, r = 0.0f;
         for (int v = 0; v < NDRUM; v++) {
             if (!drum[v].s) continue;
             float pan = drum[v].pan, x = lf_voice(&drum[v]);
             l += x * (1.0f - pan); r += x * pan;
         }
-        drum_lp[0] += (fm_tanhf(1.5f * l) - drum_lp[0]) * dlp; drum_lp[1] += (fm_tanhf(1.5f * r) - drum_lp[1]) * dlp;
-        float b = bass_tick() * 0.16f * (1.0f - 0.25f * duck);
+        drum_lp[0] += (soft(1.5f * l) - drum_lp[0]) * K.drum_lp; drum_lp[1] += (soft(1.5f * r) - drum_lp[1]) * K.drum_lp;
+        float b = (bass_a + (bass_b - bass_a) * (float)(slow_n + 1) * (1.0f / 3.0f)) * (1.0f - 0.25f * duck);
         float g = 1.0f - 0.3f * duck;
-        l = rec * g * 1.15f + drum_lp[0] * 0.88f + b;
-        r = rec * g * 1.15f + drum_lp[1] * 0.88f + b;
-        lr[2 * i] = soft((l + wet * (dj(l, 0, fc, hp) - l)));
-        lr[2 * i + 1] = soft((r + wet * (dj(r, 1, fc, hp) - r)));
+        hush += (hush_aim - hush) * K.hush;
+        l = rec * g * 1.15f + (drum_lp[0] * 0.88f + b) * hush;
+        r = rec * g * 1.15f + (drum_lp[1] * 0.88f + b) * hush;
+        if (wet > 0.0f) { l += wet * (dj(l, 0, fc, hp) - l); r += wet * (dj(r, 1, fc, hp) - r); }   /* (FILTER in the middle: not run) */
+        lr[2 * i] = soft(l);
+        lr[2 * i + 1] = soft(r);
     }
 }

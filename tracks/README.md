@@ -7,7 +7,9 @@ sets the order on PRESET). It refuses a track that does not add up, and says whi
     credit  Gustav Holst, 1906 (the tune "Cranham")
     bar     16          # steps in a bar: 16 (4/4, four steps a beat) or 12 (6/8, six steps a beat)
     tempo   72          # beats a minute
+    shot    tree        # the picture: tree (the little tree at night) or pond (the skaters)
     swing   58          # 50 straight .. 66 a triplet: how long the first of each pair of steps is
+                        # 'swing 66 eighths' swings the eighths instead (jazz, not hip-hop); bars of 16 only
     kit     brushes     # or sticks
     keys    piano       # or ep (an electric piano)
     voice   52          # optional: the lowest note of the keys' chords (MIDI; 52 is the E below middle C)
@@ -21,8 +23,10 @@ A **beat** is one bar of patterns, a character a step, `.` for nothing:
 | `snare` | `1`–`9` the snare (the brush, in the brushes kit), `r` a rim click, `s` a brush stir |
 | `hat` | `1`–`9` closed, `o` open, `R` the ride |
 | `foot` | `1`–`9` the hi-hat closed with the foot |
-| `comp` | `1`–`9` the keys play the chord |
-| `bass` | `R` the root, `5` its fifth, `o` the root an octave up, `a` a step below the next chord's root |
+| `shaker` | `1`–`9` a shaker |
+| `sleigh` | `1`–`9` sleigh bells |
+| `comp` | `1`–`9` the keys play the chord; `n` only where the chord is a new one |
+| `bass` | `R` the root, `5` its fifth, `o` the root an octave up, `a` a step below the next chord's root, `n` the root, only where the chord is a new one |
 
 A **section** is some bars of chords, with a tune and bells over them if it has any:
 
@@ -30,12 +34,29 @@ A **section** is some bars of chords, with a tune and bells over them if it has 
       chords Fmaj9 | Dm9 | Gm9 C13 | C7sus4 C9
       tune   A4:6 Bb4:2 C5:4 A4:4 | G4:8 F4:8 | G4:6 A4:2 G4:4 D4:4 | G4:12 -:4
 
-- `parts` says who plays: `keys` (the chords), `tune`, `bass`, `drums`, `bells`, or `all`.
+- `parts` says who plays: `keys` (the chords), `tune`, `bass`, `drums`, `bells`, `arp`, or `all`.
 - `chords`: bars are divided by `|`; one chord fills the bar, two share it; `%` repeats the last. The chords it
   knows are in `QUALITY` at the top of `tools/track.py`. `F/A` puts another note in the bass.
 - `tune` and `bells`: `NOTE:STEPS`, middle C is `C4`; `-:4` is a rest; `@1`–`@9` after it is how hard (6 if left
   out). Every bar must come to the bar's length.
-- A second `chords`, `tune` or `bells` line carries on from the first.
+- `arp` is a third line of notes, for the other keyboard: the piano when `keys` is `ep`, the electric piano when
+  it is `piano`.
+- A note that runs over a bar line: write those bars together, with no `|` between them (`D4:32` is two bars).
+- A second `chords`, `tune`, `bells` or `arp` line carries on from the first.
+- `parts none`: nobody plays (for a track that is a recording, below).
+
+## A recording as the record
+
+A track can be a recording played whole, with the record's wear and the knobs over it:
+
+    record  loops/mistletoes.adpcm 8      # the file, and how many bars long it is
+
+Such tracks live in `tracks/private/` (the track's file, and `loops/` beside it), which is not in the repo and is
+left out of a release: a recording is only as free to share as everything in it. Make the file with
+`python3 tools/loops.py IN.wav NAME` (one channel, 8 kHz, 4-bit: about 4 KB a second, so
+eight bars are near 100 KB of the FM-1's 581). Its length and its bars give the tempo, so there is no `tempo`
+line. It starts again every time its bars come round. The track still needs a beat and a section with chords:
+give it `beat none` and `parts none` to leave the recording alone, or let the band join it.
 - `section again like head parts all` copies a section; lines under it replace the copied ones.
 
 `sh tools/sound.sh` renders every track to `build/sound/`.

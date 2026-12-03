@@ -1,6 +1,7 @@
 # A loop of LoFM-1's own, to try the sound with: hip-hop leaning, on the electric piano.
 name    DEMO IN FOUR
 credit  LoFM-1
+shot    pond
 bar     16
 tempo   78
 swing   60
@@ -14,7 +15,7 @@ beat alone
 beat main
   kick  6......3..5.....
   snare ....r..2....r...
-  hat   R.2.4.2.R.2.4.3.
+  hat   3.2.4.2.3.2.4.3.
   comp  7.....5.........
   bass  R.......5.....a.
 

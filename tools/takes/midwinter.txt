@@ -1,0 +1,26 @@
+# A played take of track 1, for tools/sound.sh: the time in seconds, then the touch.
+18    chop 0.5
+32    chop 0.9
+44    chop 0
+46    key 0 1
+50    key 4 1
+50.1  key 7 1
+54    key 0 0
+54    key 4 0
+54    key 7 0
+56    move 3 1
+57.2  move 3 0
+60    move 2 1
+62    move 2 0
+64    move 1 1
+67    move 1 0
+70    move 0 1
+72.5  move 0 0
+75    move 8 1
+75.1  move 8 0
+78    move 9 1
+78.1  move 9 0
+80    move 7 1
+80.1  move 7 0
+82    move 4 1
+86    move 4 0

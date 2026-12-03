@@ -1,6 +1,7 @@
 # A loop of LoFM-1's own in three: jazz leaning, brushes, on the piano.
 name    DEMO IN THREE
 credit  LoFM-1
+shot    tree
 bar     12
 tempo   54
 swing   56
@@ -13,8 +14,8 @@ beat alone
 
 beat main
   kick  5.........3.
-  snare s.....4...2.
-  hat   R.2.2.R.2.3.
+  snare ......4...2.
+  hat   3.2.2.3.2.2.
   foot  ......4.....
   comp  7.....5.....
   bass  R.....5...a.

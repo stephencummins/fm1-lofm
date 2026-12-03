@@ -18,6 +18,7 @@ typedef struct {
 } LfVoice;
 
 void lf_voice_on(LfVoice *v, int smp, float sr, float pitch, float gain, float pan, float cut);
+void lf_voice_on_smp(LfVoice *v, const LfSmp *s, float sr, float pitch, float gain, float pan, float cut);   /* one not in lf_smp[] */
 float lf_voice(LfVoice *v);    /* the next frame, 0 once it has ended */
 static inline void lf_voice_choke(LfVoice *v) { if (v->s && v->fade <= 0.0f) v->fade = 1.0f; }
 static inline void lf_voice_off(LfVoice *v, float rel) { if (v->s && v->fade <= 0.0f) { v->fade = 1.0f; v->rel = rel; } }

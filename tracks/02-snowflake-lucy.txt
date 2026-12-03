@@ -1,0 +1,44 @@
+# Snowflake Lucy: Stephen's own riff (riff gnome 022), from its MIDI. The chords are voiced by the tool; the bass,
+# the arp, the tune and the beat are the riff's, note for note. The tune is on the glockenspiel, an octave up.
+name    SNOWFLAKE LUCY
+credit  Stephen Cummins
+shot    pond
+bar     16
+tempo   84
+swing   66 eighths
+kit     sticks
+keys    ep
+loop    groove
+
+beat alone
+  comp  5.......n.......
+
+beat main
+  kick   6.........5.....
+  snare  ....r.......r...
+  hat    3..1..3.22..o.2.
+  shaker ..3...3...3...3.
+  comp   5.......n.......
+  bass   R.o...o.n.o...o.
+
+section in beat alone parts keys arp
+  chords Bbm9 | Eb7sus4 | Abmaj7 | Gm7b5 C7#9
+  arp    A#4:2@4 F5:2@3 C6:2@4 F5:2@3 G#5:2@4 F5:2@3 C#5:2@4 -:2
+  arp    D#4:2@4 A#4:2@3 D#5:2@4 A#4:2@3 C#5:2@4 A#4:2@3 G#4:2@4 -:2
+  arp    G#4:2@4 D#5:2@3 G#5:2@4 D#5:2@3 G5:2@4 D#5:2@3 C5:2@4 -:2
+  arp    G4:2@4 C#5:2@3 G5:2@4 C#5:2@3 C4:2@4 G4:2@3 D#5:2@4 G4:2@3
+
+section groove beat main parts keys arp bass drums
+  chords Ab69 | Bbm9 | Db9 | Cm7 F7b9 | Bbm9 | Eb7sus4 | Abmaj7 | Gm7b5 C7#9
+  arp    G#4:2@4 D#5:2@3 A#5:2@4 D#5:2@3 F5:2@4 D#5:2@3 C5:2@4 -:2
+  arp    A#4:2@4 F5:2@3 C6:2@4 F5:2@3 G#5:2@4 F5:2@3 C#5:2@4 -:2
+  arp    C#4:2@4 G#4:2@3 D#5:2@4 G#4:2@3 B4:2@4 G#4:2@3 F4:2@4 -:2
+  arp    C4:2@4 G4:2@3 C5:2@4 G4:2@3 F4:2@4 C5:2@3 F#5:2@4 C5:2@3
+  arp    A#4:2@4 F5:2@3 C6:2@4 F5:2@3 G#5:2@4 F5:2@3 C#5:2@4 -:2
+  arp    D#4:2@4 A#4:2@3 D#5:2@4 A#4:2@3 C#5:2@4 A#4:2@3 G#4:2@4 -:2
+  arp    G#4:2@4 D#5:2@3 G#5:2@4 D#5:2@3 G5:2@4 D#5:2@3 C5:2@4 -:2
+  arp    G4:2@4 C#5:2@3 G5:2@4 C#5:2@3 C4:2@4 G4:2@3 D#5:2@4 G4:2@3
+
+section tune like groove parts all
+  bells  -:2 D#6:2@8 F6:2@8 C6:4@8 -:2 A#5:2@7 C6:2@7 | C#6:6@8 -:2 F6:2@8 G#6:4@8 -:2 | F#6:4@8 -:2 F6:2@7 D#6:6@8 -:2 | C6:4@8 D#6:2@7 -:2 G#5:8@8
+  bells  -:2 C#6:2@8 F6:2@8 G#6:6@8 -:4 | F#6:2@8 F6:2@7 D#6:8@8 -:4 | -:2 C6:2@8 D#6:2@8 G6:6@8 -:4 | F6:4@8 D#6:2@7 -:2 C#6:8@8

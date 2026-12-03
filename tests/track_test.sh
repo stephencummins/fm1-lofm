@@ -20,7 +20,7 @@ try 's/G4:8 F4:8 | G4:6 A4:2 G4:4 D4:4/G4:8 F4:4 | G4:6 A4:2 G4:4 D4:4/' 'bar 2 
 try 's/Gm9 C13 | C7sus4 C9/Gm9 C13 | C7sus4 Cwrong/' 'is not a chord'
 try 's/Bb69 | Bb69 Am7/Bb69 | Bb69 Am7 Dm9/' 'one chord or two'
 try 's/  kick  5.........3...../  kick  5.........3..../' 'must be 16 of'
-try 's/  snare s...4...s...4.../  snare s...4...x...4.../' 'must be 16 of'
+try 's/  snare ....4.......4.../  snare ....4...x...4.../' 'must be 16 of'
 try 's/^loop    head/loop    nowhere/' "no section called 'nowhere'"
 try 's/section again like head parts all/section again like chorus parts all/' 'is not written yet'
 try 's/^tempo   72/tempo   400/' 'tempo is'

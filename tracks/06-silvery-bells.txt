@@ -1,0 +1,38 @@
+# Silvery Bells: LoFM-1's own, written after a sketch of Stephen's (one chord held under everything, sleigh bells
+# on every eighth, bells high and far apart). None of the sketch's sound or notes are in it.
+name    SILVERY BELLS
+credit  LoFM-1, after a sketch by Stephen Cummins
+shot    pond
+bar     16
+tempo   89
+swing   54
+kit     sticks
+keys    ep
+loop    a
+
+beat quiet
+  sleigh 7.3.5.3.7.3.5.3.
+  comp   5...............
+
+beat main
+  kick   5.........3.....
+  snare  ....r.......r...
+  sleigh 7.3.5.3.7.3.5.3.
+  comp   5.....3.n.......
+  bass   R.......o.......
+
+section in beat quiet parts keys drums
+  chords Dbmaj9 | Db69 | Dbmaj9 | Db69
+
+section a beat main parts all
+  chords Dbmaj9 | Db69 | Bbm7/Db | Gbmaj7/Db | Dbmaj9 | Db69 | Bbm7/Db | Ab7sus4/Db
+  bells  F6:4@6 -:4 Ab6:4@5 -:4 | Eb6:4@6 -:12 | F6:4@6 -:4 Db6:4@5 -:4 | Bb5:4@6 -:12
+  bells  F6:4@6 -:4 Ab6:4@5 -:4 | Bb6:4@6 -:4 Ab6:4@5 -:4 | F6:4@6 -:4 Db6:4@5 -:4 | Eb6:8@6 -:8
+  arp    F4:2@4 Ab4:2@3 C5:2@4 Eb5:2@3 C5:2@4 Ab4:2@3 F4:2@3 -:2
+  arp    F4:2@4 Ab4:2@3 Bb4:2@4 Eb5:2@3 Bb4:2@4 Ab4:2@3 F4:2@3 -:2
+  arp    F4:2@4 Ab4:2@3 Bb4:2@4 Db5:2@3 Bb4:2@4 Ab4:2@3 F4:2@3 -:2
+  arp    Gb4:2@4 Bb4:2@3 Db5:2@4 F5:2@3 Db5:2@4 Bb4:2@3 Gb4:2@3 -:2
+  arp    F4:2@4 Ab4:2@3 C5:2@4 Eb5:2@3 C5:2@4 Ab4:2@3 F4:2@3 -:2
+  arp    F4:2@4 Ab4:2@3 Bb4:2@4 Eb5:2@3 Bb4:2@4 Ab4:2@3 F4:2@3 -:2
+  arp    F4:2@4 Ab4:2@3 Bb4:2@4 Db5:2@3 Bb4:2@4 Ab4:2@3 F4:2@3 -:2
+  arp    Gb4:2@4 Ab4:2@3 Db5:2@4 Eb5:2@3 Db5:2@4 Ab4:2@3 Gb4:2@3 -:2

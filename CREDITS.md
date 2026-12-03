@@ -8,7 +8,7 @@ LoFM-1 is by Stephen Cummins, under GPL-3.0-only (LICENSE).
 - **The drums** are recordings from **Big Rusty Drums** by Karoryfer Samples, released under CC0 1.0:
   <https://github.com/sfzinstruments/karoryfer.big-rusty-drums>. `tools/samples/drums.txt` names each recording and
   pins the commit; `tools/samples/fetch.sh` stops unless the library's LICENSE is the CC0 1.0 text.
-- **The piano, the glockenspiel and the sleigh bells** are recordings from **VCSL** (Versilian Community Sample
+- **The piano, the glockenspiel, the sleigh bells and the shaker** are recordings from **VCSL** (Versilian Community Sample
   Library) by Versilian Studios, released under CC0 1.0: <https://github.com/sgossner/VCSL>. The piano is the
   Knight upright, sampled by Simon Dalzell of Ivy Audio. `tools/samples/vcsl.txt` names each recording.
 - **In the Bleak Midwinter** is Gustav Holst's tune "Cranham" (1906; Holst died in 1934). The notes were checked
@@ -16,4 +16,8 @@ LoFM-1 is by Stephen Cummins, under GPL-3.0-only (LICENSE).
 - **VNL-1** by pianomansam is the earlier lofi firmware for the FM-1. LoFM-1 shares none of its code; storing
   sounds as 4-bit ADPCM is the same idea.
 
-The two demo loops (`tracks/90-demo-four.txt`, `tracks/91-demo-three.txt`) are LoFM-1's own.
+**O Come, All Ye Faithful** (Adeste Fideles) is by John Francis Wade, about 1743; the tune and the chord on each
+beat follow the Mutopia Project's public-domain setting (WadeJF/adeste_fideles).
+
+**Snowflake Lucy** is Stephen Cummins's own riff. The two demo loops (`tracks/90-demo-four.txt`,
+`tracks/91-demo-three.txt`) are LoFM-1's own.

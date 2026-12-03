@@ -38,7 +38,10 @@ turn PRESET 1
 wait 2500
 expect track 1
 expect bar 0
-turn PRESET 2
+turn PRESET -2
+wait 30
+expect lasttrack 1
+turn PRESET 1
 wait 30
 expect track 0
 tap PLAY

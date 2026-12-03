@@ -16,7 +16,7 @@ int main(int argc, char **argv)
         for (int i = 0; i < lf_ntracks; i++) printf("%d\t%s\t%s\n", i, lf_tracks[i]->name, lf_tracks[i]->credit);
         return 0;
     }
-    if (argc < 2) { fprintf(stderr, "usage: render OUT.wav [track] [rounds] [seed] [filter wobble dust] [parts]\n"); return 2; }
+    if (argc < 2) { fprintf(stderr, "usage: render OUT.wav [track] [rounds] [seed] [filter wobble dust] [parts] [hands.txt]\n  hands.txt, a line a touch: SECONDS chop 0..1 | SECONDS key 0..15 1|0 | SECONDS move 0..9 1|0 | SECONDS knob 0..3 V\n"); return 2; }
     int ti = argc > 2 ? atoi(argv[2]) : 0, rounds = argc > 3 ? atoi(argv[3]) : 1;
     if (ti < 0 || ti >= lf_ntracks) { fprintf(stderr, "no track %d (0..%d)\n", ti, lf_ntracks - 1); return 2; }
     const LfTrack *t = lf_tracks[ti];
@@ -28,6 +28,22 @@ int main(int argc, char **argv)
     unsigned band = argc > 8 ? (unsigned)atoi(argv[8]) : LF_P_ALL;   /* 1 keys, 2 bass, 4 drums, 8 tune, 16 bells */
     lf_parts(band);
     lf_play(t);
+    static struct { float at; char what; int a; float v; } hand[512];
+    int n_hand = 0, next_hand = 0;
+    if (argc > 9) {
+        FILE *h = fopen(argv[9], "r");
+        char line[128], w[16];
+        if (!h) { perror(argv[9]); return 1; }
+        while (n_hand < 512 && fgets(line, sizeof line, h)) {
+            float at, v = 0, v2 = 0;
+            int got = sscanf(line, "%f %15s %f %f", &at, w, &v, &v2);
+            if (got < 3 || line[0] == '#') continue;
+            hand[n_hand].at = at; hand[n_hand].what = w[0] == 'k' && w[1] == 'n' ? 'n' : w[0];
+            hand[n_hand].a = (int)v; hand[n_hand].v = got > 3 ? v2 : v;
+            n_hand++;
+        }
+        fclose(h);
+    }
     FILE *f = fopen(argv[1], "wb");
     if (!f) { perror(argv[1]); return 1; }
     for (int i = 0; i < 44; i++) fputc(0, f);
@@ -35,6 +51,15 @@ int main(int argc, char **argv)
     double peak = 0, sum = 0; long clipped = 0;
     while (tail < (int)(sr * 2.5f) / 256 && frames < 44100u * 900u) {
         if (lf_loops() >= rounds) { lf_parts(0); tail++; }
+        while (next_hand < n_hand && hand[next_hand].at * sr <= (float)frames) {
+            switch (hand[next_hand].what) {
+            case 'c': lf_knob(LF_CHOP, hand[next_hand].v); break;
+            case 'k': lf_slice(hand[next_hand].a, hand[next_hand].v != 0); break;
+            case 'm': lf_move(hand[next_hand].a, hand[next_hand].v != 0); break;
+            case 'n': lf_knob(hand[next_hand].a, hand[next_hand].v); break;
+            }
+            next_hand++;
+        }
         lf_render(lr, 256);
         for (int i = 0; i < 512; i++) {
             double x = lr[i]; if (x > 1) x = 1; if (x < -1) x = -1;

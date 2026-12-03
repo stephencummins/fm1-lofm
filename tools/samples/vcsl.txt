@@ -13,3 +13,4 @@ piano_75 | 12000 | 1.3 | 75 | Chordophones/Zithers/Upright Piano, Knight/Sustain
 piano_81 | 12000 | 1.1 | 81 | Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_A4.wav
 glock    | 16000 | 1.0 | 96 | Idiophones/Struck Idiophones/Glockenspiel/glock_soft_C6_01.wav
 sleigh   | 22050 | 0.35 | 0 | Idiophones/Struck Idiophones/Sleigh Bells/Sleighbells_Hit_rr1_Mid.wav
+shaker   | 22050 | 0.16 | 0 | Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerLowFaster_Down_rr1.wav

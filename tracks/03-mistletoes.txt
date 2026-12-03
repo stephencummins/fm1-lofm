@@ -1,0 +1,39 @@
+# Mistletoes: LoFM-1's own, written after a sketch of Stephen's (its tempo, its key, the way its top line calls and
+# rests). None of the sketch's sound or notes are in it.
+name    MISTLETOES
+credit  LoFM-1, after a sketch by Stephen Cummins
+shot    pond
+bar     16
+tempo   83
+swing   56
+kit     sticks
+keys    piano
+loop    a
+
+beat quiet
+  comp   5.......n.......
+
+beat main
+  kick   5.....3...4.....
+  snare  ....r.......r...
+  hat    2.1.2.1.2.1.2.1.
+  comp   5.....3.n.......
+  bass   o.......o.....5.
+
+section in beat quiet parts keys drums
+  chords Cmaj9 | Am7 Fmaj7 | Cmaj9 | F69 G7sus4
+
+section a beat main parts keys bass drums tune
+  chords Em7 G | Am7 Fmaj7 | Cmaj9 Fmaj7 | F69 C69 | Em7 G | Am7 Fmaj7 | Cmaj9 Fmaj7 | Bb69 G7sus4
+  tune   G5:2@7 E5:2@5 -:8 D5:2@5 E5:2@6 | -:4 C5:2@5 E5:2@6 A5:4@7 -:4 | G5:2@7 E5:2@5 -:4 C5:4@6 -:4 | -:8 D5:2@5 E5:2@6 G5:4@7
+  tune   G5:2@7 E5:2@5 -:8 D5:2@5 E5:2@6 | -:4 C5:2@5 E5:2@6 A5:4@7 -:4 | E5:2@6 D5:2@5 C5:4@6 -:8 | -:4 D5:2@5 F5:2@6 G5:4@7 D5:4@5
+  arp    E4:2@4 G4:2@3 B4:2@4 D5:2@3 G4:2@4 B4:2@3 D5:2@4 -:2
+  arp    A4:2@4 C5:2@3 E5:2@4 G5:2@3 F4:2@4 A4:2@3 C5:2@4 -:2
+  arp    G4:2@4 C5:2@3 E5:2@4 D5:2@3 F4:2@4 A4:2@3 E5:2@4 -:2
+  arp    F4:2@4 A4:2@3 D5:2@4 C5:2@3 E4:2@4 G4:2@3 D5:2@4 -:2
+  arp    E4:2@4 G4:2@3 B4:2@4 D5:2@3 G4:2@4 B4:2@3 D5:2@4 -:2
+  arp    A4:2@4 C5:2@3 E5:2@4 G5:2@3 F4:2@4 A4:2@3 C5:2@4 -:2
+  arp    G4:2@4 C5:2@3 E5:2@4 D5:2@3 F4:2@4 A4:2@3 E5:2@4 -:2
+  arp    F4:2@4 Bb4:2@3 D5:2@4 C5:2@3 G4:2@4 C5:2@3 D5:2@4 -:2
+
+section b like a parts keys bass drums arp

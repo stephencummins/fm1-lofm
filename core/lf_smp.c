@@ -28,7 +28,11 @@ static float next(LfVoice *v)
 
 void lf_voice_on(LfVoice *v, int smp, float sr, float pitch, float gain, float pan, float cut)
 {
-    v->s = &lf_smp[smp]; v->n = 0; v->pred = 0; v->idx = v->s->idx0;
+    lf_voice_on_smp(v, &lf_smp[smp], sr, pitch, gain, pan, cut);
+}
+void lf_voice_on_smp(LfVoice *v, const LfSmp *s, float sr, float pitch, float gain, float pan, float cut)
+{
+    v->s = s; v->n = 0; v->pred = 0; v->idx = v->s->idx0;
     v->inc = (float)v->s->rate * pitch / sr; v->ph = 0.0f;
     v->gain = gain; v->pan = pan; v->lp = 0.0f; v->cut = cut; v->fade = 0.0f; v->rel = 0.997f;
     v->a = next(v); v->b = next(v);

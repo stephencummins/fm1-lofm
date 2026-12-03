@@ -1,0 +1,19 @@
+# the picture: each record's shot, at rest and playing, saved to look at (app/build/host/*.png)
+wait 600
+expect shot 0
+shot picture-rest.png
+tap PLAY
+wait 9000
+expect playing 1
+shot picture-tree.png
+turn K2 12
+turn K3 12
+wait 1200
+shot picture-tree-worn.png
+turn PRESET 1
+wait 6000
+expect shot 1
+shot picture-pond.png
+turn ALGO 1
+wait 3000
+shot picture-pond-no-numbers.png

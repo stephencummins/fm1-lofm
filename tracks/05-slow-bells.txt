@@ -1,0 +1,37 @@
+# Slow Bells: LoFM-1's own, written after a sketch of Stephen's (bells going round in fours over two chords, deep
+# bass). None of the sketch's sound or notes are in it.
+name    SLOW BELLS
+credit  LoFM-1, after a sketch by Stephen Cummins
+shot    tree
+bar     16
+tempo   90
+swing   54
+kit     sticks
+keys    piano
+loop    a
+
+beat quiet
+  comp   5.......n.......
+
+beat main
+  kick   6.....3...4.....
+  snare  ....r.......r...
+  hat    2.1.2.1.2.1.2.1.
+  comp   5.......n.......
+  bass   R.....o.n.......
+
+section in beat quiet parts keys drums bells
+  chords Fm7 Dbmaj7 | Bbm9 | Fm7 Dbmaj7 | Bbm9
+  bells  Ab5:2@6 C6:2@4 Eb6:2@5 C6:2@4 Ab5:2@6 Db6:2@4 F6:2@5 Db6:2@4
+  bells  Bb5:2@6 Db6:2@4 F6:2@5 C6:2@4 Bb5:2@6 Db6:2@4 Ab6:2@5 F6:2@4
+  bells  Ab5:2@6 C6:2@4 Eb6:2@5 C6:2@4 Ab5:2@6 Db6:2@4 F6:2@5 Db6:2@4
+  bells  Bb5:2@6 Db6:2@4 F6:2@5 C6:2@4 Bb5:2@6 Db6:2@4 Ab6:2@5 F6:2@4
+
+section a like in beat main parts keys bass drums bells
+
+section b beat main parts keys bass drums bells
+  chords Dbmaj7 | Ebm7 Ab7sus4 | Fm7 Dbmaj7 | Bbm9
+  bells  Ab5:2@6 Db6:2@4 F6:2@5 Db6:2@4 C6:2@6 Db6:2@4 F6:2@5 Ab6:2@4
+  bells  Bb5:2@6 Db6:2@4 Gb6:2@5 Db6:2@4 Ab5:2@6 Db6:2@4 Eb6:2@5 Gb6:2@4
+  bells  Ab5:2@6 C6:2@4 Eb6:2@5 C6:2@4 Ab5:2@6 Db6:2@4 F6:2@5 Db6:2@4
+  bells  Bb5:2@6 Db6:2@4 F6:2@5 C6:2@4 Bb5:2@6 Db6:2@4 Ab6:2@5 F6:2@4

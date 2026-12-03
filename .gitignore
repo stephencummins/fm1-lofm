@@ -4,3 +4,4 @@ app/web/words/
 core/lf_tracks.c
 __pycache__/
 .DS_Store
+tracks/private/

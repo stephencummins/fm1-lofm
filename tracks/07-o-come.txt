@@ -1,0 +1,39 @@
+# O Come, All Ye Faithful (Adeste Fideles): J. F. Wade, about 1743. The tune and the chord on each beat are from
+# the Mutopia Project's public-domain setting (mutopiaproject.org, WadeJF/adeste_fideles), played on the organ.
+# In two places that setting has the tune alone (the first "O come, let us adore him"): the chords there are ours.
+# A bar here is HALF a bar of the hymn (a crotchet is 8 steps), so that there can be a chord on every beat.
+name    O COME ALL YE FAITHFUL
+credit  J. F. Wade, c.1743
+shot    tree
+bar     16
+tempo   144
+swing   50
+kit     sticks
+keys    organ
+loop    verse
+
+beat alone
+  comp  6.......6.......
+
+beat main
+  kick  4...............
+  snare ........r.......
+  hat   2...1...2...1...
+  comp  6.......6.......
+  bass  R.......n.......
+
+section in beat alone parts keys tune
+  chords G | G/B C | G/D D | G
+  tune   -:16 | -:16 | -:16 | -:8 G4:8
+
+section verse beat main parts keys bass drums tune
+  chords G | G/B G | D/F# | D/F# | G D/F# | G C | G/D | D Em
+  chords Em A7/E | D A | D G/B | D/F# Em/G | D/A | A7 | D | D
+  chords G/B | Am G | Am7 D7/A | G | D/F# G | Em Am/C | D | D G
+  chords G D/F# | G C | G | D G | G D/F# | G D7/A | G | D/F# G
+  chords Am G | D/F# A7/E | D D7/C | G/B C | G/D | D | G | G
+  tune   G4:16 | D4:8 G4:8 | A4:16 | D4:16 | B4:8 A4:8 | B4:8 C5:8 | B4:16 | A4:8 G4:8
+  tune   G4:16 | F#4:8 E4:8 | F#4:8 G4:8 | A4:8 B4:8 | F#4:16 | E4:12 D4:4 | D4:32
+  tune   D5:16 | C5:8 B4:8 | C5:16 | B4:16 | A4:8 B4:8 | G4:8 A4:8 | F#4:12 E4:4 | D4:8 B4:8
+  tune   B4:8 A4:8 | B4:8 C5:8 | B4:16 | A4:8 B4:8 | B4:8 A4:8 | B4:8 C5:8 | B4:16 | A4:8 B4:8
+  tune   C5:8 B4:8 | A4:8 G4:8 | F#4:16 | G4:8 C5:8 | B4:16 | A4:12 G4:4 | G4:24 G4:8
