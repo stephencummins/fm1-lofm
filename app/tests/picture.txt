@@ -6,6 +6,7 @@ tap PLAY
 wait 9000
 expect playing 1
 shot picture-tree.png
+expect torn 0
 turn K2 12
 turn K3 12
 wait 1200
@@ -17,3 +18,25 @@ shot picture-pond.png
 turn ALGO 1
 wait 3000
 shot picture-pond-no-numbers.png
+# the other shots (records 3 and 7), FILTER's fog and frost, and a key held with the drums out
+turn PRESET 1
+wait 5000
+expect shot 2
+shot picture-lot.png
+turn K1 -14
+wait 600
+shot picture-lot-fog.png
+turn K1 14
+turn PRESET 4
+wait 5000
+expect shot 3
+turn K1 12
+key w3 down
+key b4 down
+wait 900
+shot picture-walk-frost-held.png
+key w3 up
+key b4 up
+turn K1 -12
+# no strip was drawn over while the FM-1 would still have been sending it (with the numbers on, and off)
+expect torn 0

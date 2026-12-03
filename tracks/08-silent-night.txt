@@ -1,0 +1,41 @@
+# Silent Night (Stille Nacht): F. X. Gruber, 1818, written for a guitar. The tune and the chords are from the
+# Mutopia Project's public-domain setting (mutopiaproject.org, GruberFX/stille_nacht); the broken chords under it
+# are ours. Once through on the guitar alone, once with the band, and round again.
+name    SILENT NIGHT
+credit  F. X. Gruber, 1818
+shot    pond
+bar     12
+tempo   46
+swing   50
+kit     brushes
+keys    guitar
+loop    alone
+
+beat alone
+  bass  R.....n.....
+
+beat main
+  kick  4...........
+  snare ......3.....
+  hat   2.1.1.2.1.1.
+  bass  R.....n.....
+
+section in beat alone parts arp
+  chords Bb | Bb
+  arp    Bb2:2@4 F3:2@3 D4:2@3 Bb2:2@3 D4:2@3 F3:2@3 | Bb2:2@4 F3:2@3 D4:2@3 Bb2:2@3 D4:2@3 F3:2@3
+
+section alone beat alone parts tune arp
+  chords Bb | Bb | F7 F | Bb
+  chords Eb | Bb | Eb | Bb
+  chords F7 | Bb | Bb/F F7 | Bb
+  tune   F4:3@8 G4:1@8 F4:2@8 D4:6@8 | F4:3@8 G4:1@8 F4:2@8 D4:6@8 | C5:4@8 C5:2@8 A4:6@8 | Bb4:4@8 Bb4:2@8 F4:6@8
+  tune   G4:4@8 G4:2@8 Bb4:3@8 A4:1@8 G4:2@8 | F4:3@8 G4:1@8 F4:2@8 D4:6@8 | G4:4@8 G4:2@8 Bb4:3@8 A4:1@8 G4:2@8 | F4:3@8 G4:1@8 F4:2@8 D4:6@8
+  tune   C5:4@8 C5:2@8 Eb5:3@8 C5:1@8 A4:2@8 | Bb4:6@8 D5:6@8 | Bb4:3@8 F4:1@8 D4:2@8 F4:3@8 Eb4:1@8 C4:2@8 | Bb3:12@8
+  arp    Bb2:2@4 F3:2@3 D4:2@3 Bb2:2@3 D4:2@3 F3:2@3 | Bb2:2@4 F3:2@3 D4:2@3 Bb2:2@3 D4:2@3 F3:2@3
+  arp    F3:2@4 A3:2@3 Eb4:2@3 F3:2@3 C4:2@3 A3:2@3 | Bb2:2@4 F3:2@3 D4:2@3 Bb2:2@3 D4:2@3 F3:2@3
+  arp    Eb3:2@4 G3:2@3 Bb3:2@3 Eb3:2@3 Bb3:2@3 G3:2@3 | Bb2:2@4 F3:2@3 D4:2@3 Bb2:2@3 D4:2@3 F3:2@3
+  arp    Eb3:2@4 G3:2@3 Bb3:2@3 Eb3:2@3 Bb3:2@3 G3:2@3 | Bb2:2@4 F3:2@3 D4:2@3 Bb2:2@3 D4:2@3 F3:2@3
+  arp    F3:2@4 A3:2@3 Eb4:2@3 F3:2@3 Eb4:2@3 A3:2@3 | Bb2:2@4 F3:2@3 D4:2@3 Bb2:2@3 D4:2@3 F3:2@3
+  arp    F3:2@4 Bb3:2@3 D4:2@3 F3:2@3 Eb4:2@3 A3:2@3 | Bb2:2@4 F3:2@3 D4:2@3 Bb2:2@3 D4:2@3 F3:2@3
+
+section band like alone beat main parts tune arp bass drums

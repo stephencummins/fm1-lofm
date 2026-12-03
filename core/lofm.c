@@ -141,6 +141,52 @@ static inline float organ_tick(void)
     return out * (0.93f + 0.07f * fm_sin_turns(org_trem));
 }
 
+/* ---- the guitar: nylon strings, plucked. A string is a loop of sound as long as its note, a little duller each
+        time round (Karplus and Strong's string); the pluck is a burst of soft noise. At the third rate ---- */
+#define NGTR 8
+#define GTR_N 256
+#define GTR_GAIN 0.85f
+typedef struct { float buf[GTR_N], len, last, fb, hold; int w, on, left; } Gtr;
+static Gtr gtr[NGTR];
+static int gtr_next, gtr_on_any;
+static void guitar_on(float midi, float secs, float vel)
+{
+    Gtr *g = &gtr[gtr_next];
+    float hz = hz_of(midi + 0.03f * rnds()), len = SR3 / hz - 0.5f, lp = 0.0f;   /* (the loop's own filter is half a sample long) */
+    if (len < 2.0f || len > (float)(GTR_N - 4)) return;
+    gtr_next = (gtr_next + 1) % NGTR;
+    for (int i = 0; i < NGTR; i++) if (!gtr[i].on) { g = &gtr[i]; break; }
+    int n = (int)len + 3;
+    for (int i = 0; i < GTR_N; i++) g->buf[i] = 0.0f;
+    for (int i = 0; i < n; i++) { lp += (rnds() - lp) * (0.3f + 0.4f * vel); g->buf[i] = lp * (0.1f + 0.9f * vel); }   /* a harder pluck is brighter */
+    g->w = n; g->len = len; g->last = 0.0f; g->fb = 0.9985f - 0.25f / len; g->hold = (secs + 0.5f) * SR3;   /* (a string rings on after its note) */
+    g->left = (int)(7.0f * SR3); g->on = 1;
+    gtr_on_any = 1;
+}
+static inline float guitar_tick(void)
+{
+    if (!gtr_on_any) return 0.0f;
+    float out = 0.0f;
+    int any = 0;
+    for (int v = 0; v < NGTR; v++) {
+        Gtr *g = &gtr[v];
+        if (!g->on) continue;
+        if (--g->left <= 0) { g->on = 0; continue; }
+        if (g->hold > 0.0f) { g->hold -= 1.0f; if (g->hold <= 0.0f) { g->fb = 0.93f; if (g->left > 2000) g->left = 2000; } }   /* damped */
+        any = 1;
+        float at = (float)g->w - g->len;
+        int i = (int)at;
+        float fr = at - (float)i, a = g->buf[i & (GTR_N - 1)], b = g->buf[(i + 1) & (GTR_N - 1)], x = a + (b - a) * fr;
+        float y = 0.5f * (x + g->last) * g->fb;
+        g->last = x;
+        g->buf[g->w & (GTR_N - 1)] = y; g->w++;
+        if (g->w >= 2 * GTR_N) g->w -= GTR_N;
+        out += y;
+    }
+    gtr_on_any = any;
+    return out;
+}
+
 /* ---- the piano: the upright's recordings, the nearest one bent to the note. At the third rate ---- */
 #define NPIANO 12
 static LfVoice piano[NPIANO];
@@ -238,6 +284,7 @@ static struct { float lag, dlag; } hd, hd_old;
 static int xf, loop_len, loop_n, shot_n;               /* shot_n: a move that ends by itself, the samples it has left */
 static int chop_slot = -1, show_slice = -1, slot_len, held_i;
 static uint32_t held_keys, moves;
+static volatile float beat_heard;
 static float stop_rate, hush = 1.0f, hush_aim = 1.0f;  /* hush: the drums and the bass, down for a tape stop and a spin back */
 
 static inline float ring_read(float lag)
@@ -397,11 +444,16 @@ static void fire(void)
         case EV_KEY:
             if (trk->keys == LF_KEYS_EP) key_on((float)e->a, e->secs, e->vel);
             else if (trk->keys == LF_KEYS_ORGAN) organ_on((float)e->a, e->secs, e->vel);
+            else if (trk->keys == LF_KEYS_GUITAR) guitar_on((float)e->a, e->secs, e->vel);
             else piano_on((float)e->a, e->secs, e->vel);
             break;
         case EV_BASS: bass_on((float)e->a, e->secs, e->vel); break;
         case EV_BELL: bell_on(LF_GLOCK, (float)e->a, e->vel); break;
-        case EV_ARP: if (trk->keys != LF_KEYS_PIANO) piano_on((float)e->a, e->secs, e->vel); else key_on((float)e->a, e->secs, e->vel); break;
+        case EV_ARP:                                            /* the other keyboard; a guitar plays its own */
+            if (trk->keys == LF_KEYS_GUITAR) guitar_on((float)e->a, e->secs, e->vel);
+            else if (trk->keys != LF_KEYS_PIANO) piano_on((float)e->a, e->secs, e->vel);
+            else key_on((float)e->a, e->secs, e->vel);
+            break;
         case EV_REC: rec_on(trk->rec); break;
         }
         ev[i] = ev[--n_ev];
@@ -523,9 +575,9 @@ void lf_init(float sr, uint32_t seed)
 void lf_play(const LfTrack *t)
 {
     ZERO(drum); ZERO(key); ZERO(bass);
-    ZERO(piano); ZERO(piano_hold); ZERO(bell); ZERO(recv); rec_i = rec_bar = 0; ZERO(org); org_next = org_on_any = 0; org_trem = 0.0f;
+    ZERO(piano); ZERO(piano_hold); ZERO(bell); ZERO(recv); rec_i = rec_bar = 0; ZERO(org); org_next = org_on_any = 0; org_trem = 0.0f; ZERO(gtr); gtr_next = gtr_on_any = 0;
     ring_w = 0; ZERO(ring_set); hd.lag = hd.dlag = 0.0f; hd_old = hd; xf = loop_len = loop_n = shot_n = slot_len = 0;
-    chop_slot = show_slice = -1; hush = hush_aim = 1.0f; held_keys = moves = 0; held_i = 0; stop_rate = 1.0f;
+    chop_slot = show_slice = -1; hush = hush_aim = 1.0f; held_keys = moves = 0; held_i = 0; stop_rate = 1.0f; beat_heard = 0.0f;
     ZERO(wow_buf); ZERO(svf_lo); ZERO(svf_bd);
     n_ev = 0; now = 0; next_due = INT32_MAX; step = 0; bar = -1; to_step = 0.0f; hat_voice = -1; duck = 0.0f;
     sec = 0; sbar = -1; loops = 0;
@@ -566,6 +618,7 @@ void lf_move(int m, int down)
     }
 }
 float lf_kick(void) { return duck; }
+float lf_beat(void) { return beat_heard; }
 void lf_seed(uint32_t seed) { rng = seed ? seed : 1u; }
 
 void lf_render(float *lr, int n)
@@ -601,7 +654,7 @@ void lf_render(float *lr, int n)
         now++;
         if (++slow_n >= 3) {                                    /* every third frame: the band, onto the record; and the bass */
             slow_n = 0;
-            record_slow(keys_tick() * 0.3f + piano_tick() * 0.34f + bells_tick() * 0.28f + organ_tick() * ORG_GAIN + rec_tick() * REC_GAIN, trk->steps);
+            record_slow(keys_tick() * 0.3f + piano_tick() * 0.34f + bells_tick() * 0.28f + organ_tick() * ORG_GAIN + guitar_tick() * GTR_GAIN + rec_tick() * REC_GAIN, trk->steps);
             bass_a = bass_b; bass_b = bass_tick() * 0.16f;
         }
         float rec = record_fast();
@@ -621,5 +674,10 @@ void lf_render(float *lr, int n)
         if (wet > 0.0f) { l += wet * (dj(l, 0, fc, hp) - l); r += wet * (dj(r, 1, fc, hp) - r); }   /* (FILTER in the middle: not run) */
         lr[2 * i] = soft(l);
         lr[2 * i + 1] = soft(r);
+    }
+    if (bar >= 0) {                                             /* where the music heard is, in beats: the head's lag taken off */
+        int cs = (step + trk->steps - 1) % trk->steps;
+        float spb = trk->steps == 12 ? 6.0f : 4.0f, fr = 1.0f - to_step / (step_secs(cs) * SR);
+        beat_heard = (float)bar * ((float)trk->steps / spb) + ((float)cs + fm_clampf(fr, 0.0f, 1.0f)) / spb - hd.lag * DT3 * trk->bpm * (1.0f / 60.0f);
     }
 }

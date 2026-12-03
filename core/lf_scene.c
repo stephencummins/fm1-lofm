@@ -30,6 +30,19 @@ static inline void span(int y, int xa, int xb, uint16_t c)     /* xa .. xb-1 */
     uint16_t *p = PX + (y - Y0) * W;
     for (int x = xa; x < xb; x++) p[x] = c;
 }
+static void spanc(int y, int xa, int xb, int lo, int hi, uint16_t c)     /* a span kept inside lo .. hi-1 */
+{
+    if (xa < lo) xa = lo;
+    if (xb > hi) xb = hi;
+    if (xa < xb) span(y, xa, xb, c);
+}
+static void rect(float x0, float y0, float x1, float y1, uint16_t c)
+{
+    int ya = (int)fm_floorf(y0 + 0.5f), yb = (int)fm_floorf(y1 + 0.5f);
+    if (ya < Y0) ya = Y0;
+    if (yb > Y1) yb = Y1;
+    for (int y = ya; y < yb; y++) span(y, (int)fm_floorf(x0 + 0.5f), (int)fm_floorf(x1 + 0.5f), c);
+}
 static void ell(float cx, float cy, float rx, float ry, uint16_t c)
 {
     int ya = (int)fm_floorf(cy - ry), yb = (int)fm_floorf(cy + ry) + 1;
@@ -211,7 +224,9 @@ static void bulbs(const LfView *v)
         if (i == v->slot) {
             dither(x, y, 9.0f, mix(c, RGB(0xffffffu), 8));
             blob(x, y, 3.4f, 4.2f, mix(c, RGB(0xffffffu), 9), 400u + (uint32_t)i);
-        } else
+        } else if (v->held >> i & 1u)
+            blob(x, y, 2.9f, 3.7f, mix(c, RGB(0xffffffu), 4), 400u + (uint32_t)i);                  /* held: lit, and waiting its turn */
+        else
             blob(x, y, 2.3f, 3.0f, mix(c, INK, 6), 400u + (uint32_t)i);
     }
 }
@@ -284,8 +299,10 @@ static void shot_tree(const LfView *v)
     /* the band, come to look: each sways to the beat in its own time */
     float b = v->beat;
     gnome(74.0f, 196.0f, 44.0f, 0, 0.5f * sn(b * 0.5f), 0.15f + 0.1f * sn(b * 0.5f), 0.0f);
-    gnome(180.0f, 201.0f, 48.0f, 1, 0.5f * sn(b * 0.5f + 0.5f), 0.1f, 0.0f);
-    gnome(206.0f, 214.0f, 38.0f, 2, 0.35f * sn(b * 0.25f), v->kick > 0.5f ? 0.8f : 0.1f, 0.0f);
+    if (v->out & 2) gnome(180.0f, 201.0f, 34.0f, 1, 0.0f, 0.0f, 0.0f);                 /* the bass, sitting it out */
+    else gnome(180.0f, 201.0f, 48.0f, 1, 0.5f * sn(b * 0.5f + 0.5f), 0.1f, 0.0f);
+    if (v->out & 1) gnome(206.0f, 214.0f, 27.0f, 2, 0.0f, 0.0f, 0.0f);                 /* the drums */
+    else gnome(206.0f, 214.0f, 38.0f, 2, 0.35f * sn(b * 0.25f), v->kick > 0.5f ? 0.8f : 0.1f, 0.0f);
     (void)hung;
     snow(v, 5u, RGB(0xf8f4ffu));
 }
@@ -317,24 +334,191 @@ static void shot_pond(const LfView *v)
     for (int i = 1; i < 5; i++) for (int j = i; j > 0 && ys[order[j]] < ys[order[j - 1]]; j--) { int t = order[j]; order[j] = order[j - 1]; order[j - 1] = t; }
     for (int k = 0; k < 5; k++) {
         int i = order[k];
+        if ((i == 3 && (v->out & 1)) || (i == 4 && (v->out & 2))) continue;                /* (off the ice: below) */
         float x = 120.0f + 80.0f * cs(a[i]), y = 166.0f + 37.0f * ys[i], s = 34.0f + 8.0f * ys[i];
         float push = sn(v->beat * 0.5f + (float)i * 0.31f);
         dither(x + 2.0f, y + 1.0f, 7.0f, RGB(0x88acc8u));
         gnome(x, y, s, i, -0.9f * ys[i] * 0.0f - 0.8f * sn(a[i] + 0.25f), 0.25f + 0.2f * push, 0.7f * push);
     }
+    if (v->out & 1) gnome(26.0f, 234.0f, 40.0f, 3, 0.0f, 0.0f, 0.0f);                  /* the drums and the bass, watching from the bank */
+    if (v->out & 2) gnome(214.0f, 236.0f, 42.0f, 4, 0.0f, 0.0f, 0.0f);
     snow(v, 9u, RGB(0xffffffu));
+}
+
+/* ---- the tree lot: night; trees for sale in colours no tree is, each with its pattern; the hut and its sign ---- */
+static void lot_tree(float x, float y, float h, float hw, uint16_t c, uint16_t pc, int kind, uint32_t id)
+{
+    float top = y - h, bot = y - h * 0.13f;
+    int ya = (int)top, yb = (int)bot;
+    cap(x, bot, x, y, 1.8f, INK);                               /* its trunk, and the stand it is nailed to */
+    cap(x - hw * 0.4f, y, x + hw * 0.4f, y, 1.3f, INK);
+    for (int yy = ya < Y0 ? Y0 : ya; yy < yb && yy < Y1; yy++) {
+        int r = yy - ya;
+        float wd = hw * ((float)r + 0.5f) / (bot - top);
+        int xa = (int)fm_floorf(x - wd + 0.5f), xb = (int)fm_floorf(x + wd + 0.5f), x0 = (int)x - 66;
+        span(yy, xa, xb, c);
+        if (kind == 0) { if (r % 9 >= 6) span(yy, xa, xb, pc); }                                           /* stripes */
+        else if (kind == 1) { if (r % 10 < 4) for (int q = x0 + (r / 10 & 1) * 5; q < xb; q += 10) spanc(yy, q, q + 4, xa, xb, pc); }   /* dots */
+        else if (kind == 2) { int z = r % 12; z = z < 6 ? z : 12 - z; for (int q = x0 + z; q < xb; q += 8) spanc(yy, q, q + 2, xa, xb, pc); }   /* zigzags */
+        else { for (int q = x0 + (r / 6 & 1) * 6; q < xb; q += 12) spanc(yy, q, q + 6, xa, xb, pc); }      /* checks */
+    }
+    float tri[6] = { x - hw, bot, x + hw, bot, x + (hf(id) - 0.5f) * 2.0f, top };
+    outline(tri, 3, id);
+}
+/* words by hand: strokes on a grid 6 wide and 10 high, a letter ended by 255 */
+static void lettered(const uint8_t *st, float x, float y, float u, uint32_t id)
+{
+    for (int n = 0; *st != 254; n++) {
+        float jy = (hf(id + (uint32_t)n) - 0.5f) * 2.0f;
+        for (; *st != 255; st += 4)
+            cap(x + (float)st[0] * u, y + jy + (float)st[1] * u, x + (float)st[2] * u, y + jy + (float)st[3] * u, 0.9f, INK);
+        st++;
+        x += 8.6f * u;
+    }
+}
+static void star5(float x, float y, uint16_t c)
+{
+    cap(x - 3.5f, y, x + 3.5f, y, 1.0f, c);
+    cap(x, y - 3.5f, x, y + 3.5f, 1.0f, c);
+    ell(x, y, 2.0f, 2.0f, RGB(0xfff8d0u));
+}
+static void shot_lot(const LfView *v)
+{
+    static const uint32_t TC[6][2] = { { 0xe870a0u, 0xf8f0f0u }, { 0x38b0a8u, 0xf0d040u }, { 0xf0c838u, 0xd84848u },
+                                       { 0x5888e0u, 0xf4f0ffu }, { 0xf4f0f8u, 0xe84870u }, { 0x9868c8u, 0x70d8c8u } };
+    static const uint8_t TREES[] = { 0,0,6,0, 3,0,3,10, 255,  0,0,0,10, 0,0,5,0, 5,0,5,5, 5,5,0,5, 2,5,6,10, 255,
+                                     0,0,0,10, 0,0,6,0, 0,5,4,5, 0,10,6,10, 255,  0,0,0,10, 0,0,6,0, 0,5,4,5, 0,10,6,10, 255,
+                                     6,0,1,0, 1,0,0,4, 0,4,6,6, 6,6,5,10, 5,10,0,10, 255, 254 };
+    float b = v->beat;
+    ground(0, 128, RGB(0x10183cu), RGB(0x3c3470u), 6, 61u);
+    for (int i = 0; i < 18; i++) {
+        uint32_t h = hash(170u + (uint32_t)i);
+        if ((h >> 16 & 3u) == ((uint32_t)(v->t * 1.5f) + (uint32_t)i) % 3u) continue;
+        ell((float)(h & 255u) * 0.94f, 34.0f + (float)(h >> 8 & 63u), 1.0f, 1.0f, RGB(0xfff0c8u));
+    }
+    if (Y1 > 128) ground(128, 240, RGB(0x8c88c0u), RGB(0xc8c4ecu), 5, 63u);
+    /* the hut, its window lit, and the board over it */
+    rect(170.5f, 97.5f, 229.5f, 137.0f, INK);
+    rect(172.0f, 99.0f, 228.0f, 137.0f, RGB(0x744848u));
+    { float roof[8] = { 164.0f, 100.0f, 236.0f, 100.0f, 228.0f, 88.0f, 172.0f, 88.0f };
+      poly(roof, 4, RGB(0x402c44u)); outline(roof, 4, 800u);
+      cap(172.0f, 87.0f, 228.0f, 87.0f, 2.4f, RGB(0xf2f2f8u)); }
+    dither(190.0f, 116.0f, 15.0f, RGB(0xe8b060u));
+    rect(180.5f, 107.5f, 199.5f, 125.5f, INK);
+    rect(182.0f, 109.0f, 198.0f, 124.0f, RGB(0xffd868u));
+    cap(190.0f, 109.0f, 190.0f, 124.0f, 0.6f, INK);
+    rect(207.5f, 110.5f, 221.5f, 137.0f, INK);
+    rect(209.0f, 112.0f, 220.0f, 137.0f, RGB(0x4c3040u));
+    cap(168.0f, 84.0f, 168.0f, 62.0f, 1.3f, INK);
+    cap(232.0f, 84.0f, 232.0f, 62.0f, 1.3f, INK);
+    { float board[8] = { 162.0f, 56.0f, 238.0f, 58.0f, 237.0f, 77.0f, 163.0f, 76.0f };
+      poly(board, 4, RGB(0xf0e4c8u)); outline(board, 4, 810u); }
+    lettered(TREES, 170.0f, 60.5f, 1.45f, 820u);
+    /* the fence along the back, and the back row */
+    cap(-4.0f, 131.0f, 160.0f, 131.0f, 1.0f, INK);
+    for (int i = 0; i < 8; i++) cap(6.0f + 22.0f * (float)i, 124.0f, 6.0f + 22.0f * (float)i, 138.0f, 1.3f, INK);
+    for (int i = 0; i < 5; i++) {
+        uint32_t h = hash(840u + (uint32_t)i);
+        float x = 16.0f + 34.0f * (float)i + (float)(h & 3u), y = 156.0f + (float)(h >> 2 & 3u), ht = 46.0f + (float)(h >> 4 & 7u);
+        lot_tree(x, y, ht, 13.0f, RGB(TC[(i * 2 + 1) % 6][0]), RGB(TC[(i * 2 + 1) % 6][1]), (i + 1) % 4, 850u + (uint32_t)i * 8u);
+        if (i + 4 < 2 * v->section) star5(x, y - ht - 2.0f, RGB(0xffe060u));
+    }
+    /* someone come to choose, by the hut; someone walking the row, in step */
+    if (v->out & 1) gnome(184.0f, 178.0f, 28.0f, 0, 0.0f, 0.0f, 0.0f);
+    else gnome(184.0f, 178.0f, 40.0f, 0, 0.3f * sn(b * 0.25f), v->kick > 0.5f ? 0.75f : 0.2f, 0.0f);
+    { float wx = b * 7.0f; wx -= 300.0f * fm_floorf(wx / 300.0f);
+      if (v->out & 2) gnome(60.0f, 184.0f, 27.0f, 3, 0.0f, 0.0f, 0.0f);
+      else gnome(wx - 30.0f, 184.0f, 38.0f, 3, 0.15f * sn(b * 0.5f), 0.1f, 0.8f * sn(b * 0.5f)); }
+    /* the front row: a gold star on each as the track goes on */
+    for (int i = 0; i < 4; i++) {
+        uint32_t h = hash(880u + (uint32_t)i);
+        float x = 28.0f + 62.0f * (float)i + (float)(h & 3u), y = 226.0f + (float)(h >> 2 & 3u), ht = 72.0f + (float)(h >> 4 & 15u);
+        lot_tree(x, y, ht, 22.0f, RGB(TC[(i * 2) % 6][0]), RGB(TC[(i * 2) % 6][1]), i % 4, 890u + (uint32_t)i * 8u);
+        if (i < 2 * v->section) star5(x, y - ht - 2.0f, RGB(0xffe060u));
+    }
+    gnome(122.0f, 236.0f - 3.0f * fm_fabsf(sn(b * 0.5f)), 30.0f, 4, 0.2f * sn(b * 0.5f), 0.5f + 0.4f * sn(b * 0.5f), 0.0f);   /* a small one, hopping */
+    snow(v, 13u, RGB(0xf8f4ffu));
+}
+
+/* ---- the walk: dusk; carol singers walk the street at the tempo, the houses going by, their windows lighting up ---- */
+static void house(float x, float y, float w, float h, uint16_t wall, uint32_t lit, uint32_t id)
+{
+    float rh = w * 0.4f;
+    if (x > 252.0f || x + w < -12.0f) return;
+    rect(x + w * 0.68f - 1.5f, y - h - rh * 0.95f - 1.5f, x + w * 0.84f + 1.5f, y - h, INK);        /* the chimney */
+    rect(x + w * 0.68f, y - h - rh * 0.95f, x + w * 0.84f, y - h, RGB(0x8c4c4cu));
+    cap(x + w * 0.68f, y - h - rh * 0.95f - 1.0f, x + w * 0.84f, y - h - rh * 0.95f - 1.0f, 1.8f, RGB(0xf2f2f8u));
+    rect(x - 1.5f, y - h - 1.5f, x + w + 1.5f, y, INK);
+    rect(x, y - h, x + w, y, wall);
+    { float roof[6] = { x - 6.0f, y - h, x + w + 6.0f, y - h, x + w * 0.5f, y - h - rh };
+      poly(roof, 3, RGB(0x4c3450u)); outline(roof, 3, id);
+      cap(x + w * 0.5f, y - h - rh + 1.0f, x - 4.0f, y - h - 1.5f, 2.2f, RGB(0xf2f2f8u));          /* snow down both slopes */
+      cap(x + w * 0.5f, y - h - rh + 1.0f, x + w + 4.0f, y - h - 1.5f, 2.2f, RGB(0xf2f2f8u)); }
+    rect(x + w * 0.42f - 1.5f, y - 18.5f, x + w * 0.6f + 1.5f, y, INK);                               /* the door */
+    rect(x + w * 0.42f, y - 17.0f, x + w * 0.6f, y, RGB(0x3c2838u));
+    for (int k = 0; k < 2; k++) {
+        float wx = x + w * (k ? 0.7f : 0.1f), wy = y - h * 0.78f, ww = w * 0.2f, wh = h * 0.36f;
+        int on = (int)(lit >> k & 1u);
+        if (on) dither(wx + ww * 0.5f, wy + wh * 0.5f, ww * 0.9f, RGB(0xe8b060u));
+        rect(wx - 1.5f, wy - 1.5f, wx + ww + 1.5f, wy + wh + 1.5f, INK);
+        rect(wx, wy, wx + ww, wy + wh, on ? RGB(0xffd868u) : RGB(0x283050u));
+        cap(wx + ww * 0.5f, wy, wx + ww * 0.5f, wy + wh, 0.6f, INK);
+        cap(wx, wy + wh * 0.5f, wx + ww, wy + wh * 0.5f, 0.6f, INK);
+    }
+}
+static void shot_walk(const LfView *v)
+{
+    static const uint32_t WC[4] = { 0xb86c6cu, 0x6c88b0u, 0xc8a868u, 0x7c9c84u };
+    float b = v->beat, s = b * 5.0f, k0 = fm_floorf(s / 120.0f), off = s - 120.0f * k0;
+    ground(0, 150, RGB(0x1c2450u), RGB(0x6c5c98u), 6, 51u);
+    for (int i = 0; i < 14; i++) {
+        uint32_t h = hash(210u + (uint32_t)i);
+        if ((h >> 16 & 3u) == ((uint32_t)(v->t * 1.5f) + (uint32_t)i) % 3u) continue;
+        ell((float)(h & 255u) * 0.94f, 32.0f + (float)(h >> 8 & 63u), 1.0f, 1.0f, RGB(0xfff0c8u));
+    }
+    dither(192.0f, 52.0f, 21.0f, RGB(0xa8a8d8u));
+    blob(192.0f, 52.0f, 11.0f, 11.0f, RGB(0xf4f0d8u), 930u);
+    ell(110.0f, 215.0f, 230.0f, 84.0f, RGB(0x8c88c0u));        /* the hill behind the street */
+    if (Y1 > 150) ground(150, 240, RGB(0xa8a8d8u), RGB(0xdcd8f0u), 4, 53u);
+    for (int k = 0; k < 4; k++) {
+        uint32_t idx = (uint32_t)((int)k0 + k) & 1023u, h = hash(940u + idx);
+        uint32_t lit = ((h & 3u) < 1u + (uint32_t)v->section ? 1u : 0u) | ((h >> 2 & 3u) < (uint32_t)v->section ? 2u : 0u);
+        house((float)k * 120.0f - off - 34.0f, 160.0f, 76.0f, 42.0f + (float)(h >> 4 & 7u), RGB(WC[idx % 4u]), lit, 950u + (idx % 8u) * 16u);
+    }
+    if (Y1 > 194) ground(194, 216, RGB(0x9090c4u), RGB(0x9c9cccu), 2, 55u);   /* the road, trodden */
+    /* the singers, in step; the first carries the lantern */
+    cap(70.0f, 196.0f, 64.0f + 2.0f * sn(b * 0.5f), 150.0f, 1.3f, INK);
+    dither(64.0f + 2.0f * sn(b * 0.5f), 146.0f, 12.0f, RGB(0xffe080u));
+    blob(64.0f + 2.0f * sn(b * 0.5f), 146.0f, 3.6f, 4.4f, RGB(0xffe890u), 990u);
+    for (int i = 0; i < 3; i++) {
+        float x = 84.0f + 37.0f * (float)i, y = 211.0f + (i == 1 ? 3.0f : 0.0f);
+        if ((i == 2 && (v->out & 1)) || (i == 1 && (v->out & 2))) gnome(x, y, 31.0f, i, 0.0f, 0.0f, 0.0f);
+        else gnome(x, y, 44.0f - 3.0f * (float)i, i, 0.2f * sn(b * 0.5f + (float)i * 0.33f), i == 0 ? 0.55f : 0.15f, 0.8f * sn(b * 0.5f + (float)i * 0.5f));
+    }
+    /* the fence in front, going by faster */
+    { float s2 = b * 9.0f, o2 = s2 - 40.0f * fm_floorf(s2 / 40.0f);
+      cap(-6.0f, 231.0f, 246.0f, 231.0f, 1.2f, INK);
+      for (int k = 0; k < 8; k++) {
+          float x = (float)k * 40.0f - o2;
+          cap(x, 224.0f, x, 241.0f, 2.2f, INK);
+          ell(x, 222.5f, 3.2f, 1.8f, RGB(0xf2f2f8u));
+      } }
+    snow(v, 17u, RGB(0xf8f4ffu));
 }
 
 /* ---- the television: the picture bends, tears, hums and is scanned in lines ---- */
 static void television(const LfView *v, int y)
 {
     uint16_t *p = PX + (y - Y0) * W, row[W];
-    float w = 0.25f + v->wobble * 2.2f;
+    float w = 0.25f + v->wobble * 2.2f + v->stopped * 2.5f;
     float bend = w * (1.6f * sn((float)y * 0.006f + v->t * 0.31f) + 0.7f * sn((float)y * 0.031f - v->t * 0.83f));
     float tear = v->t * 31.0f - 290.0f * fm_floorf(v->t * 31.0f / 290.0f) - 25.0f;          /* a band that rolls down the picture */
     int in_tear = (float)y > tear && (float)y < tear + 9.0f + 10.0f * v->wobble;
     if (in_tear) bend += (1.0f + 6.0f * v->wobble) * (hf((uint32_t)y * 31u + (uint32_t)(v->t * 30.0f)) - 0.3f);
-    int dx = (int)fm_floorf(bend + 0.5f), dip = (int)(v->kick * 2.0f);
+    if (v->stopped > 0.0f) bend += v->stopped * 9.0f * (hf((uint32_t)(y / 3) * 131u + (uint32_t)(v->t * 20.0f)) - 0.5f);   /* no hold */
+    int dx = (int)fm_floorf(bend + 0.5f), dip = (int)(v->kick * 2.0f) || v->stopped > 0.6f;
+    float fog = v->filter < -0.04f ? -v->filter : 0.0f, frost = v->filter > 0.04f ? v->filter * 80.0f : 0.0f, fog_row = fog * (0.2f + 0.8f * (float)y * (1.0f / H));
+    int fog_t = 0;
     for (int x = 0; x < W; x++) { int sx = x - dx; row[x] = sx < 0 || sx >= W ? 0 : p[sx]; }
     /* the tube's corners, and its dark edges */
     float cy = (float)(y < 26 ? 26 - y : y > H - 27 ? y - (H - 27) : 0), inset = 0.0f;
@@ -343,6 +527,21 @@ static void television(const LfView *v, int y)
     int flecks = (int)(v->dust * 5.0f + 0.6f);
     for (int x = 0; x < W; x++) {
         uint16_t c = row[x];
+        if (fog > 0.0f) {                                       /* fog, thickest low down, drifting */
+            if (!(x & 7)) fog_t = (int)((fog_row + 0.14f * fog * sn((float)x * 0.011f + (float)y * 0.017f + v->t * 0.045f)) * 30.0f);
+            int t = (fog_t + ((x ^ y) & 1)) >> 1;
+            c = mix(c, RGB(0xc8c4d0u), t < 0 ? 0 : t > 15 ? 15 : t);
+        } else if (frost > 0.0f) {                              /* frost, grown in from the edges in crystals */
+            int d = x < W - 1 - x ? x : W - 1 - x, dy = y < H - 1 - y ? y : H - 1 - y;
+            if (dy < d) d = dy;
+            if ((float)d < frost) {
+                uint32_t cell = hash((uint32_t)((x + (y >> 1)) / 5) * 73856093u ^ (uint32_t)(y / 4) * 19349663u);
+                if ((float)d < frost * (0.3f + 0.7f * (float)(cell & 255u) * (1.0f / 255.0f))) {
+                    uint32_t g = hash((uint32_t)x * 374761393u + (uint32_t)y * 668265263u);
+                    c = (g >> 8 & 31u) == 0u ? RGB(0xffffffu) : mix(c, RGB(0xd8ecf8u), 8 + (int)(cell >> 8 & 3u) + (int)(g & 1u));
+                }
+            }
+        }
         if (x > 0 && (y & 1)) c = (uint16_t)((c & 0x07ffu) | (row[x - 1] & 0xf800u));                 /* the red, a little late */
         if ((y & 1) || in_tear) c = (uint16_t)(((c & 0xf7deu) >> 1) + ((c & 0xe79cu) >> 2));  /* scan lines */
         if (dip) c = (uint16_t)(((c & 0xf7deu) >> 1) + ((c & 0xe79cu) >> 2) + ((c & 0xc718u) >> 3));
@@ -363,7 +562,10 @@ void lf_scene_rows(const LfView *v, uint16_t *px, int y0, int n)
 {
     PX = px; Y0 = y0; Y1 = y0 + n;
     BOIL = (uint32_t)(v->t * 5.0f);
-    if (v->shot == LF_SHOT_POND) shot_pond(v); else shot_tree(v);
+    if (v->shot == LF_SHOT_POND) shot_pond(v);
+    else if (v->shot == LF_SHOT_LOT) shot_lot(v);
+    else if (v->shot == LF_SHOT_WALK) shot_walk(v);
+    else shot_tree(v);
     bulbs(v);
     for (int y = Y0; y < Y1; y++) television(v, y);
 }

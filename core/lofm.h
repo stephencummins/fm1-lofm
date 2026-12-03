@@ -43,7 +43,7 @@ typedef struct {
     const LfSmp *rec; uint8_t rec_bars, shot;  /* a recording that is the record itself, started again every rec_bars bars (NULL: none); shot: the picture (lf_scene.h) */
 } LfTrack;
 enum { LF_KIT_STICKS, LF_KIT_BRUSHES };
-enum { LF_KEYS_PIANO, LF_KEYS_EP, LF_KEYS_ORGAN };   /* the upright piano; an electric piano; a small organ, for a hymn */
+enum { LF_KEYS_PIANO, LF_KEYS_EP, LF_KEYS_ORGAN, LF_KEYS_GUITAR };   /* the upright piano; an electric piano; a small organ, for a hymn; a guitar with nylon strings */
 
 enum { LF_FILTER, LF_WOBBLE, LF_DUST, LF_CHOP, LF_KNOBS };   /* FILTER -1 low pass .. 0 off .. 1 high pass; the rest 0..1 */
 enum { LF_P_KEYS = 1, LF_P_BASS = 2, LF_P_DRUMS = 4, LF_P_TUNE = 8, LF_P_BELLS = 16, LF_P_ARP = 32, LF_P_ALL = 63 };   /* (a recording, LfTrack.rec, is no part: it always plays) */
@@ -67,6 +67,8 @@ int lf_bar(void);                               /* bars played since lf_play (-1
 int lf_section(void);                           /* the section playing */
 int lf_slot(void);                              /* the slice heard: 0 .. steps-1 over two bars (-1 before the first) */
 float lf_kick(void);                            /* 1 at a kick, falling */
+float lf_beat(void);                            /* where the music HEARD is, in beats from the start: it goes back with a slice
+                                                   played again, backwards with the record, and stops with the tape */
 int lf_loops(void);                             /* how many times the track has come round to loop_to */
 
 extern const LfTrack *const lf_tracks[];        /* lf_tracks.c */

@@ -119,11 +119,13 @@ void app_init(void)
 static uint32_t was_btn;
 static uint32_t load_now, load_peak, load_at;   /* the audio's share of its time, in percent: now, and the most seen */
 #define STRIP 24u                        /* the picture goes to the screen in strips of this many lines */
-static uint16_t strip[240u * STRIP] PLAT_POOL;
+/* Two strips, used in turn: lcd_blit only STARTS sending one (the FM-1 sends it in the background, and waits for
+ * it at the next blit), so the strip just sent must be left alone while the next is drawn. */
+static uint16_t strips[2][240u * STRIP] PLAT_POOL;
+static uint16_t *strip = strips[0];
 static LfView view;
 static uint32_t view_ms, said_until;     /* said_until: the words stay till then (plat_ms) */
-static int32_t beat_bar = -1, said_knob = -1;
-static float beat_f;
+static int32_t said_knob = -1;
 static char said[28];
 static uint8_t numbers = 1;              /* the load along the bottom (ALGO): on while it is being measured */
 
@@ -240,7 +242,8 @@ static void look(void)
 {
     const LfTrack *t = TRACK[want];
     uint32_t now = plat_ms();
-    float dt = (float)(now - view_ms) * 0.001f, per_bar = t->steps == 16 ? 4.0f : 2.0f;
+    float dt = (float)(now - view_ms) * 0.001f;
+    uint32_t h = hands, k;
     int32_t bar = lf_bar();
     view_ms = now;
     if (dt > 0.25f)
@@ -252,23 +255,24 @@ static void look(void)
     view.slots = t->steps;
     view.wobble = (float)set.k[LF_WOBBLE] / (float)K_MAX;
     view.dust = (float)set.k[LF_DUST] / (float)K_MAX;
+    view.filter = (float)set.k[LF_FILTER] / (float)K_MAX;
+    view.held = 0;
+    for (k = 0; k < 16u; k++)                /* the keys held: their bulbs */
+        if (h >> WHITE[k] & 1u)
+            view.held |= 1u << k % t->steps;
+    view.out = ((h >> BLACK[LF_M_NODRUMS] | h >> BLACK[LF_M_ALONE]) & 1u ? 1 : 0) | ((h >> BLACK[LF_M_NOBASS] | h >> BLACK[LF_M_ALONE]) & 1u ? 2 : 0);
+    view.stopped += ((h >> BLACK[LF_M_STOP] & 1u ? 1.0f : 0.0f) - view.stopped) * (dt * 6.0f > 1.0f ? 1.0f : dt * 6.0f);
     if (needle && playing == want && bar >= 0) {
-        if (bar != beat_bar) {               /* each bar the beat is set right; between, it runs on by the clock */
-            beat_bar = bar;
-            beat_f = (float)bar * per_bar;
-        } else if (beat_f < (float)(bar + 1) * per_bar)
-            beat_f += dt * t->bpm * (1.0f / 60.0f);
+        view.beat = lf_beat();               /* the music as it is heard: a slice again, backwards, stopped */
         view.slot = lf_slot();
         view.kick = lf_kick();
         view.section = lf_section() + lf_loops();
     } else {
-        beat_bar = -1;
         view.slot = -1;
         view.kick = 0.0f;
         if (!needle)
             view.section = 0;
     }
-    view.beat = beat_f;
 }
 
 /* the last strip, with words on it: the track's name or the knob just turned; or the numbers */
@@ -312,19 +316,46 @@ static void words_strip(void)
     lcd_blit(0, 240u - STRIP, 240, STRIP, cv_px);
 }
 
+#ifdef PLAT_HOST
+/* The simulator's screen takes a strip at once, so it cannot show a strip spoiled while the FM-1 would still be
+ * sending it. Here each strip is summed when it is sent and again when the FM-1 would have done with it. */
+static const uint16_t *sent;
+static uint32_t sent_sum, torn;
+static uint32_t strip_sum(const uint16_t *p)
+{
+    uint32_t i, h = 0;
+    for (i = 0; i < 240u * STRIP; i++)
+        h = h * 31u + p[i];
+    return h;
+}
+static void sent_done(void)
+{
+    if (sent && strip_sum(sent) != sent_sum)
+        torn++;
+    sent = 0;
+}
+#define SENT(p) (sent = (p), sent_sum = strip_sum(p))
+#else
+#define sent_done()
+#define SENT(p)
+#endif
+
 static void draw(void)
 {
     uint32_t y, i;
     int words = !needle || numbers || (int32_t)(said_until - plat_ms()) > 0;
     look();
     for (y = 0; y < 240u; y += STRIP) {
+        strip = strips[y / STRIP & 1u];      /* (ten strips: the first of a picture is never the last one's) */
         lf_scene_rows(&view, strip, (int)y, (int)STRIP);
+        sent_done();                         /* (the FM-1 waits here for the strip before) */
         if (words && y == 240u - STRIP)
             words_strip();
         else {
             for (i = 0; i < 240u * STRIP; i++)   /* the screen's pixels are high byte first */
                 strip[i] = swap16(strip[i]);
             lcd_blit(0, y, 240, STRIP, strip);
+            SENT(strip);
         }
     }
 }
@@ -381,6 +412,10 @@ int app_expect(const char *what, int *got)
         *got = lf_slot();
     else if (!strcmp(what, "hands"))
         *got = (int)hands_was;
+#ifdef PLAT_HOST
+    else if (!strcmp(what, "torn"))
+        *got = (int)torn;
+#endif
     else if (!strcmp(what, "dirty"))
         *got = set_dirty;
     else

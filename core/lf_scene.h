@@ -6,7 +6,7 @@
 #define LF_SCENE_H
 #include <stdint.h>
 
-enum { LF_SHOT_TREE, LF_SHOT_POND, LF_SHOTS };
+enum { LF_SHOT_TREE, LF_SHOT_POND, LF_SHOT_LOT, LF_SHOT_WALK, LF_SHOTS };
 
 typedef struct {
     int shot;                 /* LF_SHOT_* */
@@ -16,6 +16,10 @@ typedef struct {
     int slot, slots;          /* the slice playing, of 16 (or 12): its bulb is lit */
     int section;              /* how far through the track: the shot builds with it */
     float kick;               /* 1 at a kick, falling: the picture dips with it */
+    float filter;             /* the knob, -1..1: fog comes up (left of the middle), frost grows in from the edges (right) */
+    uint32_t held;            /* the slices held (bit i): their bulbs stay lit */
+    int out;                  /* parts left out: 1 the drums, 2 the bass: their figures sit it out */
+    float stopped;            /* 0..1: the tape stopped: the picture loses its hold */
 } LfView;
 
 /* rows y0 .. y0+n-1 of the 240 x 240 picture, into px (240 * n, RGB565) */

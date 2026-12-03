@@ -2,7 +2,7 @@
 # rests). None of the sketch's sound or notes are in it.
 name    MISTLETOES
 credit  LoFM-1, after a sketch by Stephen Cummins
-shot    pond
+shot    lot
 bar     16
 tempo   83
 swing   56

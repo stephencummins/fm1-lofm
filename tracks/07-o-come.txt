@@ -4,7 +4,7 @@
 # A bar here is HALF a bar of the hymn (a crotchet is 8 steps), so that there can be a chord on every beat.
 name    O COME ALL YE FAITHFUL
 credit  J. F. Wade, c.1743
-shot    tree
+shot    walk
 bar     16
 tempo   144
 swing   50
