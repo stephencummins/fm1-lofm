@@ -424,6 +424,9 @@ static int32_t now, next_due;
 static const LfTrack *trk;
 static float to_step, lead_in;
 static int step, bar, sec, sbar, loops;                        /* sec, sbar: the section, and the bar in it */
+static LfVoice hand_v[2];                                        /* what the hand strikes: the cowbells */
+static int hand_next;
+static float hand_lp;
 static float drum_lp[2], bass_a, bass_b;                         /* bass_a, bass_b: the bass's last two samples, to draw a line between */
 static int slow_n;                                             /* which of the three frames of a slow one this is */
 static int once, ended;                                        /* lf_once; ended: the frames since the record ran out, 0 while it plays */
@@ -484,6 +487,7 @@ static int drum_note(int smp)                                  /* a drum's Gener
     case LF_RIDE: case LF_RIDE_BRUSH: return 51;
     case LF_SHAKER: return 70;
     case LF_SLEIGH: return 83;
+    case LF_COWBELL: return 56;
     default: return 0;
     }
 }
@@ -661,7 +665,7 @@ void lf_init(float sr, uint32_t seed)
 }
 void lf_play(const LfTrack *t)
 {
-    ZERO(drum); ZERO(key); ZERO(bass);
+    ZERO(drum); ZERO(key); ZERO(bass); ZERO(hand_v);
     ZERO(piano); ZERO(piano_hold); ZERO(bell); ZERO(recv); rec_i = rec_bar = 0; ZERO(org); org_next = org_on_any = 0; org_trem = 0.0f; ZERO(gtr); gtr_next = gtr_on_any = 0;
     ring_w = 0; ZERO(ring_set); hd.lag = hd.dlag = 0.0f; hd_old = hd; xf = loop_len = loop_n = shot_n = slot_len = 0;
     chop_slot = show_slice = -1; hush = hush_aim = 1.0f; held_keys = moves = 0; held_i = 0; stop_rate = 1.0f; beat_heard = 0.0f;
@@ -671,7 +675,7 @@ void lf_play(const LfTrack *t)
     rec_hp = rec_lp1 = rec_lp2 = rec_hold = rec_smooth = 0.0f; slow_n = 0; bass_a = bass_b = 0.0f; keys_on = 0; turn_ph = 0.35f;
     tick_y1 = tick_y2 = tick_in = 0.0f; tick_set(2000.0f, 2.0f);
     drift = drift_aim = flut_ph = hiss_lp = rumble_lp = trem_ph = thump_ph = 0.0f; wow_w = 0;
-    drum_next = key_next = piano_next = bell_next = 0; drum_lp[0] = drum_lp[1] = 0.0f;
+    drum_next = key_next = piano_next = bell_next = 0; drum_lp[0] = drum_lp[1] = 0.0f; hand_next = 0; hand_lp = 0.0f;
     if (trk) lf_quiet();                                       /* (the notes of the record before: off) */
     n_noff = 0; noff_due = INT32_MAX; clk_ph = clk_inc = 0.0f; clk_n = clk_of = clk_run = 0; midi_live = 1; ended = 0;
     lead_in = 0.9f * SR; thump = 0.0f; trk = t;
@@ -686,6 +690,15 @@ void lf_slice(int k, int down)
     if (down) { held_keys |= 1u << k; held_i = k; if (!(moves & M_FREE) && !shot_n) slice_play(k % trk->steps); }
     else { held_keys &= ~(1u << k); if (!held_keys && !(moves & M_FREE) && !shot_n) live(); }
 }
+/* The cowbell is the hand's, not the record's drummer's: it has voices of its own, past the drums' level, so it is as
+   loud on a record whose drums are turned down, and it rings on over a stopped tape. The second one is a good deal
+   louder and brighter, into its saturation: more cowbell */
+static void cowbell(float gain, float cut)
+{
+    hand_next ^= 1;
+    lf_voice_on(&hand_v[hand_next], LF_COWBELL, SR, 1.0f + 0.004f * rnds(), gain, 0.5f, pole(cut));
+}
+
 void lf_move(int m, int down)
 {
     if (m < 0 || m >= LF_MOVES || !trk) return;
@@ -696,7 +709,8 @@ void lf_move(int m, int down)
     case LF_M_HALF: if (down) { loop_len = 0; head_to(hd.lag, 0.5f); } break;
     case LF_M_REVERSE: if (down) { loop_len = 0; head_to(hd.lag, 2.0f); } break;
     case LF_M_STUTTER: if (down) { loop_len = (int)(step_secs(step) * SR3); loop_n = 0; head_to((float)loop_len, 0.0f); } break;
-    case LF_M_SLEIGH: if (down) drum_hit(LF_SLEIGH, 0.5f, 1.0f, 0.7f, 0); break;
+    case LF_M_COWBELL: if (down) cowbell(0.55f, 5000.0f); break;
+    case LF_M_MORE: if (down) cowbell(1.6f, 11000.0f); break;
     case LF_M_SKIP: if (down && slot_len > 0 && !(moves & M_FREE)) { tick_in += 0.4f; loop_len = 0; head_to((float)slot_len, 0.0f); shot_n = slot_len; } break;
     case LF_M_SPINBACK: if (down && !(moves & M_FREE)) { loop_len = 0; head_to(hd.lag, 4.0f); shot_n = (int)(0.32f * SR3); hush_aim = 0.0f; } break;
     default: break;
@@ -774,8 +788,12 @@ void lf_render(float *lr, int n)
         float b = (bass_a + (bass_b - bass_a) * (float)(slow_n + 1) * (1.0f / 3.0f)) * (1.0f - 0.25f * duck);
         float g = 1.0f - 0.3f * duck;
         hush += (hush_aim - hush) * K.hush;
-        l = rec * g * 1.15f + (drum_lp[0] * 0.88f * trk->drums + b) * hush;
-        r = rec * g * 1.15f + (drum_lp[1] * 0.88f * trk->drums + b) * hush;
+        float hx = 0.0f;
+        if (hand_v[0].s) hx += lf_voice(&hand_v[0]);
+        if (hand_v[1].s) hx += lf_voice(&hand_v[1]);
+        hand_lp += (soft(0.75f * hx) - hand_lp) * K.drum_lp;
+        l = rec * g * 1.15f + (drum_lp[0] * 0.88f * trk->drums + b) * hush + hand_lp * 0.88f;
+        r = rec * g * 1.15f + (drum_lp[1] * 0.88f * trk->drums + b) * hush + hand_lp * 0.88f;
         if (wet > 0.0f) { l += wet * (dj(l, 0, fc, hp) - l); r += wet * (dj(r, 1, fc, hp) - r); }   /* (FILTER in the middle: not run) */
         lr[2 * i] = soft(l);
         lr[2 * i + 1] = soft(r);

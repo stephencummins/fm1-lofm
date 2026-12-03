@@ -24,3 +24,4 @@ for t in app/tests/basic.txt app/tests/picture.txt app/tests/chop.txt app/tests/
 python3 tools/track.py >/dev/null
 cc -std=c99 -O2 -ffp-contract=off -Ibase/include core/lofm.c core/lf_smp.c core/lf_samples.c build/lf_all_tracks.c port/host/render.c -lm -o build/lfwav
 python3 tests/pitch_check.py
+python3 tests/cowbell_check.py

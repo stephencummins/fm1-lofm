@@ -46,7 +46,7 @@ expect slot 4
 midi 80 3C 00
 wait 300
 expect hands 0
-# CC 30-39 are the moves: 34 is NO DRUMS, the fifth black key (key 10)
+# CC 30-40 are the moves: 34 is NO DRUMS, the fifth black key (key 10)
 midi B0 22 7F
 wait 200
 expect hands 1024

@@ -62,7 +62,8 @@ void lf_render(float *lr, int n);               /* n frames, left and right in t
    A slice is a pair of steps: 16 of them in two bars of four (12 in two bars of three: keys 12..15 are 0..3 again). */
 enum { LF_M_STOP, LF_M_HALF, LF_M_REVERSE, LF_M_STUTTER,      /* held: the tape stops; half speed; backwards; the last step over and over */
        LF_M_NODRUMS, LF_M_NOBASS, LF_M_ALONE,                 /* held: the drums out; the bass out; the keys alone */
-       LF_M_SLEIGH, LF_M_SKIP, LF_M_SPINBACK,                 /* struck: sleigh bells; the needle skips; a spin back */
+       LF_M_COWBELL, LF_M_SKIP, LF_M_SPINBACK,                /* struck: a cowbell; the needle skips; a spin back */
+       LF_M_MORE,                                             /* struck: more cowbell, a good deal louder */
        LF_MOVES };
 void lf_slice(int k, int down);                 /* a white key, 0..15: its slice, for as long as it is held; several, in turn */
 void lf_move(int move, int down);

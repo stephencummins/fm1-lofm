@@ -49,9 +49,9 @@ static int32_t tempo;                    /* SELECT: -8 .. 8, a fortieth faster o
 static volatile uint32_t touched;        /* plat_ms at the last touch: the main loop's and the interrupt's (MIDI) */
 static volatile uint8_t moved;           /* the interrupt went on to the next record: the main loop says so */
 #define CC0 20u                          /* the knobs over MIDI: CC 20 FILTER (64 the middle), 21 WOBBLE, 22 DUST, 23 CHOP */
-#define CC_MOVE 30u                      /* the moves: CC 30 TAPE STOP .. 39 SPIN BACK (MOVE[]'s order), 64 and over is down */
+#define CC_MOVE 30u                      /* the moves: CC 30 TAPE STOP .. 40 MORE COWBELL (MOVE[]'s order), 64 and over is down */
 /* MIDI in: a program change chooses the record; CC 20-23 turn the knobs; start, continue and stop are PLAY; notes
- * 53-79 are the keys, and CC 30-39 are the ten moves. Out, on channel 1: the same CCs when a knob is turned here
+ * 53-79 are the keys, and CC 30-40 are the eleven moves. Out, on channel 1: the same CCs when a knob is turned here
  * or a record brings its own back, a program change with each record. And the music: its notes on a channel a
  * part (1 the keys, 2 the bass, 3 the bells, 10 the drums) and the clock with start and stop (lofm.h, lf_midi).
  * Those leave on time, not a block at a time: the render gives each the tenth of a millisecond it is due (OUT_LAG
@@ -94,7 +94,7 @@ static void music_out(uint32_t t0)       /* what the music just played: into the
 }
 static const uint8_t WHITE[16] = PLAT_WHITE_KEYS, BLACK[11] = PLAT_BLACK_KEYS;
 static const char *const MOVE[LF_MOVES] = {"TAPE STOP", "HALF SPEED", "BACKWARDS", "STUTTER", "NO DRUMS", "NO BASS",
-                                           "KEYS ALONE", "SLEIGH BELLS", "SKIP", "SPIN BACK"};
+                                           "KEYS ALONE", "COWBELL", "SKIP", "SPIN BACK", "MORE COWBELL"};
 
 /* ------------------------------------------------------------------ music --- */
 static int32_t playing = -1;             /* the interrupt's: the record on the turntable, -1 none */

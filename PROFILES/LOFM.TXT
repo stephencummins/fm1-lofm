@@ -26,7 +26,8 @@ knob 4 = CHOP, cc 23, start 0, follow, show 20
 pad across = FILTER, cc 20
 pad up = CHOP, cc 23
 
-# The ten moves (the black keys): a tap holds one, a second tap lets it go
+# The first ten moves (the black keys): a tap holds one, a second tap lets it go.
+# (The eleventh black key, MORE COWBELL, is cc 40: the box has ten switches.)
 effect 1 = TAPE STOP, cc 30
 effect 2 = HALF, cc 31
 effect 3 = BACKWARDS, cc 32
@@ -34,7 +35,7 @@ effect 4 = STUTTER, cc 33
 effect 5 = NO DRUMS, cc 34
 effect 6 = NO BASS, cc 35
 effect 7 = KEYS ALONE, cc 36
-effect 8 = SLEIGH, cc 37
+effect 8 = COWBELL, cc 37
 effect 9 = SKIP, cc 38
 effect 10 = SPIN BACK, cc 39
 
