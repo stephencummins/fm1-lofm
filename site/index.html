@@ -173,10 +173,12 @@
         <p style="margin:0 0 12px">LoFM-1 0.1.0 is here. <a href="install/">The install page</a> writes it to an FM-1 over USB, from Chrome or Edge.</p>
         <ol>
           <li>Connect the FM-1 to a computer by USB.</li>
-          <li>Open <a href="install/">the install page</a> in Chrome or Edge and press Install.</li>
+          <li>Open <a href="install/">the install page</a> in Chrome or Edge.</li>
+          <li>Tick "Also install m-bootloader" (recommended), then press Install.</li>
           <li>Do not unplug the cable while it writes. The FM-1 restarts as LoFM-1.</li>
         </ol>
-        <p class="label" style="margin:14px 0 0">The same page puts M-VAVE's own firmware back. An FM-1 holds one firmware at a time.</p>
+        <p class="label" style="margin:14px 0 0">Why the bootloader: with <a href="https://github.com/jvitkauskas/m-bootloader">m-bootloader</a>, an open bootloader by Julius Vitkauskas, holding PLAY while switching on brings up a recovery menu, and REC an update mode, even when a firmware won't start. It stays through later installs. While it is there, M-VAVE's own updater will not write to the FM-1.</p>
+        <p class="label" style="margin:10px 0 0">The same page puts M-VAVE's own firmware and bootloader back. An FM-1 holds one firmware at a time.</p>
       </section>
     </div>
   </main>
