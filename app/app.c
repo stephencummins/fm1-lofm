@@ -315,7 +315,7 @@ static LfView view;
 static uint32_t view_ms, said_until;     /* said_until: the words stay till then (plat_ms) */
 
 /* CHOP on the picture: each time the chopper cuts in (lf_chops), a slash across the cover, diagonal, the far side slid
-   along it; it stays open half a second and closes in the next. Four at once at most: with CHOP right up the picture is never whole */
+   along it; it stays open a third of a second and closes in the next half. Four at once at most: with CHOP right up the picture is never whole */
 static struct { float a; uint8_t dir; int8_t sign; int16_t px, py; } cuts[4];
 static int chops_seen;
 static void cuts_step(float dt, int on, int slots)
@@ -335,18 +335,18 @@ static void cuts_step(float dt, int on, int slots)
     chops_seen = n;
     view.slashes = 0;
     for (k = 0; k < 4; k++) {
-        float a = cuts[k].a > 0.6f ? 1.0f : cuts[k].a * (1.0f / 0.6f), vx, vy;    /* open wide for half a second, then closing */
+        float a = cuts[k].a > 0.6f ? 1.0f : cuts[k].a * (1.0f / 0.6f), vx, vy;    /* open for a third of a second, then closing */
         int d = cuts[k].dir, ax = -DIR[d][1], ay = DIR[d][0];           /* across the cut */
         if (cuts[k].a <= 0.0f) { cuts[k].a = 0.0f; continue; }
         a = a * a * (3.0f - 2.0f * a);
-        vx = ((float)(DIR[d][0] * 30 * cuts[k].sign + ax * 5)) * a * (1.0f / 256.0f);
-        vy = ((float)(DIR[d][1] * 30 * cuts[k].sign + ay * 5)) * a * (1.0f / 256.0f);
+        vx = ((float)(DIR[d][0] * 13 * cuts[k].sign + ax * 2)) * a * (1.0f / 256.0f);
+        vy = ((float)(DIR[d][1] * 13 * cuts[k].sign + ay * 2)) * a * (1.0f / 256.0f);
         view.slash[view.slashes].ax = (int16_t)ax; view.slash[view.slashes].ay = (int16_t)ay;
         view.slash[view.slashes].c = (int32_t)ax * cuts[k].px + (int32_t)ay * cuts[k].py;
         view.slash[view.slashes].sx = (int16_t)(vx + (vx < 0.0f ? -0.5f : 0.5f)); view.slash[view.slashes].sy = (int16_t)(vy + (vy < 0.0f ? -0.5f : 0.5f));
-        view.slash[view.slashes].gap = (int32_t)(5.0f * 256.0f * a);
+        view.slash[view.slashes].gap = (int32_t)(2.0f * 256.0f * a);
         view.slashes++;
-        cuts[k].a -= dt * (1.0f / 1.4f);
+        cuts[k].a -= dt * (1.0f / 0.9f);
     }
 }
 static int32_t said_knob = -1;
