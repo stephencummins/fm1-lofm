@@ -16,7 +16,7 @@ QUALITY = {
     "dim7": (0, 3, 6, 9), "m7b5": (0, 3, 6, 10), "sus4": (0, 5, 7), "sus2": (0, 2, 7), "7sus4": (0, 5, 7, 10),
     "add9": (0, 4, 7, 2),
 }
-SHOTS = ["tree", "pond", "lot", "walk", "flakes", "window", "snowman", "sleigh", "night"]                       # the picture: core/lf_scene.h
+SHOTS = ["tree", "pond", "lot", "walk", "flakes", "window", "snowman", "sleigh", "night", "bleak"]                       # the picture: core/lf_scene.h
 PARTS = {"keys": 1, "bass": 2, "drums": 4, "tune": 8, "bells": 16, "arp": 32, "all": 63, "none": 0}
 PATTERN = {"kick": "123456789", "snare": "123456789rs", "hat": "123456789oR", "foot": "123456789",
            "shaker": "123456789", "sleigh": "123456789", "comp": "123456789n", "bass": "R5oan"}
@@ -81,7 +81,7 @@ def notes(text, steps, what):
 
 def parse(path):
     t = {"name": None, "credit": "", "bar": 16, "tempo": 76.0, "swing": 58.0, "kit": "sticks", "keys": "piano",
-         "voice": 52, "loop": None, "swing8": 0, "record": None, "shot": "tree", "beats": {}, "sections": []}
+         "voice": 52, "loop": None, "swing8": 0, "record": None, "shot": "tree", "drums": 0.0, "beats": {}, "sections": []}
     cur, where = None, ""
     for ln, raw in enumerate(open(path), 1):
         line = "" if raw.lstrip().startswith("#") else re.sub(r"\s#\s.*$", "", raw).rstrip()   # (a sharp is not a comment)
@@ -96,7 +96,7 @@ def parse(path):
                     t[key] = rest
                 elif key in ("bar", "voice"):
                     t[key] = int(rest)
-                elif key == "tempo":
+                elif key in ("tempo", "drums"):
                     t[key] = float(rest)
                 elif key == "record":                   # "record loops/NAME.adpcm 8": a recording, and how many bars it is
                     w = rest.split()
@@ -168,6 +168,8 @@ def build(path):
             raise Bad("bar must be 16 (four beats) or 12 (two beats of three)")
         if t["kit"] not in ("sticks", "brushes") or t["keys"] not in ("piano", "ep", "organ", "guitar"):
             raise Bad("kit is sticks or brushes; keys is piano, ep, organ or guitar")
+        if not -24.0 <= t["drums"] <= 6.0:
+            raise Bad("drums is how loud the drums are, in dB: -24 to 6 (0 if left out)")
         if t["shot"] not in SHOTS:
             raise Bad("shot is one of: " + ", ".join(SHOTS))
         if t["record"]:                                 # its length and its bars give the tempo
@@ -268,7 +270,7 @@ def emit(tracks):
         esc = lambda x: x.replace("\\", "\\\\").replace('"', '\\"')
         o.append(f'static const LfTrack {p} = {{ "{esc(t["name"])}", "{esc(t["credit"])}", {t["bar"]}, '
                  f'LF_KIT_{t["kit"].upper()}, LF_KEYS_{t["keys"].upper()}, {len(secs)}, {loop}, {t["swing8"]}, '
-                 f'{t["tempo"]:.4f}f, {t["swing"] / 100:.3f}f, {p}_beat, {p}_sec, {rec}, {SHOTS.index(t["shot"])} }};')
+                 f'{t["tempo"]:.4f}f, {t["swing"] / 100:.3f}f, {p}_beat, {p}_sec, {rec}, {SHOTS.index(t["shot"])}, {10 ** (t["drums"] / 20):.4f}f }};')
         o.append("")
     o.append("const LfTrack *const lf_tracks[] = { " + ", ".join(f"&t{i}" for i in range(len(tracks))) + " };")
     o.append(f"const int lf_ntracks = {len(tracks)};")

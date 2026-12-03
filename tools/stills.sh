@@ -10,7 +10,7 @@ set -eu
 cd "$(dirname "$0")/.."
 mkdir -p build/stills build/stills-tmp
 cc -std=c99 -O2 -Wall -Wextra -ffp-contract=off -Ibase/include -Icore core/lf_scene.c port/host/stills.c -o build/lfstills
-SHOTS="tree pond lot walk flakes window snowman sleigh night"
+SHOTS="tree pond lot walk flakes window snowman sleigh night bleak"
 i=0
 for shot in $SHOTS; do
     bpm=72; [ $shot = pond ] && bpm=84

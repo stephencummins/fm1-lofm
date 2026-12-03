@@ -1,5 +1,5 @@
 # A loop of LoFM-1's own in three: jazz leaning, brushes, on the piano.
-name    DEMO IN THREE
+name    TREE TWINKLE
 credit  LoFM-1
 shot    tree
 bar     12

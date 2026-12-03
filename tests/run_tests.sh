@@ -9,7 +9,7 @@ cc -std=c99 -O2 -Wall -Wextra -ffp-contract=off -Ibase/include core/lofm.c core/
 build/core_test
 sh tests/track_test.sh
 ./build.sh --host >/dev/null 2>&1 || { echo "the host build failed: ./build.sh --host"; exit 1; }
-for t in app/tests/basic.txt app/tests/picture.txt app/tests/chop.txt app/tests/midi.txt; do app/build/host/lofm_host "$t" app/build/host | grep -v "^  ok"; done
+for t in app/tests/basic.txt app/tests/picture.txt app/tests/chop.txt app/tests/midi.txt app/tests/alone.txt; do app/build/host/lofm_host "$t" app/build/host | grep -v "^  ok"; done
 
 # the tune, measured in the rendered sound
 python3 tools/track.py >/dev/null

@@ -45,3 +45,21 @@ expect hands 0
 midi FC
 wait 200
 expect playing 0
+# the music goes out: start where the first bar is heard, the clock, the notes (89 24: the kick's off, channel 10)
+midi C0 00
+wait 100
+out
+midi FA
+wait 20000
+expect playing 1
+expect track 0
+expect_out USB FA 00 00
+expect_out USB 89 24 00
+expect clocks_out >100
+# the needle lifts: every note off, the clock stopped, nothing left waiting
+midi FC
+wait 200
+expect playing 0
+expect_out USB FC 00 00
+expect sounding 0
+expect queued 0

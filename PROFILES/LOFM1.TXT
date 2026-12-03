@@ -7,7 +7,7 @@ channel = 1
 # The strip: the first eight records (a program change, 0 the first)
 piece 1 = MIDWINTER, pc 0
 piece 2 = SNOWFLAKE, pc 1
-piece 3 = MISTLETOES, pc 2
+piece 3 = SNOW MANS SKY, pc 2
 piece 4 = MINCE PIE, pc 3
 piece 5 = SLOW BELLS, pc 4
 piece 6 = SILVERY, pc 5

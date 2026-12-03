@@ -1,11 +1,12 @@
 # In the Bleak Midwinter: Holst's tune, in F as he wrote it. The chords are LoFM-1's own.
 name    IN THE BLEAK MIDWINTER
 credit  Gustav Holst, 1906 (the tune "Cranham")
-shot    tree
+shot    bleak
 bar     16
 tempo   72
 swing   58
 kit     brushes
+drums   -9
 keys    piano
 loop    head
 

@@ -3,11 +3,39 @@
 wait 600
 expect track 0
 expect playing 0
+# every switch-on: the welcome, and every line of every tip fits the screen
+expect tip 0
+expect tipfits 1
 shot boot.png
+# ALGO turns through the tips, both ways; the last is the numbers, which stays
+turn ALGO 1
+wait 30
+expect tip 1
+shot tip-records.png
+turn ALGO 5
+wait 300
+expect tip 6
+shot tip-white-keys.png
+turn ALGO -7
+wait 30
+expect tip 12
+wait 13000
+expect tip 12
+shot tip-numbers.png
+turn ALGO 1
+wait 30
+expect tip 0
+# a tip goes by itself, or at any touch (and the touch still counts)
+wait 13000
+expect tip -1
+turn ALGO 1
+wait 30
+expect tip 1
 # PLAY: the needle down, and the bars go by
 tap PLAY
 wait 30
 expect playing 1
+expect tip -1
 wav play.wav
 wait 9000
 expect bar 2
@@ -33,17 +61,33 @@ tap SAVE
 wait 30
 expect dirty 0
 expect store_writes 1
+expect kept 1
+# SAVE again with nothing turned writes nothing
+tap SAVE
+wait 30
+expect store_writes 1
 # PRESET: the next record, from its start; and round to the first again
 turn PRESET 1
 wait 2500
 expect track 1
 expect bar 0
+# the knobs are kept a record each: one with none kept leaves them where they are
+expect kept 0
+expect filter 20
+spin K3 -2
+wait 30
+expect dust 10
+expect dirty 1
 turn PRESET -2
 wait 30
 expect lasttrack 1
 turn PRESET 1
 wait 30
 expect track 0
+# and the first record brings its own back
+expect kept 1
+expect dust 12
+expect dirty 0
 tap PLAY
 wait 30
 expect playing 0

@@ -4,7 +4,7 @@ A lofi record player for the M-VAVE FM-1. A small band plays a tune onto a worn 
 a narrow band, 8 bits at a third of the rate), with quiet drums and a bass behind it, and the record dips on each kick.
 
 **Not released, and not yet tried on an FM-1.** So far: the sound engine, the track format, one track (In the
-Bleak Midwinter) and two demo loops, and a plain firmware that builds and plays in fm1-base's simulator.
+Bleak Midwinter) and two loops of its own (Ice Jazz, Tree Twinkle), and a plain firmware that builds and plays in fm1-base's simulator.
 
 ## Hear it
 
@@ -27,12 +27,16 @@ format) and made into `core/lf_tracks.c` by `tools/track.py`.
 | Control | Does |
 |---|---|
 | PLAY | puts the needle down, and lifts it |
-| PRESET | chooses the record |
+| PRESET | chooses the record; left alone for twenty seconds, a record runs out at its end and the next goes on |
 | K1 FILTER | left of the middle a low pass, right a high pass |
 | K2 WOBBLE | how far the record's speed wanders |
 | K3 DUST | crackle, hiss and a duller top |
 | K4 CHOP | nothing yet |
-| SAVE | keeps the knobs |
+| SAVE | keeps the knobs for this record: they come back with it |
+
+MIDI out, over USB: the notes as they sound (channel 1 the keys, 2 the bass, 3 the bells, 10 the drums as General
+MIDI) and the clock with start and stop, 24 ticks to four steps (in 6/8 a follower shows one and a half times the
+written tempo).
 
 ## Layout
 

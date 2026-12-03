@@ -1,5 +1,5 @@
 # A loop of LoFM-1's own, to try the sound with: hip-hop leaning, on the electric piano.
-name    DEMO IN FOUR
+name    ICE JAZZ
 credit  LoFM-1
 shot    lot
 bar     16

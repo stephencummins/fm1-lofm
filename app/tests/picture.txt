@@ -1,16 +1,19 @@
 # the picture: each record's shot, at rest and playing, saved to look at (app/build/host/*.png)
 wait 600
-expect shot 0
+shot picture-welcome.png
+wait 13000
+expect tip -1
+expect shot 9
 shot picture-rest.png
 tap PLAY
 wait 9000
 expect playing 1
-shot picture-tree.png
+shot picture-bleak.png
 expect torn 0
 turn K2 12
 turn K3 12
 wait 1200
-shot picture-tree-worn.png
+shot picture-bleak-worn.png
 turn K2 -12
 turn K3 -12
 # every record has its own shot: flakes, snowman, window, pond, sleigh, walk, lot
@@ -30,10 +33,9 @@ turn PRESET 1
 wait 5000
 expect shot 1
 shot picture-pond.png
-turn ALGO 1
-wait 3000
-shot picture-pond-no-numbers.png
-turn ALGO 1
+turn ALGO 3
+wait 300
+shot picture-pond-tip.png
 turn PRESET 1
 wait 5000
 expect shot 7
@@ -54,7 +56,7 @@ turn PRESET 1
 wait 5000
 expect shot 8
 shot picture-night.png
-# FILTER left of the middle: fog (the first demo keeps the tree lot)
+# FILTER left of the middle: fog (Ice Jazz keeps the tree lot)
 turn PRESET 1
 wait 5000
 expect shot 2
@@ -63,5 +65,10 @@ turn K1 -14
 wait 600
 shot picture-lot-fog.png
 turn K1 14
-# no strip was drawn over while the FM-1 would still have been sending it (with the numbers on, and off)
+# and the last record has the little tree
+turn PRESET 1
+wait 5000
+expect shot 0
+shot picture-tree.png
+# no strip was drawn over while the FM-1 would still have been sending it (nor a tip's)
 expect torn 0

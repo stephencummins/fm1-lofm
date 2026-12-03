@@ -61,6 +61,52 @@ int main(void)
         }
         CHECK(lf_loops() == 1 && round_bar == total, "%s: came round at bar %d, expected %d", T->name, round_bar, total);
         CHECK(ok && seen == T->n_sections && lf_section() == T->loop_to, "%s: sections out of order (%d seen, at %d)", T->name, seen, lf_section());
+        /* MIDI out: start first, then the clock, six ticks a step and evenly; every note sent on is sent off, and
+           the needle lifting (lf_quiet) leaves none on and stops the clock */
+        {
+            LfMidi m; long at = 0, last_clk = -1, gmin = 1 << 30, gmax = 0; int ons = 0, offs = 0, clks = 0, first = -1, lastst = -1, order = 1, chans = 0;
+            lf_init(44100.0f, 0); lf_play(T);
+            for (int i = 0; i < 30 * 44100 / 256; i++, at += 256) {
+                lf_render(buf[1], 256);
+                int was = -1;
+                while (lf_midi(&m)) {
+                    if (first < 0) first = m.st;
+                    order &= m.at < 256 && (int)m.at >= was; was = m.at;
+                    if (m.st == 0xF8) {
+                        if (last_clk >= 0) { long g = at + m.at - last_clk; if (g < gmin) gmin = g; if (g > gmax) gmax = g; }
+                        last_clk = at + m.at; clks++;
+                    } else if ((m.st & 0xF0) == 0x90) { ons++; chans |= 1 << (m.st & 15); CHECK(m.d2 >= 1 && m.d2 <= 127 && m.d1 <= 127, "%s: note %d velocity %d", T->name, m.d1, m.d2); }
+                    else if ((m.st & 0xF0) == 0x80) offs++;
+                }
+            }
+            float gap = 60.0f / T->bpm / (T->steps == 12 ? 6.0f : 4.0f) / 6.0f * 44100.0f;
+            CHECK(first == 0xFA, "%s: the first MIDI out is %02X, not start", T->name, first);
+            CHECK(order, "%s: MIDI out of order within a render", T->name);
+            CHECK(clks > 100 && (float)gmin > gap - 2.5f && (float)gmax < gap + 2.5f, "%s: %d clocks, %ld..%ld frames apart, expected %.1f", T->name, clks, gmin, gmax, (double)gap);
+            CHECK(ons > 20 && chans && !(chans & ~(1 << LF_CH_KEYS | 1 << LF_CH_BASS | 1 << LF_CH_BELLS | 1 << LF_CH_DRUMS)), "%s: %d notes out, channels %x", T->name, ons, chans);
+            CHECK(ons - offs == lf_sounding(), "%s: %d on, %d off, %d sounding", T->name, ons, offs, lf_sounding());
+            lf_quiet();
+            while (lf_midi(&m)) { if ((m.st & 0xF0) == 0x80) offs++; lastst = m.st; }
+            CHECK(ons == offs && lf_sounding() == 0 && lastst == 0xFC, "%s: after the needle lifts %d on, %d off, last %02X", T->name, ons, offs, lastst);
+            lf_render(buf[1], 256);
+            CHECK(!lf_midi(&m), "%s: MIDI out after the needle lifted", T->name);
+        }
+        /* left alone (lf_once) it runs out at the end of its last section and does not come round: the clock stops,
+           the notes end, and it is quiet soon after */
+        {
+            LfMidi m; int stop = 0, end_bar = -1, late = 0; double sum = 0.0;
+            lf_init(44100.0f, 0); lf_play(T); lf_once(1);
+            for (int i = 0; i < 400 * 44100 / 256 && lf_ended() < 6 * 44100; i++) {
+                lf_render(buf[1], 256);
+                if (!lf_ended()) end_bar = lf_bar();
+                while (lf_midi(&m)) { if (m.st == 0xFC) stop++; else if (stop && m.st >= 0xF0) late++; }
+                if (lf_ended() > 5 * 44100) for (int j = 0; j < 512; j++) sum += (double)buf[1][j] * buf[1][j];
+            }
+            CHECK(lf_ended() >= 6 * 44100 && end_bar == total - 1 && lf_loops() == 0, "%s: ran out at bar %d (loops %d), expected %d", T->name, end_bar, lf_loops(), total - 1);
+            CHECK(stop == 1 && !late && lf_sounding() == 0, "%s: run out with %d stops, %d clocks after, %d notes on", T->name, stop, late, lf_sounding());
+            CHECK(sum / (44100 * 2) < 1e-3, "%s: not quiet in the run-out groove (%.5f)", T->name, sum / (44100 * 2));
+            lf_once(0);
+        }
         /* it never leaves -1..1, whatever the knobs, and it is never silent */
         for (int k = 0; k < 4; k++) {
             lf_init(44100.0f, 0);

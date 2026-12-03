@@ -627,8 +627,9 @@ static void shot_window(const LfView *v)
 static void shot_snowman(const LfView *v)
 {
     float b = v->beat, sx = 148.0f, q = b * (1.0f / 16.0f), f = q - fm_floorf(q);
-    int built = v->section;
+    int built = v->section, balls = (int)(b * (1.0f / 16.0f));
     uint16_t white = RGB(0xf8fafcu);
+    if (v->slot >= 0 && balls > built) built = balls;           /* a part for every ball rolled up: one every four bars */
     ground(0, 120, RGB(0x8ca4bcu), RGB(0xc4d4e0u), 5, 91u);
     if (Y1 > 120) ground(120, 240, RGB(0xdce6f0u), RGB(0xf4f6fau), 4, 93u);
     ell(190.0f, 196.0f, 170.0f, 84.0f, INK);
@@ -802,6 +803,93 @@ static void shot_night(const LfView *v)
     snow(v, 37u, RGB(0xe8ecffu));
 }
 
+/* Bleak midwinter: a cold dusk over open fields, the wind from the left. A stone cottage far off, its smoke blown
+   flat; a bare tree the wind has bent; the stream frozen like a stone. The band walk home into the wind, one with a
+   lantern. A window is lit for each part of the tune that has come round, and the posts gather snow on snow. */
+static void shot_bleak(const LfView *v)
+{
+    static const float BR[7][4] = {         /* the tree's branches: where on the trunk, length, rise, how far it is swept on */
+        { 0.42f, 26, 4, 10 }, { 0.52f, -9, 9, 14 }, { 0.62f, 30, 9, 12 }, { 0.72f, -6, 10, 12 },
+        { 0.80f, 24, 10, 10 }, { 0.90f, 16, 9, 9 }, { 1.00f, 12, 8, 8 } };
+    static const float ICE[5][2] = { { 252, 190 }, { 196, 196 }, { 146, 208 }, { 104, 224 }, { 78, 250 } };
+    float b = v->beat, gust = 0.5f + 0.5f * sn(v->t * 0.09f);
+    int sec = v->section > 3 ? 3 : v->section;
+    ground(0, 156, RGB(0x3c4864u), RGB(0xd8ccc0u), 8, 211u);    /* a slate sky, pale and cold where it meets the land */
+    dither(64.0f, 118.0f, 20.0f, RGB(0xf0e4d0u));               /* the sun, low, with no warmth in it */
+    ell(64.0f, 118.0f, 9.0f, 9.0f, RGB(0xf8f0e0u));
+    ell(190.0f, 250.0f, 230.0f, 112.0f, RGB(0x8c98b4u));        /* the far fields */
+    ell(30.0f, 262.0f, 200.0f, 112.0f, INK);
+    ell(30.0f, 263.5f, 199.0f, 112.0f, RGB(0xb4bcd4u));
+    /* the cottage, and its smoke blown flat */
+    for (int i = 0; i < 6; i++) {
+        float p = (float)i / 5.0f, x = 69.0f + 8.0f * p + 44.0f * p * p * (0.7f + 0.3f * gust);
+        float y = 109.0f - 9.0f * p + 2.0f * sn(v->t * 0.21f + p * 0.8f);
+        ell(x, y, 3.0f + 5.0f * p, 2.4f + 2.6f * p, mix(RGB(0xc8c4ccu), RGB(0x8c98b4u), (int)(p * 9.0f)));
+    }
+    house(34.0f, 152.0f, 46.0f, 24.0f, RGB(0x787084u), sec >= 2 ? 3u : sec >= 1 ? 1u : 0u, 2100u);
+    cap(26.0f, 153.0f, 90.0f, 153.0f, 2.5f, RGB(0xdcdff0u));    /* the drift against its wall */
+    /* the bent tree, on its rise */
+    ell(196.0f, 196.0f, 62.0f, 26.0f, INK);
+    ell(196.0f, 197.5f, 61.0f, 26.0f, RGB(0xc8cee4u));
+    { float fx = 186.0f, fy = 176.0f, tx = 204.0f + 2.0f * gust, ty = 96.0f;
+      cap(fx, fy, (fx + tx) * 0.5f - 5.0f, (fy + ty) * 0.5f, 3.0f, INK);
+      cap((fx + tx) * 0.5f - 5.0f, (fy + ty) * 0.5f, tx, ty, 2.0f, INK);
+      for (int i = 0; i < 7; i++) {
+          float k = BR[i][0], bx = fx + (tx - fx) * k - 5.0f * (k < 0.5f ? k * 2.0f : 2.0f - 2.0f * k), by = fy + (ty - fy) * k;
+          float mx = bx + BR[i][1] * 0.5f, my = by - BR[i][2];
+          float ex = mx + BR[i][3] + fm_maxf(0.0f, BR[i][1]) * 0.5f + 3.0f * gust, ey = my + 3.0f + 1.5f * sn(v->t * 0.3f + (float)i * 0.2f);
+          ink(bx, by, mx, my, 2140u + (uint32_t)i);
+          ink(mx, my, ex, ey, 2150u + (uint32_t)i);
+          ink(ex, ey, ex + 7.0f + 2.0f * gust, ey + 3.0f, 2160u + (uint32_t)i);
+      }
+      cap(fx - 12.0f, fy + 2.0f, fx + 10.0f, fy + 2.0f, 2.2f, RGB(0xe6e9f6u)); }
+    /* the near field, and the stream across it: ice, with the light on it */
+    ell(110.0f, 300.0f, 250.0f, 112.0f, INK);
+    ell(110.0f, 301.5f, 249.0f, 112.0f, RGB(0xe6e9f6u));
+    if (Y1 > 206) ground(206, 240, RGB(0xe6e9f6u), RGB(0xc4cce8u), 4, 213u);
+    for (int i = 0; i < 4; i++)
+        cap(ICE[i][0], ICE[i][1], ICE[i + 1][0], ICE[i + 1][1], 8.5f, INK);
+    for (int i = 0; i < 4; i++)
+        cap(ICE[i][0], ICE[i][1], ICE[i + 1][0], ICE[i + 1][1], 7.0f, RGB(0x8cb4d0u));
+    for (int i = 0; i < 4; i++) {
+        float mx = (ICE[i][0] + ICE[i + 1][0]) * 0.5f, my = (ICE[i][1] + ICE[i + 1][1]) * 0.5f;
+        cap(mx - 9.0f, my - 2.0f, mx + 5.0f, my - 4.0f, 0.8f, RGB(0xe8f4fcu));
+        cap(mx - 2.0f, my + 2.0f, mx + 8.0f, my + 0.5f, 0.6f, RGB(0xc4dcecu));
+    }
+    /* the posts along the lane: snow on snow, deeper each time the tune comes round */
+    for (int i = 0; i < 5; i++) {
+        float x = 14.0f + 27.0f * (float)i, y = 190.0f + 4.5f * (float)i, h = 15.0f + 2.0f * hf(2200u + (uint32_t)i);
+        if (i) ink(x - 27.0f, y - 4.5f - h * 0.6f, x, y - h * 0.6f, 2210u + (uint32_t)i);
+        cap(x, y, x + 1.0f, y - h, 2.4f, INK);
+        cap(x, y, x + 1.0f, y - h, 1.2f, RGB(0x6c5444u));
+        ell(x + 1.0f, y - h - 1.0f - (float)sec, 3.6f, 2.0f + 1.2f * (float)sec, RGB(0xf4f4fcu));
+        ell(x + 3.0f, y + 1.0f, 6.0f + (float)sec, 2.0f + 0.5f * (float)sec, RGB(0xf4f4fcu));
+    }
+    /* the band, going home into the wind: heads down, a step to each beat */
+    { float st = sn(b * 0.5f), lx = 108.0f, ly = 214.0f;
+      cap(lx - 13.0f, ly - 22.0f, lx - 22.0f, ly - 34.0f, 1.2f, INK);                 /* the lantern, held out ahead */
+      dither(lx - 22.0f, ly - 28.0f, 12.0f + 2.0f * v->kick, RGB(0xffe080u));
+      blob(lx - 22.0f, ly - 28.0f, 3.2f, 4.0f, RGB(0xffe890u), 2240u);
+      dither(lx + 3.0f, ly + 1.0f, 9.0f, RGB(0xc4cce8u));
+      gnome(lx, ly, 46.0f, 0, -0.55f + 0.08f * st, 0.35f, 0.7f * st);
+      dither(151.0f, 221.0f, 8.0f, RGB(0xc4cce8u));
+      if (v->out & 2) gnome(148.0f, 220.0f, 32.0f, 1, 0.0f, 0.0f, 0.0f);              /* the bass, sitting it out */
+      else gnome(148.0f, 220.0f, 42.0f, 1, -0.5f + 0.08f * sn(b * 0.5f + 0.3f), 0.05f, 0.7f * sn(b * 0.5f + 0.25f));
+      dither(185.0f, 229.0f, 7.0f, RGB(0xc4cce8u));
+      if (v->out & 1) gnome(182.0f, 228.0f, 26.0f, 2, 0.0f, 0.0f, 0.0f);              /* the drums */
+      else gnome(182.0f, 228.0f, 36.0f, 2, -0.45f + 0.08f * sn(b * 0.5f + 0.6f), v->kick > 0.5f ? 0.5f : 0.05f, 0.7f * sn(b * 0.5f + 0.5f)); }
+    /* the wind: streaks of blown snow going by */
+    for (int i = 0; i < 7; i++) {
+        uint32_t h = hash(2300u + (uint32_t)i * 31u);
+        float sp = 90.0f + (float)(h & 63u), x = (float)(h >> 8 & 255u) + v->t * sp, y = 44.0f + (float)(h >> 16 & 127u) * 1.4f;
+        float len = 14.0f + (float)(h >> 24 & 15u) + 10.0f * gust;
+        x -= 300.0f * fm_floorf(x / 300.0f);
+        x -= 30.0f;
+        cap(x, y, x + len, y + 1.5f * sn(v->t * 0.4f + (float)i * 0.17f), 0.6f, RGB(0xf4f4fcu));
+    }
+    snow(v, 41u, RGB(0xf4f6ffu));
+}
+
 /* ---- the television: the picture bends, tears, hums and is scanned in lines ---- */
 static void television(const LfView *v, int y)
 {
@@ -867,6 +955,7 @@ void lf_scene_rows(const LfView *v, uint16_t *px, int y0, int n)
     else if (v->shot == LF_SHOT_SNOWMAN) shot_snowman(v);
     else if (v->shot == LF_SHOT_SLEIGH) shot_sleigh(v);
     else if (v->shot == LF_SHOT_NIGHT) shot_night(v);
+    else if (v->shot == LF_SHOT_BLEAK) shot_bleak(v);
     else shot_tree(v);
     bulbs(v);
     for (int y = Y0; y < Y1; y++) television(v, y);

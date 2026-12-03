@@ -20,7 +20,12 @@ void app_ui_init(void);                  /* the first screen, after the splash *
 void app_frame(void);                    /* input and a redraw */
 void app_input_only(void);               /* between frames: input only */
 void app_say(const char *a, const char *b);   /* a short message to a screen reader */
+#define APP_TICK_FAST                    /* 10 kHz: the music's clock leaves on time */
+void app_tick_fast(void);
+#define APP_TICK                         /* 1 kHz: and its notes */
+void app_tick(void);
 
-/* the host simulator's checks ("expect"): track, playing, bar, filter, wobble, dust, chop, dirty */
+/* the host simulator's checks ("expect"): track, playing, bar, filter, wobble, dust, chop, dirty, tip, tipfits,
+ * kept, loops, ended, sounding, queued */
 #define APP_HOST_EXPECT
 int app_expect(const char *what, int *got);

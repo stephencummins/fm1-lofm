@@ -22,5 +22,5 @@ beat follow the Mutopia Project's public-domain setting (WadeJF/adeste_fideles).
 **O Holy Night** (Minuit, chrétiens) is by Adolphe Adam, 1847; the tune, the chords and the broken chords under it
 follow the Mutopia Project's public-domain edition (AdamA/minuit_chretiens).
 
-**Snowflake Lucy** is Stephen Cummins's own riff. The two demo loops (`tracks/90-demo-four.txt`,
-`tracks/91-demo-three.txt`) are LoFM-1's own.
+**Snowflake Lucy** is Stephen Cummins's own riff. **Ice Jazz** and **Tree Twinkle**
+(`tracks/90-ice-jazz.txt`, `tracks/91-tree-twinkle.txt`) are LoFM-1's own.

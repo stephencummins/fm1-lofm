@@ -41,6 +41,7 @@ typedef struct {
     const LfBeat *beat;
     const LfSection *section;
     const LfSmp *rec; uint8_t rec_bars, shot;  /* a recording that is the record itself, started again every rec_bars bars (NULL: none); shot: the picture (lf_scene.h) */
+    float drums;                         /* the drums' level on this record: 1 as they are, 0.355 is 9 dB down */
 } LfTrack;
 enum { LF_KIT_STICKS, LF_KIT_BRUSHES };
 enum { LF_KEYS_PIANO, LF_KEYS_EP, LF_KEYS_ORGAN, LF_KEYS_GUITAR };   /* the upright piano; an electric piano; a small organ, for a hymn; a guitar with nylon strings */
@@ -71,6 +72,22 @@ float lf_kick(void);                            /* 1 at a kick, falling */
 float lf_beat(void);                            /* where the music HEARD is, in beats from the start: it goes back with a slice
                                                    played again, backwards with the record, and stops with the tape */
 int lf_loops(void);                             /* how many times the track has come round to loop_to */
+
+/* A record left alone runs out instead of coming round: with lf_once(1) the music stops at the end of the last
+   section (the surface goes on turning), and lf_ended counts the frames since. lf_play starts the next. */
+void lf_once(int on);
+int lf_ended(void);                             /* frames since the record ran out; 0 while it plays */
+
+/* MIDI out: the notes as they sound and the clock, for whoever is listening. After each lf_render (and after
+   lf_quiet) take them with lf_midi, in order. Notes: the keys (comp, tune, the other keyboard) on LF_CH_KEYS, the
+   bass, the bells, and the drums as General MIDI on channel 10. The clock: start (FA) just before the first
+   note, then six ticks (F8) a step, evenly through the swing, and stop (FC) from lf_quiet or when the record
+   runs out. With six steps a beat (6/8) that is 36 ticks a beat: the clock counts quarter notes. */
+enum { LF_CH_KEYS = 0, LF_CH_BASS = 1, LF_CH_BELLS = 2, LF_CH_DRUMS = 9 };
+typedef struct { uint16_t at; uint8_t st, d1, d2; } LfMidi;   /* at: the frame of the last lf_render it belongs to */
+int lf_midi(LfMidi *m);                         /* the next message; 0: no more */
+void lf_quiet(void);                            /* the needle lifts: every note off, the clock stopped; nothing more till lf_play */
+int lf_sounding(void);                          /* the notes on and not yet off */
 
 extern const LfTrack *const lf_tracks[];        /* lf_tracks.c */
 extern const int lf_ntracks;

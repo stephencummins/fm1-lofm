@@ -8,6 +8,7 @@ o2 = ["core/*.c"]              # the core (app/core is a link to ../core): the m
 include = ["core"]
 ram_layout = "packed"          # one SRAM budget: the record's ring will need more than the fixed pool gives
 words = "words.tsv"
+font_full = ["M"]              # the welcome and the tips are written in the middle face, lower case too
 ble = false
 ble_central = false
 companion = false

@@ -415,7 +415,7 @@ static inline float dj(float x, int ch, float f, int hp)      /* f: the filter's
 }
 
 /* ---- the clock and what is waiting to be played ---- */
-enum { EV_DRUM, EV_HAT, EV_KEY, EV_BASS, EV_BELL, EV_ARP, EV_REC };
+enum { EV_DRUM, EV_HAT, EV_KEY, EV_BASS, EV_BELL, EV_ARP, EV_REC, EV_CLK };
 typedef struct { int32_t at; uint8_t kind, a; float vel, secs, pitch, pan; } Ev;
 #define NEV 64
 static Ev ev[NEV];
@@ -426,6 +426,76 @@ static float to_step, lead_in;
 static int step, bar, sec, sbar, loops;                        /* sec, sbar: the section, and the bar in it */
 static float drum_lp[2], bass_a, bass_b;                         /* bass_a, bass_b: the bass's last two samples, to draw a line between */
 static int slow_n;                                             /* which of the three frames of a slow one this is */
+static int once, ended;                                        /* lf_once; ended: the frames since the record ran out, 0 while it plays */
+
+/* ---- MIDI out: the notes as they sound, and the clock. They wait in mq for lf_midi ---- */
+#define NMQ 96
+#define NOFF 24
+static LfMidi mq[NMQ];
+static int mq_n, mq_r, mq_at, midi_live;                       /* mq_at: the frame of this render; midi_live: 0 once lf_quiet has said all is off */
+static struct { int32_t at; uint8_t ch, note; } noff[NOFF];    /* the notes sounding, and when each ends */
+static int n_noff;
+static int32_t noff_due = INT32_MAX;
+static float clk_ph, clk_inc;                                  /* the clock: ticks a frame, and how far the next is */
+static int clk_n, clk_of, clk_run;                             /* ticks sent of this stretch's clk_of; clk_run: start has been sent */
+static void mq_put(int st, int d1, int d2)
+{
+    if (mq_n >= NMQ) return;
+    LfMidi *m = &mq[mq_n++];
+    m->at = (uint16_t)mq_at; m->st = (uint8_t)st; m->d1 = (uint8_t)d1; m->d2 = (uint8_t)d2;
+}
+int lf_midi(LfMidi *m)
+{
+    if (mq_r >= mq_n) { mq_r = mq_n = 0; return 0; }
+    *m = mq[mq_r++];
+    return 1;
+}
+int lf_sounding(void) { return n_noff; }
+static void note_out(int ch, int note, float vel, float secs)
+{
+    if (!midi_live || note <= 0 || note > 127) return;
+    int v = (int)(vel * 127.0f), i;
+    v = v < 1 ? 1 : v > 127 ? 127 : v;
+    for (i = 0; i < n_noff; i++) if (noff[i].ch == ch && noff[i].note == note) break;   /* sounding already: it ends first */
+    if (i == n_noff && n_noff == NOFF) { i = 0; for (int k = 1; k < NOFF; k++) if (noff[k].at < noff[i].at) i = k; }   /* no room: the one soonest over */
+    if (i < n_noff) mq_put(0x80 | noff[i].ch, noff[i].note, 0); else n_noff++;
+    noff[i].at = now + (int32_t)(secs * SR); noff[i].ch = (uint8_t)ch; noff[i].note = (uint8_t)note;
+    if (noff[i].at < noff_due) noff_due = noff[i].at;
+    mq_put(0x90 | ch, note, v);
+}
+static void notes_off(int all)                                 /* the notes that are over, or all of them */
+{
+    noff_due = INT32_MAX;
+    for (int i = 0; i < n_noff; ) {
+        if (!all && noff[i].at > now) { if (noff[i].at < noff_due) noff_due = noff[i].at; i++; continue; }
+        mq_put(0x80 | noff[i].ch, noff[i].note, 0);
+        noff[i] = noff[--n_noff];
+    }
+}
+static int drum_note(int smp)                                  /* a drum's General MIDI note, 0: none */
+{
+    switch (smp) {
+    case LF_KICK: case LF_KICK_SOFT: return 36;
+    case LF_RIM: return 37;
+    case LF_SNARE: case LF_SNARE_SOFT: case LF_BRUSH: case LF_BRUSH_SOFT: case LF_STIR: return 38;
+    case LF_HAT: case LF_HAT_SOFT: case LF_HAT_BRUSH: return 42;
+    case LF_HAT_FOOT: return 44;
+    case LF_HAT_OPEN: return 46;
+    case LF_RIDE: case LF_RIDE_BRUSH: return 51;
+    case LF_SHAKER: return 70;
+    case LF_SLEIGH: return 83;
+    default: return 0;
+    }
+}
+void lf_quiet(void)
+{
+    mq_at = 0;
+    notes_off(1);
+    if (clk_run) mq_put(0xFC, 0, 0);
+    clk_run = 0; midi_live = 0;
+}
+void lf_once(int on) { once = on; }
+int lf_ended(void) { return ended; }
 
 static void post(float ms, int kind, int a, float vel, float secs, float pitch, float pan)
 {
@@ -443,17 +513,25 @@ static void fire(void)
         Ev *e = &ev[i];
         if (e->at > now) { if (e->at < next_due) next_due = e->at; i++; continue; }
         switch (e->kind) {
-        case EV_DRUM: drum_hit(e->a, e->vel, e->pitch, e->pan, 0); if (e->a == LF_KICK || e->a == LF_KICK_SOFT) duck = e->vel; break;
-        case EV_HAT: drum_hit(e->a, e->vel, e->pitch, e->pan, 1); break;
+        case EV_DRUM: drum_hit(e->a, e->vel, e->pitch, e->pan, 0); if (e->a == LF_KICK || e->a == LF_KICK_SOFT) duck = e->vel;
+            note_out(LF_CH_DRUMS, drum_note(e->a), e->vel, 0.06f); break;
+        case EV_HAT: drum_hit(e->a, e->vel, e->pitch, e->pan, 1); note_out(LF_CH_DRUMS, drum_note(e->a), e->vel, 0.06f); break;
         case EV_KEY:
+            note_out(LF_CH_KEYS, e->a, e->vel * 1.8f, e->secs);
             if (trk->keys == LF_KEYS_EP) key_on((float)e->a, e->secs, e->vel);
             else if (trk->keys == LF_KEYS_ORGAN) organ_on((float)e->a, e->secs, e->vel);
             else if (trk->keys == LF_KEYS_GUITAR) guitar_on((float)e->a, e->secs, e->vel);
             else piano_on((float)e->a, e->secs, e->vel);
             break;
-        case EV_BASS: bass_on((float)e->a, e->secs, e->vel); break;
-        case EV_BELL: bell_on(LF_GLOCK, (float)e->a, e->vel); break;
+        case EV_BASS: bass_on((float)e->a, e->secs, e->vel); note_out(LF_CH_BASS, e->a, e->vel, e->secs); break;
+        case EV_BELL: bell_on(LF_GLOCK, (float)e->a, e->vel); note_out(LF_CH_BELLS, e->a, e->vel, 0.5f); break;
+        case EV_CLK:                                            /* a stretch of the clock begins: e->a ticks, evenly, in e->secs */
+            if (!clk_run) break;
+            while (clk_n < clk_of) { mq_put(0xF8, 0, 0); clk_n++; }   /* (none of the last stretch's is left out) */
+            clk_n = 0; clk_of = e->a; clk_inc = (float)e->a / (e->secs * SR); clk_ph = 1.0f;
+            break;
         case EV_ARP:                                            /* the other keyboard; a guitar plays its own */
+            note_out(LF_CH_KEYS, e->a, e->vel * 1.8f, e->secs);
             if (trk->keys == LF_KEYS_GUITAR) guitar_on((float)e->a, e->secs, e->vel);
             else if (trk->keys != LF_KEYS_PIANO) piano_on((float)e->a, e->secs, e->vel);
             else key_on((float)e->a, e->secs, e->vel);
@@ -506,6 +584,10 @@ static void do_step(void)
         chop_due = ring_w + (uint32_t)((0.014f + REC_BASE) * SR3);
     }
     if (s == 0 && t->rec && rec_bar++ % t->rec_bars == 0) post(0.0f, EV_REC, 0, 1.0f, 0, 1.0f, 0.5f);
+    {                                                           /* the clock: six ticks a step, even through the swing, and where the drums are heard */
+        int a = t->swing8 && t->steps == 16 ? 4 : 2;
+        if (s % a == 0) post(12.0f, EV_CLK, 6 * a, 0.0f, span(s, a), 0.0f, 0.0f);
+    }
     float v;
     char c;
     if (on & LF_P_DRUMS) {
@@ -562,6 +644,7 @@ static void do_step(void)
 void lf_init(float sr, uint32_t seed)
 {
     SR = sr; DT = 1.0f / sr; SR3 = sr / 3.0f; DT3 = 3.0f / sr;
+    mq_n = mq_r = mq_at = n_noff = clk_run = midi_live = once = ended = 0; noff_due = INT32_MAX;
     K.bass_glide = pole3(18.0f); K.bass_att = pole3(90.0f); K.bass_gate = 1.0f - DT3 / 1.4f; K.bass_rel = 1.0f - DT3 / 0.07f;
     K.bass_pluck = 1.0f - DT3 / 0.09f; K.key_att = pole3(250.0f); K.key_rel = 1.0f - DT3 / 0.16f; K.key_bark = 1.0f - DT3 / 0.55f;
     K.key_tine = 1.0f - DT3 / 0.2f; K.piano_rel = 1.0f - DT3 / 0.2f; K.drift = pole3(0.35f); K.rec_hp = pole3(110.0f);
@@ -589,6 +672,8 @@ void lf_play(const LfTrack *t)
     tick_y1 = tick_y2 = tick_in = 0.0f; tick_set(2000.0f, 2.0f);
     drift = drift_aim = flut_ph = hiss_lp = rumble_lp = trem_ph = thump_ph = 0.0f; wow_w = 0;
     drum_next = key_next = piano_next = bell_next = 0; drum_lp[0] = drum_lp[1] = 0.0f;
+    if (trk) lf_quiet();                                       /* (the notes of the record before: off) */
+    n_noff = 0; noff_due = INT32_MAX; clk_ph = clk_inc = 0.0f; clk_n = clk_of = clk_run = 0; midi_live = 1; ended = 0;
     lead_in = 0.9f * SR; thump = 0.0f; trk = t;
 }
 int lf_bar(void) { return bar; }
@@ -640,22 +725,37 @@ void lf_render(float *lr, int n)
         if (lead_in > 0.0f) {                                   /* the needle lands, then the music starts */
             lead_in -= 1.0f;
             if (lead_in == (float)(int)(0.75f * SR)) { thump = 1.0f; thump_ph = 0.0f; tick_in += 0.25f; }
-        } else {
+        } else if (!ended) {
             to_step -= 1.0f;
             if (to_step <= 0.0f) {
                 if (step == 0) {                                /* a new bar: the next section when this one is done */
-                    bar++;
-                    if (++sbar >= trk->section[sec].bars) {
-                        sbar = 0;
-                        if (bar > 0 && ++sec >= trk->n_sections) { sec = trk->loop_to; loops++; }
+                    if (once && bar >= 0 && sbar + 1 >= trk->section[sec].bars && sec + 1 >= trk->n_sections) {
+                        ended = 1;                              /* left alone: the record runs out here, and does not come round */
+                        lf_voice_off(&recv[0], 1.0f - DT3 / 0.5f); lf_voice_off(&recv[1], 1.0f - DT3 / 0.5f);
+                    } else {
+                        bar++;
+                        if (++sbar >= trk->section[sec].bars) {
+                            sbar = 0;
+                            if (bar > 0 && ++sec >= trk->n_sections) { sec = trk->loop_to; loops++; }
+                        }
                     }
                 }
-                do_step();
-                to_step += step_secs(step) * SR;
-                step = (step + 1) % trk->steps;
+                if (!ended) {
+                    if (midi_live && !clk_run) { mq_at = i; mq_put(0xFA, 0, 0); clk_run = 1; }   /* start: before the first note, and the first tick is the first beat */
+                    do_step();
+                    to_step += step_secs(step) * SR;
+                    step = (step + 1) % trk->steps;
+                }
             }
-        }
+        } else if (ended < INT32_MAX) ended++;
+        mq_at = i;
         if (now >= next_due) fire();
+        if (now >= noff_due) notes_off(0);
+        if (clk_run) {
+            if (clk_ph >= 1.0f && clk_n < clk_of) { clk_ph -= 1.0f; clk_n++; mq_put(0xF8, 0, 0); }
+            clk_ph += clk_inc;
+            if (ended > (int)(0.1f * SR) && clk_n >= clk_of) { mq_put(0xFC, 0, 0); clk_run = 0; }   /* run out: the clock stops at the bar line */
+        }
         now++;
         if (++slow_n >= 3) {                                    /* every third frame: the band, onto the record; and the bass */
             slow_n = 0;
@@ -674,8 +774,8 @@ void lf_render(float *lr, int n)
         float b = (bass_a + (bass_b - bass_a) * (float)(slow_n + 1) * (1.0f / 3.0f)) * (1.0f - 0.25f * duck);
         float g = 1.0f - 0.3f * duck;
         hush += (hush_aim - hush) * K.hush;
-        l = rec * g * 1.15f + (drum_lp[0] * 0.88f + b) * hush;
-        r = rec * g * 1.15f + (drum_lp[1] * 0.88f + b) * hush;
+        l = rec * g * 1.15f + (drum_lp[0] * 0.88f * trk->drums + b) * hush;
+        r = rec * g * 1.15f + (drum_lp[1] * 0.88f * trk->drums + b) * hush;
         if (wet > 0.0f) { l += wet * (dj(l, 0, fc, hp) - l); r += wet * (dj(r, 1, fc, hp) - r); }   /* (FILTER in the middle: not run) */
         lr[2 * i] = soft(l);
         lr[2 * i + 1] = soft(r);

@@ -1,6 +1,6 @@
-# Mistletoes: LoFM-1's own, written after a sketch of Stephen's (its tempo, its key, the way its top line calls and
+# Snow Man's Sky (first called Mistletoes): LoFM-1's own, written after a sketch of Stephen's (its tempo, its key, the way its top line calls and
 # rests). None of the sketch's sound or notes are in it.
-name    MISTLETOES
+name    SNOW MAN'S SKY
 credit  LoFM-1, after a sketch by Stephen Cummins
 shot    snowman
 bar     16

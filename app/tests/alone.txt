@@ -1,0 +1,48 @@
+# The pack plays through by itself, in the simulator
+wait 600
+tap PLAY
+# the first record comes round while somebody is at it: a knob every fifteen seconds, past its end
+wait 15000
+spin K2 1
+wait 15000
+spin K2 -1
+wait 15000
+spin K2 1
+wait 15000
+spin K2 -1
+wait 15000
+spin K2 1
+wait 15000
+spin K2 -1
+wait 15000
+spin K2 1
+wait 15000
+spin K2 -1
+wait 15000
+spin K2 1
+wait 15000
+expect track 0
+expect loops >0
+expect ended 0
+# left alone it runs out at its end, and the next goes on by itself: a program change says so
+wait 100000
+expect track 0
+out
+wait 12000
+expect track 1
+expect playing 1
+expect loops 0
+expect_out USB C0 01 00
+expect_out USB FC 00 00
+expect_out USB FA 00 00
+# and so on through the pack
+wait 45000
+expect track 1
+wait 15000
+expect track 2
+# the needle lifted stays lifted
+tap PLAY
+wait 30000
+expect playing 0
+expect track 2
+expect sounding 0
