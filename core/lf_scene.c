@@ -79,31 +79,40 @@ static void television(const LfView *v, int y)
     if (in_tear) bend += (1.0f + 6.0f * v->wobble) * (hf((uint32_t)y * 31u + (uint32_t)(v->t * 30.0f)) - 0.3f);
     if (v->stopped > 0.0f) bend += v->stopped * 9.0f * (hf((uint32_t)(y / 3) * 131u + (uint32_t)(v->t * 20.0f)) - 0.5f);   /* no hold */
     int dx = (int)fm_floorf(bend + 0.5f), dip = (int)(v->kick * 2.0f) || v->stopped > 0.6f;
-    float fog = v->filter < -0.04f ? -v->filter : 0.0f, frost = v->filter > 0.04f ? v->filter * 80.0f : 0.0f, fog_row = fog * (0.2f + 0.8f * (float)y * (1.0f / H));
-    int fog_t = 0;
+    float soft = v->filter < -0.04f ? -v->filter : 0.0f, thin = v->filter > 0.04f ? v->filter : 0.0f;
     for (int x = 0; x < W; x++) { int sx = x - dx; row[x] = sx < 0 || sx >= W ? 0 : p[sx]; }
+    if (soft > 0.0f || thin > 0.0f) {
+        /* FILTER does to the picture what it does to the sound, as a television's signal would take it. Low pass
+           (left): the line smears sideways and dims, a soft picture. High pass (right): what is flat goes to a
+           pale grey and only the edges are left. Both from one running mean along the line; p holds the result
+           till it is copied back */
+        int r = soft > 0.0f ? 1 + (int)(soft * 9.0f) : 10, n = 2 * r + 1, inv = 65536 / n;
+        int t = (int)((soft > 0.0f ? soft * 48.0f : thin * 16.0f) + 0.5f), dim = 32 - (int)(soft * 10.0f);
+        int sr = 0, sg = 0, sb = 0;
+        if (t > 16) t = 16;
+        for (int k = -r; k <= r; k++) { uint16_t c = row[k < 0 ? 0 : k]; sr += c >> 11; sg += c >> 5 & 63; sb += c & 31; }
+        for (int x = 0; x < W; x++) {
+            uint16_t c = row[x];
+            int cr = c >> 11, cg = c >> 5 & 63, cb = c & 31, ar = sr * inv >> 16, ag = sg * inv >> 16, ab = sb * inv >> 16;
+            if (soft > 0.0f) {
+                cr = (cr + (ar - cr) * t / 16) * dim >> 5; cg = (cg + (ag - cg) * t / 16) * dim >> 5; cb = (cb + (ab - cb) * t / 16) * dim >> 5;
+            } else {
+                cr += (21 - ar) * t / 16; cg += (42 - ag) * t / 16; cb += (23 - ab) * t / 16;
+                cr = cr < 0 ? 0 : cr > 31 ? 31 : cr; cg = cg < 0 ? 0 : cg > 63 ? 63 : cg; cb = cb < 0 ? 0 : cb > 31 ? 31 : cb;
+            }
+            p[x] = (uint16_t)(cr << 11 | cg << 5 | cb);
+            uint16_t in = row[x + r + 1 < W ? x + r + 1 : W - 1], out = row[x - r > 0 ? x - r : 0];
+            sr += (in >> 11) - (out >> 11); sg += (in >> 5 & 63) - (out >> 5 & 63); sb += (in & 31) - (out & 31);
+        }
+        for (int x = 0; x < W; x++) row[x] = p[x];
+    }
     /* the tube's corners, and its dark edges */
     float cy = (float)(y < 26 ? 26 - y : y > H - 27 ? y - (H - 27) : 0), inset = 0.0f;
     if (cy > 0.0f) inset = 26.0f - fm_sqrtf(fm_maxf(0.0f, 26.0f * 26.0f - cy * cy));
     uint32_t noise = hash((uint32_t)y * 2246822519u + (uint32_t)(v->t * 24.0f) * 3266489917u);
-    int flecks = (int)(v->dust * 5.0f + 0.6f);
+    int flecks = (int)(v->dust * 5.0f + 0.6f), fleck = 5 + (int)(v->dust * 4.0f);      /* how many a row; how bright (of 16): faint */
     for (int x = 0; x < W; x++) {
         uint16_t c = row[x];
-        if (fog > 0.0f) {                                       /* fog, thickest low down, drifting */
-            if (!(x & 7)) fog_t = (int)((fog_row + 0.14f * fog * sn((float)x * 0.011f + (float)y * 0.017f + v->t * 0.045f)) * 30.0f);
-            int t = (fog_t + ((x ^ y) & 1)) >> 1;
-            c = mix(c, RGB(0xc8c4d0u), t < 0 ? 0 : t > 15 ? 15 : t);
-        } else if (frost > 0.0f) {                              /* frost, grown in from the edges in crystals */
-            int d = x < W - 1 - x ? x : W - 1 - x, dy = y < H - 1 - y ? y : H - 1 - y;
-            if (dy < d) d = dy;
-            if ((float)d < frost) {
-                uint32_t cell = hash((uint32_t)((x + (y >> 1)) / 5) * 73856093u ^ (uint32_t)(y / 4) * 19349663u);
-                if ((float)d < frost * (0.3f + 0.7f * (float)(cell & 255u) * (1.0f / 255.0f))) {
-                    uint32_t g = hash((uint32_t)x * 374761393u + (uint32_t)y * 668265263u);
-                    c = (g >> 8 & 31u) == 0u ? RGB(0xffffffu) : mix(c, RGB(0xd8ecf8u), 8 + (int)(cell >> 8 & 3u) + (int)(g & 1u));
-                }
-            }
-        }
         if (x >= late && (y & 1)) c = (uint16_t)((c & 0x07ffu) | (row[x - late] & 0xf800u));                 /* the red, a little late */
         if ((y & 1) || in_tear) c = (uint16_t)(((c & 0xf7deu) >> 1) + ((c & 0xe79cu) >> 2));  /* scan lines */
         if (dip) c = (uint16_t)(((c & 0xf7deu) >> 1) + ((c & 0xe79cu) >> 2) + ((c & 0xc718u) >> 3));
@@ -116,7 +125,7 @@ static void television(const LfView *v, int y)
         noise = hash(noise + (uint32_t)k);
         int x = (int)(noise % 240u), n = 1 + (int)(noise >> 9 & 3u);
         if ((noise >> 12 & 7u) > 2u) continue;
-        for (int q = 0; q < n && x + q < W; q++) if (p[x + q]) p[x + q] = mix(p[x + q], RGB(0xffffffu), 10);
+        for (int q = 0; q < n && x + q < W; q++) if (p[x + q]) p[x + q] = mix(p[x + q], RGB(0xd8d4e0u), fleck);
     }
 }
 

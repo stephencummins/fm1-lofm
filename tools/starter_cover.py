@@ -50,7 +50,7 @@ def main():
         for y in range(40, 44):
             im.putpixel((x, y), GOLD)                      # the head
     text(im, 5, 5, "LO-FM", GOLD)
-    text(im, 12, 72, "FIRST PRESSING", CREAM)
+    # (no title on it: the FM-1 writes the record's name along the bottom of the picture, the store beside the sleeve)
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tracks", "covers", "00-first-pressing.png")
     im.resize((240, 240), Image.NEAREST).save(out)
 

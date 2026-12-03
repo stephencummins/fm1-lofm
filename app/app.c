@@ -326,7 +326,7 @@ static const Tip TIPS[] = {
     {"TIP RECORDS", "THE RECORDS", {"Turn PRESETS for", "the next record.", "Each has a tune", "and a cover", "of its own."}, {0, AT_PRESET}},
     {"TIP STORE", "THE RECORD STORE", {"More records at", "lofm.stephen8n", ".com: this FM-1", "holds 32 of", "them."}, {0}},
     {"TIP KNOBS", "THE FOUR KNOBS", {"K1 filter", "K2 wobble", "K3 dust", "K4 chop"}, {AT_KNOBS}},
-    {"TIP FILTER", "K1 FILTER", {"Left of the middle", "the sound is", "muffled: fog.", "Right of it,", "thin: frost."}, {AT_KNOBS}},
+    {"TIP FILTER", "K1 FILTER", {"Left of the middle", "sound and picture", "go soft. Right of", "it, thin: only", "the edges left."}, {AT_KNOBS}},
     {"TIP WORN", "WOBBLE AND DUST", {"K2 bends the", "record. K3 snows", "on it. All the", "way down, the", "record is new."}, {AT_KNOBS}},
     {"TIP CHOP", "K4 CHOP", {"Turn it up and", "the record cuts", "itself up, more", "and more."}, {AT_KNOBS}},
     {"TIP WHITE", "THE WHITE KEYS", {"Each is a slice", "of the last two", "bars. Hold one:", "it plays over.", "Hold several:", "they take turns."}, {AT_KEYS}},

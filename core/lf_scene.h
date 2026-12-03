@@ -16,7 +16,7 @@ typedef struct {
     float wobble, dust;       /* the knobs, 0..1: how far the picture bends; how much static */
     int slot, slots;          /* the slice playing, of 16 (or 12): its lamp is lit */
     float kick;               /* 1 at a kick, falling: the picture dips with it */
-    float filter;             /* the knob, -1..1: fog comes up (left of the middle), frost grows in from the edges (right) */
+    float filter;             /* the knob, -1..1: the picture goes soft and dim (left of the middle), or thin, only its edges left (right) */
     uint32_t held;            /* the slices held (bit i): their lamps glow */
     float stopped;            /* 0..1: the tape stopped: the picture loses its hold */
     const uint8_t *cover;     /* 16 colours (two bytes each, low first), then 80 rows of 80 pixels, two a byte (lf_rec.h); 0: a plain sleeve */
