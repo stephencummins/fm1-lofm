@@ -24,7 +24,7 @@ CSS = """<style>
   :root[data-theme="dark"] { %(dark)s }
   body { font-family: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif; }
   .lbar { max-width: 520px; margin: 0 auto; padding: 16px 16px 0; display: flex; align-items: center; gap: 10px; }
-  .lbar img { width: 32px; height: 32px; image-rendering: pixelated; } .lbar a { font-weight: 600; font-size: 19px; color: var(--fg); text-decoration: none; }
+  .lbar img { width: 32px; height: 32px; image-rendering: pixelated; } .lbar a { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 19px; color: var(--fg); text-decoration: none; }
   .lbar span { font: 12.5px/1.5 "IBM Plex Mono", ui-monospace, Menlo, monospace; letter-spacing: 0.045em; color: var(--dim); }
   .lrow { max-width: 520px; margin: 14px auto 0; padding: 0 16px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
   .lrow img { width: 100%%; height: auto; image-rendering: pixelated; display: block; }
@@ -49,7 +49,7 @@ def main(path, version):
     h = re.sub(r'(?<![\w/.\-=>])lofm(?![\w.\-/:"])', "LoFM-1", h)
     row = "".join(f'<img src="../img/{n}.png" alt="">' for n in SHOTS)
     h = h.replace("</head>", f'<link rel="icon" type="image/svg+xml" href="../mark.svg">\n{FONTS}\n{CSS}\n</head>')
-    h = h.replace("<body>", f'<body>\n<div class="lbar"><img src="../mark.svg" alt=""><a href="../">lofm-1</a>'
+    h = h.replace("<body>", f'<body>\n<div class="lbar"><a href="../"><img src="../mark.svg" alt="">lofm-1</a>'
                             f'<span>install · {version}</span></div>\n<div class="lrow" aria-hidden="true">{row}</div>')
     p.write_text(h, encoding="utf-8")
     print(f"dressed {p}")

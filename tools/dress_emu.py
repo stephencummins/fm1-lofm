@@ -34,7 +34,7 @@ CSS = """<style>
   header.lbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px; margin: 0; max-width: none; border-bottom: 1px solid var(--rule); }
   .lbar img { width: 32px; height: 32px; flex: none; image-rendering: pixelated; }
   .lbar h1 { font: 600 19px/1.2 "Archivo", sans-serif; letter-spacing: -0.01em; margin: 0; }
-  .lbar h1 a { color: var(--ink); text-decoration: none; }
+  .lbar h1 a { display: inline-flex; align-items: center; gap: 16px; color: var(--ink); text-decoration: none; }
   .lbar .model, .lbar nav, .lhow .label { font: 12.5px/1.5 "IBM Plex Mono", ui-monospace, Menlo, monospace; letter-spacing: 0.045em; color: var(--muted); }
   .lbar .model { flex: 1 1 200px; }
   .lbar nav { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; }
@@ -56,7 +56,7 @@ CSS = """<style>
 </style>""" % {"dark": DARK}
 
 BAR = ('<div class="lwall" id="lwall" aria-hidden="true"></div>\n<div class="lsheet">\n'
-       '<header class="lbar"><img src="../mark.svg" alt=""><h1><a href="../">lofm-1</a></h1>'
+       '<header class="lbar"><h1><a href="../"><img src="../mark.svg" alt="">lofm-1</a></h1>'
        '<span class="model">in the browser · the same firmware the fm-1 runs · 0.1.0</span>'
        '<nav aria-label="LoFM-1"><button type="button" id="ltheme">theme</button><a href="../">home</a>'
        '<a href="../#records">packs</a><a href="../#controls">controls</a><a href="../install/">install</a>'

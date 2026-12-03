@@ -68,7 +68,7 @@
   :root[data-theme="dark"] { --bg: #0f0d16; --fg: #f3f1ee; --dim: #9a94a6; --accent: #ff5a5f; --on-accent: #1a0406; --bad: #ff8a73; }
   body { font-family: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif; }
   .lbar { max-width: 520px; margin: 0 auto; padding: 16px 16px 0; display: flex; align-items: center; gap: 10px; }
-  .lbar img { width: 32px; height: 32px; image-rendering: pixelated; } .lbar a { font-weight: 600; font-size: 19px; color: var(--fg); text-decoration: none; }
+  .lbar img { width: 32px; height: 32px; image-rendering: pixelated; } .lbar a { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 19px; color: var(--fg); text-decoration: none; }
   .lbar span { font: 12.5px/1.5 "IBM Plex Mono", ui-monospace, Menlo, monospace; letter-spacing: 0.045em; color: var(--dim); }
   .lrow { max-width: 520px; margin: 14px auto 0; padding: 0 16px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
   .lrow img { width: 100%; height: auto; image-rendering: pixelated; display: block; }
@@ -80,7 +80,7 @@
 <script>try { var t = localStorage.getItem("lofm:theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
-<div class="lbar"><img src="../mark.svg" alt=""><a href="../">lofm-1</a><span>install · 0.1.0</span></div>
+<div class="lbar"><a href="../"><img src="../mark.svg" alt="">lofm-1</a><span>install · 0.1.0</span></div>
 <div class="lrow" aria-hidden="true"><img src="../img/bleak.png" alt=""><img src="../img/flakes.png" alt=""><img src="../img/snowman.png" alt=""><img src="../img/window.png" alt=""><img src="../img/pond.png" alt=""><img src="../img/sleigh.png" alt=""><img src="../img/walk.png" alt=""><img src="../img/night.png" alt=""></div>
 <main>
   <button type="button" class="lang" id="lang" lang="ja">日本語</button>
