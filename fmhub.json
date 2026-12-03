@@ -1,0 +1,10 @@
+{
+  "what": "A lofi record player. A small band plays a tune onto a worn record, with soft drums and a bass behind. The knobs are the filter, the wobble, the dust and the chop, and the keys cut the record up. Ten records, each with its own moving picture. Sends MIDI notes and clock over USB.",
+  "author": "Stephen Cummins",
+  "kinds": ["other"],
+  "play": "https://lofm.stephen8n.com/emu/",
+  "cheat": "https://lofm.stephen8n.com/#controls",
+  "image": "docs/card.png",
+  "color": "#FF5A5F",
+  "sounds": "CC0: Big Rusty Drums by Karoryfer Samples, and VCSL by Versilian Studios"
+}
