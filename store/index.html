@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoFM record store</title>
+<meta name="description" content="Records for LoFM on the M-VAVE FM-1. Flick through the crate, listen, and put up to 32 on your FM-1.">
+<link rel="icon" type="image/svg+xml" href="../mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../brand.css">
+<style>
+  .head { padding: 30px 16px 22px; border-bottom: 1px solid var(--rule); }
+  .head h1 { font-size: clamp(30px, 6vw, 46px); line-height: 1.04; font-weight: 600; letter-spacing: -0.03em; margin: 6px 0 10px; }
+  .head p { margin: 0; max-width: 58ch; font-size: 17px; }
+
+  /* the bin: a crate of sleeves you flick through, and the notes of the one in front */
+  .bin { --ink: #f4f0e8; --mute: #b5abc9; --rule: rgba(255, 255, 255, .2); --holly: #ff6a5f; --on-holly: #1a0406;
+    background: var(--night); color: var(--ink); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 28px;
+    position: relative; padding: 26px 16px 0; border-bottom: 1px solid var(--rule); overflow: hidden; }
+  .bin::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #171027; border-top: 1px solid rgba(255, 255, 255, .22); }   /* the crate's front edge, right across */
+  .crate { --s: min(480px, calc(100vw - 32px)); --peek: 16px; position: relative; z-index: 1; width: var(--s); height: calc(var(--s) + 68px + 7 * var(--peek));
+    perspective: 1500px; perspective-origin: 50% 115%; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .crate:focus-visible { outline-offset: 6px; }
+  .sleeve { position: absolute; left: 0; bottom: 44px; width: var(--s); height: var(--s); margin: 0; transform-origin: 50% 100%; background: #0c0915;
+    /* each one further back stands --peek higher than the one before it, and a little smaller */
+    transform: translateY(calc(var(--k, 0) * -1 * (var(--peek) + var(--s) * 0.022))) scale(calc(1 - var(--k, 0) * 0.022)); filter: brightness(calc(1 - var(--k, 0) * 0.09));
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 -6px 14px rgba(0, 0, 0, .35);
+    transition: transform .42s cubic-bezier(.3, .1, .2, 1), opacity .3s ease, filter .42s ease; cursor: pointer; }
+  .sleeve img { display: block; width: 100%; height: 100%; pointer-events: none; }
+  .sleeve img.sharp { image-rendering: pixelated; }
+  .sleeve.front { cursor: pointer; }
+  .sleeve.gone { transform: translateY(30px) rotateX(-84deg); opacity: 0; pointer-events: none; }
+  .sleeve.deep { opacity: 0; pointer-events: none; }
+  .crate.held .sleeve.front { transition: none; cursor: grabbing; }
+  .crate.still .sleeve, .crate.still .disc { transition: none; }
+  .sleeve .tick { position: absolute; top: 10px; right: 10px; font: 500 12px/1 var(--mono); letter-spacing: .06em; padding: 6px 8px; background: #f4f0e8; color: #1a122e; }
+  .sleeve .tick[hidden] { display: none; }
+  /* a pack's divider: a card with a tab that stands above the sleeves */
+  .sleeve.card { background: #efe7d6; color: #23192f; display: flex; flex-direction: column; justify-content: flex-end; padding: 22px; box-sizing: border-box; }
+  .sleeve.card::before { content: attr(data-tab); position: absolute; left: 18px; bottom: 100%; padding: 5px 12px 3px; background: #efe7d6; color: #23192f;
+    font: 500 12px/1.3 var(--mono); letter-spacing: .1em; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16); }
+  .sleeve.card .label { color: #6b5f78; }
+  .sleeve.card h2 { font-size: clamp(30px, 9vw, 52px); line-height: 1; font-weight: 600; letter-spacing: -0.03em; margin: 8px 0 12px; }
+  .sleeve.card p { margin: 0; max-width: 30ch; font-size: 16px; }
+  /* the record itself: it comes up out of the sleeve while you listen */
+  .disc { position: absolute; left: 4%; bottom: calc(44px + var(--s) * .04); width: 92%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, #f4f0e8 0 1.6%, #b8232b 1.8% 17%, #0a0a0c 17.4% 19%, transparent 19.2%),
+      repeating-radial-gradient(circle, #131316 0 1.1%, #1d1d22 1.3% 2.2%); box-shadow: 0 0 0 1px rgba(255, 255, 255, .12);
+    transition: transform .5s cubic-bezier(.3, .1, .2, 1); }
+  .disc::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 20deg, transparent 0 8%, rgba(255, 255, 255, .13) 12%, transparent 17% 55%, rgba(255, 255, 255, .09) 60%, transparent 66%); }
+  .crate.playing .disc { transform: translateY(-27%); }
+  .crate.playing .disc::after { animation: spin 1.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .lip { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; z-index: 3000; box-sizing: border-box; display: flex; align-items: center; gap: 12px;
+    background: #171027; border-top: 1px solid rgba(255, 255, 255, .22); }
+  .lip output { flex: 1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lip button { font: 500 14px/1 var(--mono); width: 44px; height: 32px; border: 1px solid var(--rule); background: none; color: var(--ink); cursor: pointer; }
+  .lip button:hover:not(:disabled) { border-color: var(--holly); }
+  .lip button:disabled { opacity: .35; cursor: default; }
+
+  .notes { position: relative; z-index: 1; align-self: end; padding: 0 0 66px; min-width: 0; }
+  .notes h2 { font: 500 clamp(19px, 2.6vw, 24px)/1.25 var(--mono); letter-spacing: .08em; margin: 6px 0 4px; overflow-wrap: anywhere; }
+  .notes .credit { margin: 0 0 16px; color: var(--mute); }
+  .notes dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin: 0 0 20px; padding: 14px 0; border-block: 1px solid var(--rule); font: 13px/1.5 var(--mono); letter-spacing: .03em; }
+  .notes dt { color: var(--mute); }
+  .notes dd { margin: 0; }
+  .notes .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .notes .acts .btn { min-width: 108px; text-align: center; }
+  .notes .btn[aria-pressed="true"] { background: var(--ink); color: #1a122e; }
+  .notes .order { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .notes .order button { font: 500 12.5px/1 var(--mono); letter-spacing: .045em; padding: 8px 10px; border: 1px solid var(--rule); background: none; color: var(--ink); cursor: pointer; }
+  .notes .order button:disabled { opacity: .35; cursor: default; }
+  .notes .how { margin: 18px 0 0; color: var(--mute); font-size: 14px; max-width: 40ch; }
+  @media (max-width: 859px) {
+    .bin { grid-template-columns: minmax(0, 1fr); justify-items: center; padding-inline: 0; }
+    .lip { padding: 0 16px; }
+    .bin::after { display: none; }
+    .notes { align-self: start; width: 100%; box-sizing: border-box; padding: 20px 16px 26px; }
+  }
+
+  /* the list: the 32 slots of an FM-1, each record as its screen will show it */
+  .mine { padding: 24px 16px 26px; border-bottom: 1px solid var(--rule); }
+  .mine .top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 14px; }
+  .mine h2 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+  .slots { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; margin: 0 0 18px; padding: 0; list-style: none; }
+  @media (max-width: 759px) { .slots { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .slots li { position: relative; aspect-ratio: 1; }
+  .slots .empty { border: 1px dashed var(--rule); display: grid; place-items: center; font: 12.5px/1 var(--mono); color: var(--mute); }
+  .slots button { display: block; width: 100%; height: 100%; padding: 0; border: 1px solid var(--rule); background: var(--night); cursor: pointer; }
+  .slots button:hover { border-color: var(--holly); }
+  .slots button.here { outline: 2px solid var(--holly); outline-offset: 1px; }
+  .slots canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  .slots .n { position: absolute; left: 0; top: 0; font: 500 11.5px/1 var(--mono); padding: 4px 5px; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); pointer-events: none; }
+  .mine .acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .mine .btn:disabled { opacity: .4; cursor: default; border-color: var(--rule); }
+  .mine progress { width: 100%; height: 6px; margin: 14px 0 0; accent-color: var(--holly); }
+  .mine progress[hidden] { display: none; }
+  .say { margin: 12px 0 0; min-height: 1.55em; max-width: 72ch; }
+  .say.bad { color: var(--holly); }
+  .steps { margin: 0; padding: 22px 16px 22px 38px; max-width: 70ch; }
+  .steps li { margin: 0 0 6px; }
+  footer { padding: 18px 16px 22px; font-size: 13.5px; color: var(--mute); border-top: 1px solid var(--rule); }
+  footer p { margin: 0 0 6px; max-width: 80ch; }
+  @media (prefers-reduced-motion: reduce) { .sleeve, .disc { transition: none; } .crate.playing .disc::after { animation: none; } }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="bar">
+    <a class="word" href="../"><img class="mark" src="../mark.svg" alt="">lofm-1</a>
+    <span class="model">record store</span>
+    <nav aria-label="LoFM-1">
+      <button type="button" id="theme">theme</button>
+      <a href="../emu/">emulator</a>
+      <a href="../install/">install</a>
+      <a href="https://aisling.stephen8n.com/">aisling</a>
+    </nav>
+  </header>
+  <main>
+    <div class="head">
+      <span class="label">record store</span>
+      <h1>Flick through the records</h1>
+      <p>Every record here plays on an FM-1 running LoFM. Listen, pick up to 32, and put them on over USB.</p>
+    </div>
+
+    <section class="bin" aria-label="The crate">
+      <div class="crate still" id="crate" tabindex="0" role="group" aria-roledescription="crate of records" aria-label="The records. Arrow keys, or a click on the front one, flick through them.">
+        <div class="disc" id="disc" aria-hidden="true"></div>
+        <div id="sleeves"></div>
+        <div class="lip">
+          <button type="button" id="back" aria-label="the one before">←</button>
+          <output class="label" id="where" aria-live="polite"></output>
+          <button type="button" id="on" aria-label="the next one">→</button>
+        </div>
+      </div>
+      <div class="notes" id="notes"></div>
+    </section>
+
+    <section class="mine" aria-labelledby="mineh">
+      <div class="top"><h2 id="mineh">On your FM-1</h2><span class="label" id="count"></span></div>
+      <ol class="slots" id="slots"></ol>
+      <div class="acts">
+        <button type="button" class="btn" id="connect">Connect the FM-1</button>
+        <button type="button" class="btn go" id="put">Put these on the FM-1</button>
+        <button type="button" class="btn" id="clear">Empty the list</button>
+      </div>
+      <progress id="bar" max="1" value="0" hidden></progress>
+      <p class="say" id="say" role="status"></p>
+    </section>
+
+    <ol class="steps">
+      <li>Click the front record to flick through the crate, and add the ones you want. They play in the order of your list.</li>
+      <li>Plug the FM-1 in by USB, with LoFM running, and open this page in Chrome or Edge on a computer.</li>
+      <li>Put them on. They stay on the FM-1 until you change the list; PRESET chooses one, and its cover comes up on the screen.</li>
+    </ol>
+  </main>
+  <footer>
+    <p>The small covers in the list are drawn as the FM-1's screen draws them: 80 by 80, in 16 colours.</p>
+    <p>Not made by or connected with M-VAVE.</p>
+  </footer>
+</div>
+<script src="crate.js"></script>
+<script>
+(function () {
+  "use strict";
+  var C = LofmCrate, $ = function (s) { return document.querySelector(s); }, R = document.documentElement;
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function keep(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var t = get("lofm:theme"); if (t) R.dataset.theme = t;
+  $("#theme").addEventListener("click", function () {
+    var dark = R.dataset.theme ? R.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    R.dataset.theme = dark ? "light" : "dark"; keep("lofm:theme", R.dataset.theme);
+  });
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+
+  var S = { items: [], recs: {}, at: 0, list: [], slots: 32, fm: null, sure: false, busy: false };
+  var audio = new Audio(), playing = null, files = {};
+  audio.preload = "none";
+  audio.addEventListener("ended", function () { listen(null); });
+
+  function file(id) {                     // a record's file, fetched once
+    return files[id] || (files[id] = fetch("rec/" + id + ".lfr").then(function (r) {
+      if (!r.ok) throw new Error("no file"); return r.arrayBuffer();
+    }).then(function (b) { var u = new Uint8Array(b); if (!C.read(u)) throw new Error("not a record"); return u; }));
+  }
+  function long(s) { return s < 60 ? s + " s" : Math.floor(s / 60) + " min " + String(s % 60).padStart(2, "0"); }
+  function save() { keep("lofm:store:list", JSON.stringify(S.list)); }
+
+  // ---------- the crate ----------
+  function build() {
+    $("#sleeves").innerHTML = S.items.map(function (it, i) {
+      if (it.pack) return '<div class="sleeve card" data-i="' + i + '" data-tab="' + esc(it.pack.name) + '"><span class="label">record pack ' + (it.n + 1) + '</span><h2>' + esc(it.pack.name) + '</h2><p>' + esc(it.pack.about) + '</p></div>';
+      return '<figure class="sleeve" data-i="' + i + '"><img' + (it.rec.sharp ? ' class="sharp"' : "") + ' src="cover/' + it.rec.id + '.png" width="480" height="480" alt="' + esc(it.rec.name) + ', the cover" draggable="false"' + (i > 3 ? ' loading="lazy"' : "") + '><span class="tick" hidden></span></figure>';
+    }).join("");
+  }
+  function paint() {
+    var els = $("#sleeves").children, it = S.items[S.at];
+    for (var i = 0; i < els.length; i++) {
+      var k = i - S.at, el = els[i];
+      el.classList.toggle("gone", k < 0);
+      el.classList.toggle("deep", k > 6);
+      el.classList.toggle("front", k === 0);
+      el.style.setProperty("--k", Math.max(k, 0));
+      el.style.zIndex = k < 0 ? 2000 + i : 1000 - 2 * k;
+      el.style.transform = "";
+      el.setAttribute("aria-hidden", k === 0 ? "false" : "true");
+      var tick = el.querySelector(".tick");
+      if (tick) { var n = S.list.indexOf(S.items[i].rec.id); tick.hidden = n < 0; tick.textContent = n < 0 ? "" : "slot " + (n + 1); }
+    }
+    $("#disc").style.zIndex = 999;
+    $("#disc").style.visibility = it.rec ? "" : "hidden";
+    $("#where").textContent = (it.pack ? it.pack.name : it.rec.name) + " · " + (S.at + 1) + " of " + S.items.length;
+    $("#back").disabled = S.at === 0;
+    $("#on").disabled = S.at === S.items.length - 1;
+    notes();
+    try { history.replaceState(null, "", "#" + (it.rec ? it.rec.id : "pack-" + (it.n + 1))); } catch (e) {}
+    document.querySelectorAll("#slots button").forEach(function (b) { b.classList.toggle("here", !!it.rec && b.dataset.id === it.rec.id); });
+  }
+  function go(n) {
+    n = Math.max(0, Math.min(S.items.length - 1, n));
+    if (n === S.at) return;
+    if (playing) listen(null);
+    S.at = n; paint();
+  }
+  function notes() {
+    var it = S.items[S.at], h;
+    if (it.pack) {
+      var ids = it.pack.records.map(function (r) { return r.id; }), have = ids.filter(function (id) { return S.list.indexOf(id) >= 0; }).length;
+      var room = S.slots - S.list.length;
+      h = '<span class="label">record pack ' + (it.n + 1) + '</span><h2>' + esc(it.pack.name) + '</h2><p class="credit">' + esc(it.pack.about) + '</p>' +
+        '<dl><dt>records</dt><dd>' + ids.length + '</dd><dt>on your list</dt><dd>' + have + '</dd></dl><div class="acts">' +
+        (have < ids.length ? '<button type="button" class="btn go" data-do="all"' + (room ? "" : " disabled") + '>Add ' + (have ? "the rest" : "all " + ids.length) + '</button>' : "") +
+        (have ? '<button type="button" class="btn" data-do="none">Take them off</button>' : "") + '</div>' +
+        '<p class="how">Click the card to flick on to the records.</p>';
+    } else {
+      var r = it.rec, n = S.list.indexOf(r.id), full = S.list.length >= S.slots;
+      h = '<span class="label">' + esc(it.of.name) + '</span><h2>' + esc(r.name) + '</h2><p class="credit">' + esc(r.credit || " ") + '</p>' +
+        '<dl><dt>tempo</dt><dd>' + r.bpm + ' bpm, in ' + r.time + '</dd><dt>band</dt><dd>' + esc(r.keys) + ', ' + esc(r.kit) + '</dd>' +
+        '<dt>once round</dt><dd>' + long(r.secs) + '</dd><dt>size</dt><dd>' + (r.size / 1024).toFixed(1) + ' KB</dd></dl><div class="acts">' +
+        '<button type="button" class="btn" data-do="listen" aria-pressed="' + (playing === r.id) + '">' + (playing === r.id ? "■ Stop" : "▶ Listen") + '</button>' +
+        (n < 0 ? '<button type="button" class="btn go" data-do="add"' + (full ? " disabled" : "") + '>' + (full ? "The list is full" : "Add to my FM-1") + '</button>'
+               : '<button type="button" class="btn" data-do="off">Take off my list</button>') + '</div>' +
+        (n < 0 ? "" : '<div class="order"><span class="label">slot ' + (n + 1) + '</span><button type="button" data-do="up"' + (n ? "" : " disabled") + '>← earlier</button><button type="button" data-do="down"' + (n < S.list.length - 1 ? "" : " disabled") + '>later →</button></div>');
+    }
+    var was = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.do : null;
+    $("#notes").innerHTML = h;
+    if (was) { var b = $("#notes [data-do='" + was + "']:not(:disabled)") || $("#notes [data-do]:not(:disabled)"); if (b) b.focus(); }
+  }
+  function listen(id) {
+    if (playing) audio.pause();
+    playing = id && id !== playing ? id : null;
+    if (playing) { audio.src = "audio/" + playing + ".mp3"; audio.currentTime = 0; audio.play().catch(function () { listen(null); }); }
+    $("#crate").classList.toggle("playing", !!playing);
+    notes();
+  }
+  $("#notes").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-do]"), it = S.items[S.at];
+    if (!b || b.disabled) return;
+    var what = b.dataset.do, id = it.rec && it.rec.id, n = id ? S.list.indexOf(id) : -1;
+    if (what === "listen") return listen(id);
+    if (what === "add" && S.list.length < S.slots) S.list.push(id);
+    if (what === "off") S.list.splice(n, 1);
+    if (what === "up" && n > 0) S.list.splice(n - 1, 0, S.list.splice(n, 1)[0]);
+    if (what === "down" && n < S.list.length - 1) S.list.splice(n + 1, 0, S.list.splice(n, 1)[0]);
+    if (what === "all") it.pack.records.forEach(function (r) { if (S.list.indexOf(r.id) < 0 && S.list.length < S.slots) S.list.push(r.id); });
+    if (what === "none") S.list = S.list.filter(function (x) { return !it.pack.records.some(function (r) { return r.id === x; }); });
+    changed();
+  });
+  function changed() { S.sure = false; save(); paint(); mine(); }
+
+  $("#back").onclick = function () { go(S.at - 1); };
+  $("#on").onclick = function () { go(S.at + 1); };
+  $("#crate").addEventListener("keydown", function (e) {
+    var d = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
+    if (e.key === "Home") d = -S.items.length; else if (e.key === "End") d = S.items.length;
+    if (!d) return;
+    go(S.at + d); e.preventDefault(); e.stopPropagation();
+  });
+  document.addEventListener("keydown", function (e) {      // left and right flick from anywhere on the page
+    var d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!d || e.altKey || e.ctrlKey || e.metaKey || (e.target.closest && e.target.closest("input, textarea, select"))) return;
+    go(S.at + d); e.preventDefault();
+  });
+  // a click on the front sleeve, or a drag towards you (down, or to the left), flicks it over; a drag the other way brings the last one back
+  var drag = null;
+  $("#crate").addEventListener("pointerdown", function (e) {
+    var el = e.target.closest(".sleeve");
+    if (!el || e.button) return;
+    drag = { x: e.clientX, y: e.clientY, i: +el.dataset.i, d: 0, el: el, moved: false };
+    if (drag.i === S.at) { $("#crate").classList.add("held"); try { $("#crate").setPointerCapture(e.pointerId); } catch (x) {} }
+  });
+  $("#crate").addEventListener("pointermove", function (e) {
+    if (!drag || drag.i !== S.at) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    drag.d = Math.abs(dx) > Math.abs(dy) ? -dx : dy;
+    if (Math.abs(drag.d) > 6) drag.moved = true;
+    drag.el.style.transform = drag.d > 0 ? "translateY(" + Math.min(drag.d / 8, 26) + "px) rotateX(" + -Math.min(drag.d / 2.4, 80) + "deg)" : "rotateX(" + Math.min(-drag.d / 14, 7) + "deg)";
+  });
+  function drop(e) {
+    if (!drag) return;
+    var d = drag; drag = null;
+    $("#crate").classList.remove("held");
+    d.el.style.transform = "";
+    if (d.i !== S.at) { if (e.type === "pointerup") go(d.i); return; }      // a sleeve further back: straight to it
+    if (d.d > 56) go(S.at + 1);
+    else if (d.d < -56) go(S.at - 1);
+    else if (!d.moved && e.type === "pointerup") go(S.at < S.items.length - 1 ? S.at + 1 : 0);        // a click: the next one; after the last, the first again
+  }
+  $("#crate").addEventListener("pointerup", drop);
+  $("#crate").addEventListener("pointercancel", drop);
+
+  // ---------- the list ----------
+  function mine() {
+    var h = "";
+    for (var i = 0; i < S.slots; i++) {
+      var id = S.list[i], r = id && S.recs[id];
+      h += r ? '<li><button type="button" data-id="' + id + '" aria-label="Slot ' + (i + 1) + ": " + esc(r.name) + '"><canvas width="80" height="80"></canvas></button><span class="n">' + (i + 1) + '</span></li>'
+             : '<li class="empty" aria-label="Slot ' + (i + 1) + ', empty">' + (i + 1) + '</li>';
+    }
+    $("#slots").innerHTML = h;
+    document.querySelectorAll("#slots button").forEach(function (b) {
+      file(b.dataset.id).then(function (rec) {
+        var px = C.cover(rec); if (px) b.firstChild.getContext("2d").putImageData(new ImageData(px, 80, 80), 0, 0);
+      }).catch(function () {});
+    });
+    var n = S.list.length, it = S.items[S.at];
+    document.querySelectorAll("#slots button").forEach(function (b) { b.classList.toggle("here", !!(it && it.rec) && b.dataset.id === it.rec.id); });
+    $("#count").textContent = n + " of " + S.slots;
+    $("#put").textContent = S.sure ? "Yes, put mine on" : n ? "Put " + (n === 1 ? "this one" : "these " + n) + " on the FM-1" : "Take every record off the FM-1";
+    $("#clear").disabled = !n || S.busy;
+    $("#put").disabled = S.busy || !navigator.requestMIDIAccess;
+    $("#connect").disabled = S.busy || !navigator.requestMIDIAccess;
+    $("#connect").textContent = S.fm ? "Read the FM-1 again" : "Connect the FM-1";
+  }
+  $("#slots").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var i = S.items.findIndex(function (it) { return it.rec && it.rec.id === b.dataset.id; });
+    if (i >= 0) { go(i); $("#crate").scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+  });
+  $("#clear").onclick = function () { S.list = []; changed(); };
+
+  // ---------- the FM-1 ----------
+  function say(text, bad) { $("#say").textContent = text; $("#say").classList.toggle("bad", !!bad); }
+  function names(a) { return a.length < 3 ? a.join(" and ") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
+  function strangers() {                 // records on the FM-1 that are not this store's
+    if (!S.fm) return [];
+    return S.fm.dir.filter(function (d) { return d && !Object.keys(S.recs).some(function (id) { return S.recs[id].crc === d.crc && S.recs[id].size === d.len; }); })
+      .map(function (d) { return d.name; });
+  }
+  async function connect() {
+    if (!navigator.requestMIDIAccess) throw new C.StoreError("browser", "This browser cannot talk to an FM-1. Use Chrome or Edge on a computer.");
+    var acc;
+    try { acc = await navigator.requestMIDIAccess({ sysex: true }); }
+    catch (e) { throw new C.StoreError("refused", "The browser was not allowed to use MIDI. Allow it for this page and try again."); }
+    var outs = Array.from(acc.outputs.values()), ins = Array.from(acc.inputs.values());
+    var pick = function (re) {
+      var o = outs.find(function (p) { return re.test(p.name || ""); });
+      var i = o && (ins.find(function (p) { return p.name === o.name; }) || ins.find(function (p) { return re.test(p.name || ""); }));
+      return o && i ? C.midiLink(i, o) : null;
+    };
+    var link = pick(/lofm/i) || pick(/fm-?1/i);
+    if (!link) throw new C.StoreError("none", "No FM-1 found. Plug it in by USB with LoFM running, then try again.");
+    acc.onstatechange = function (e) { if (e.port && e.port.state === "disconnected" && S.fm && !S.busy) { S.fm = null; mine(); say("The FM-1 was unplugged."); } };
+    var dir;
+    try { dir = await C.dir(link, S.slots); }
+    catch (e) { throw new C.StoreError("old", "An FM-1 is there, but its LoFM does not take records from the store."); }
+    S.fm = { link: link, dir: dir };
+  }
+  function report() {
+    var held = S.fm.dir.filter(Boolean), odd = strangers();
+    var text = held.length ? "The FM-1 holds " + (held.length === 1 ? "one record: " : held.length + " records: ") + names(held.map(function (d) { return d.name; })) + "." : "The FM-1 is connected, and holds no records yet.";
+    if (odd.length) text += " " + names(odd) + (odd.length === 1 ? " is" : " are") + " not from this store: putting your list on takes " + (odd.length === 1 ? "it" : "them") + " off.";
+    return text;
+  }
+  async function work(what) {
+    if (S.busy) return;
+    S.busy = true; mine();
+    try { await what(); }
+    catch (e) { S.sure = false; say(e instanceof C.StoreError ? e.message : "Something went wrong: " + e.message, true); if (e.why === "quiet" || e.why === "send") S.fm = null; }
+    $("#bar").hidden = true;
+    S.busy = false; mine();
+  }
+  $("#connect").onclick = function () {
+    work(async function () {
+      say("Looking for the FM-1…");
+      await connect();
+      if (!S.list.length) {              // an empty list starts from what the FM-1 holds
+        S.fm.dir.forEach(function (d) {
+          var id = d && Object.keys(S.recs).find(function (k) { return S.recs[k].crc === d.crc && S.recs[k].size === d.len; });
+          if (id && S.list.indexOf(id) < 0) S.list.push(id);
+        });
+        if (S.list.length) { save(); paint(); }
+      }
+      say(report());
+    });
+  };
+  $("#put").onclick = function () {
+    work(async function () {
+      if (!S.fm) { say("Looking for the FM-1…"); await connect(); }
+      var odd = strangers();
+      if (odd.length && !S.sure) { S.sure = true; say(names(odd) + (odd.length === 1 ? " is" : " are") + " on the FM-1 and not from this store. Putting your list on takes " + (odd.length === 1 ? "it" : "them") + " off for good. Press again to go ahead.", true); return; }
+      S.sure = false;
+      var recs = await Promise.all(S.list.map(file));
+      $("#bar").hidden = false; $("#bar").value = 0;
+      say("Putting them on. Leave the FM-1 plugged in…");
+      var n = await C.put(S.fm.link, recs, function (p) {
+        $("#bar").value = p.total ? p.sent / p.total : 1;
+        if (p.slot < p.of) say("Record " + (p.slot + 1) + " of " + p.of + ": " + S.recs[S.list[p.slot]].name + (p.did === "there already" ? ", there already" : "") + "…");
+      });
+      S.fm.dir = await C.dir(S.fm.link, S.slots);
+      say(n ? "Done: " + (n === 1 ? "one record is" : n + " records are") + " on the FM-1. Turn PRESET to choose one." : "Done: the FM-1 holds no records now.");
+    });
+  };
+
+  // ---------- start ----------
+  fetch("records.json").then(function (r) { return r.json(); }).then(function (j) {
+    S.slots = j.slots || 32;
+    j.packs.forEach(function (p, n) {
+      S.items.push({ pack: p, n: n });
+      p.records.forEach(function (r) { S.recs[r.id] = r; S.items.push({ rec: r, of: p }); });
+    });
+    try { S.list = JSON.parse(get("lofm:store:list") || "[]").filter(function (id) { return S.recs[id]; }).slice(0, S.slots); } catch (e) { S.list = []; }
+    var want = location.hash.slice(1), i = S.items.findIndex(function (it) { return it.rec && it.rec.id === want; });
+    S.at = i >= 0 ? i : S.items.length > 1 ? 1 : 0;                         // the first record in front; its pack's card one flick back
+    build(); paint(); mine();
+    if (!navigator.requestMIDIAccess) say("You can flick through and listen here. To put records on an FM-1, open this page in Chrome or Edge on a computer.");
+    requestAnimationFrame(function () { requestAnimationFrame(function () { $("#crate").classList.remove("still"); }); });
+  }).catch(function () { say("The records could not be read. Try again in a moment.", true); });
+})();
+</script>
+</body>
+</html>

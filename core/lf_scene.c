@@ -943,6 +943,26 @@ static void television(const LfView *v, int y)
     }
 }
 
+/* ---- a record's own cover: 80 x 80 in 16 colours, each pixel three across and three down. It sways a little with
+        the music, as a sleeve held up would; with no cover, a plain sleeve ---- */
+static void shot_cover(const LfView *v)
+{
+    const uint8_t *c = v->cover;
+    int sway = (int)(1.5f * sn(v->beat * 0.25f) + 1.5f) - 1;
+    for (int y = Y0; y < Y1; y++) {
+        uint16_t *row = PX + (y - Y0) * 240;
+        int cy = (y + sway) / 3;
+        if (cy < 0) cy = 0;
+        if (cy > 79) cy = 79;
+        if (!c) { for (int x = 0; x < 240; x++) row[x] = (x / 3 + cy) & 8 ? RGB(0x2a2038u) : RGB(0x241a3du); continue; }
+        const uint8_t *line = c + 32 + cy * 40;
+        for (int x = 0; x < 240; x++) {
+            int cx = x / 3, i = cx & 1 ? line[cx >> 1] & 15 : line[cx >> 1] >> 4;
+            row[x] = (uint16_t)(c[2 * i] | c[2 * i + 1] << 8);
+        }
+    }
+}
+
 void lf_scene_rows(const LfView *v, uint16_t *px, int y0, int n)
 {
     PX = px; Y0 = y0; Y1 = y0 + n;
@@ -956,6 +976,7 @@ void lf_scene_rows(const LfView *v, uint16_t *px, int y0, int n)
     else if (v->shot == LF_SHOT_SLEIGH) shot_sleigh(v);
     else if (v->shot == LF_SHOT_NIGHT) shot_night(v);
     else if (v->shot == LF_SHOT_BLEAK) shot_bleak(v);
+    else if (v->shot == LF_SHOT_COVER) shot_cover(v);
     else shot_tree(v);
     bulbs(v);
     for (int y = Y0; y < Y1; y++) television(v, y);

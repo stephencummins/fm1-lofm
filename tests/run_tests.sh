@@ -8,8 +8,16 @@ python3 tools/track.py >/dev/null
 cc -std=c99 -O2 -Wall -Wextra -ffp-contract=off -Ibase/include core/lofm.c core/lf_smp.c core/lf_samples.c core/lf_tracks.c tests/core_test.c -o build/core_test
 build/core_test
 sh tests/track_test.sh
+# a record's file against its track, and against thousands of wrong files (the sanitizers on; fm1-base's fastmath
+# shifts a negative number, which is theirs to mend: that one check is off)
+cc -std=c11 -O1 -g -Wall -Wextra -ffp-contract=off -fsanitize=address,undefined -fno-sanitize=shift-base -fno-sanitize-recover=undefined -Ibase/include -Icore core/lofm.c core/lf_smp.c core/lf_samples.c core/lf_tracks.c core/lf_rec.c tests/rec_test.c -o build/rec_test
+build/rec_test build/records/*.lfr
+python3 tools/crate.py test app/tests/store.txt build/records
+# the store page's own code: against a model FM-1, and everything that passed between them written out for the
+# simulator, where the firmware must answer as the model did (the page in a browser: store/test/page_test.js)
+node store/test/sync_test.js build/records app/tests/store-js.txt
 ./build.sh --host >/dev/null 2>&1 || { echo "the host build failed: ./build.sh --host"; exit 1; }
-for t in app/tests/basic.txt app/tests/picture.txt app/tests/chop.txt app/tests/midi.txt app/tests/alone.txt; do app/build/host/lofm_host "$t" app/build/host | grep -v "^  ok"; done
+for t in app/tests/basic.txt app/tests/picture.txt app/tests/chop.txt app/tests/midi.txt app/tests/alone.txt app/tests/store.txt app/tests/store-js.txt; do app/build/host/lofm_host "$t" app/build/host | grep -v "^  ok"; done
 
 # the tune, measured in the rendered sound
 python3 tools/track.py >/dev/null

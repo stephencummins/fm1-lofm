@@ -6,7 +6,9 @@
 #define LF_SCENE_H
 #include <stdint.h>
 
-enum { LF_SHOT_TREE, LF_SHOT_POND, LF_SHOT_LOT, LF_SHOT_WALK, LF_SHOT_FLAKES, LF_SHOT_WINDOW, LF_SHOT_SNOWMAN, LF_SHOT_SLEIGH, LF_SHOT_NIGHT, LF_SHOT_BLEAK, LF_SHOTS };
+enum { LF_SHOT_TREE, LF_SHOT_POND, LF_SHOT_LOT, LF_SHOT_WALK, LF_SHOT_FLAKES, LF_SHOT_WINDOW, LF_SHOT_SNOWMAN, LF_SHOT_SLEIGH, LF_SHOT_NIGHT, LF_SHOT_BLEAK,
+       LF_SHOT_COVER,          /* the record's own cover (LfView.cover), a still */
+       LF_SHOTS };
 
 typedef struct {
     int shot;                 /* LF_SHOT_* */
@@ -20,6 +22,7 @@ typedef struct {
     uint32_t held;            /* the slices held (bit i): their bulbs stay lit */
     int out;                  /* parts left out: 1 the drums, 2 the bass: their figures sit it out */
     float stopped;            /* 0..1: the tape stopped: the picture loses its hold */
+    const uint8_t *cover;     /* LF_SHOT_COVER: 16 colours (two bytes each, low first), then 80 rows of 80 pixels, two a byte (lf_rec.h); 0: none */
 } LfView;
 
 /* rows y0 .. y0+n-1 of the 240 x 240 picture, into px (240 * n, RGB565) */

@@ -1,0 +1,147 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* The store's page in a real browser, with a model FM-1 (mock.js) behind a made-up Web MIDI:
+     NODE_PATH=$(npm root -g) node store/test/page_test.js http://127.0.0.1:8765/store/ SHOTS_DIR
+   Flicks through the crate by key, button, click and drag; fills the list; puts it on the FM-1; reorders; and meets an
+   FM-1 holding a record that is not the store's. Pictures of it go in SHOTS_DIR. */
+"use strict";
+const fs = require("fs"), path = require("path"), { chromium, devices } = require("playwright");
+const [url, shots] = process.argv.slice(2);
+let bad = 0;
+const check = (ok, what) => { if (!ok) { bad++; console.log("FAIL " + what); } };
+const mock = fs.readFileSync(path.join(__dirname, "mock.js"), "utf8");
+const fake = `
+  window.__mock = function () { const module = { exports: {} }; (function (module, require) { ${mock} })(module, () => window.LofmCrate); return module.exports; };
+  Object.defineProperty(navigator, "requestMIDIAccess", { configurable: true, value: async () => {
+    const fm = window.__fm = window.__fm || new (window.__mock().MockFM1)();
+    const input = { name: "LOFM-1 FM-1", onmidimessage: null };
+    const output = { name: "LOFM-1 FM-1", send(f) { const a = fm.hear(Uint8Array.from(f)); if (a) setTimeout(() => input.onmidimessage && input.onmidimessage({ data: a }), 0); } };
+    return { inputs: new Map([["i", input]]), outputs: new Map([["o", output]]), onstatechange: null };
+  } });`;
+
+(async () => {
+  const browser = await chromium.launch();
+  const errors = [];
+  const open = async (opts, withMidi) => {
+    const ctx = await browser.newContext(opts);
+    const page = await ctx.newPage();
+    page.on("pageerror", e => errors.push(String(e)));
+    page.on("console", m => { if (m.type() === "error") errors.push(m.text() + " " + (m.location().url || "")); });
+    if (withMidi) await page.addInitScript(fake); else await page.addInitScript(`Object.defineProperty(navigator, "requestMIDIAccess", { configurable: true, value: undefined });`);
+    await page.goto(url, { waitUntil: "networkidle" });
+    return page;
+  };
+  const front = page => page.$eval(".sleeve.front", el => el.querySelector("img") ? el.querySelector("img").alt : el.dataset.tab);
+  const said = page => page.$eval("#say", el => el.textContent);
+
+  /* a computer */
+  const page = await open({ viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 2 }, true);
+  check(await page.$$eval(".sleeve", a => a.length) === 11, "ten sleeves and a pack's card");
+  check((await front(page)).startsWith("IN THE BLEAK MIDWINTER"), "the first record is in front");
+  const size = await page.$eval(".sleeve.front", el => el.getBoundingClientRect().width);
+  check(size === 480, `the front sleeve is 480 across (${size})`);
+  await page.screenshot({ path: path.join(shots, "store-1-open.png") });
+  await page.focus("#crate");
+  await page.keyboard.press("ArrowRight");
+  check((await front(page)).startsWith("SNOWFLAKE LUCY"), "the right arrow flicks on");
+  await page.click("#on");
+  check((await front(page)).startsWith("SNOW MAN"), "the next button flicks on: " + await front(page));
+  await page.keyboard.press("Home");
+  check(await front(page) === "SNOW GNOMES", "Home is the pack's card");
+  check(await page.$eval("#back", b => b.disabled), "nothing before the first");
+  await page.click("#on");
+  /* a drag towards you flicks; a drag away brings the last one back */
+  const box = await page.$eval(".sleeve.front", el => { const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+  await page.mouse.move(box.x, box.y); await page.mouse.down(); await page.mouse.move(box.x, box.y + 60, { steps: 4 });
+  await page.screenshot({ path: path.join(shots, "store-2-flicking.png") });
+  await page.mouse.move(box.x, box.y + 120, { steps: 4 }); await page.mouse.up();
+  check((await front(page)).startsWith("SNOWFLAKE LUCY"), "a drag down flicks on");
+  await page.mouse.move(box.x, box.y); await page.mouse.down(); await page.mouse.move(box.x, box.y - 90, { steps: 4 }); await page.mouse.up();
+  check((await front(page)).startsWith("IN THE BLEAK"), "a drag up brings the last back");
+  /* a sleeve further back, by its top edge */
+  await page.waitForTimeout(500);
+  const edge = await page.$eval('.sleeve[data-i="4"]', el => { const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + 6 }; });
+  await page.mouse.click(edge.x, edge.y);
+  check((await front(page)).startsWith("XMAS MINCE PIE"), "a tap on a sleeve further back goes to it: " + await front(page));
+  /* a click on the front sleeve is the next one; the listen button plays it */
+  await page.waitForTimeout(500);
+  await page.mouse.click(box.x, box.y);
+  check((await front(page)).startsWith("SLOW BELLS"), "a click on the front sleeve flicks on: " + await front(page));
+  await page.waitForTimeout(500);
+  await page.click("#notes [data-do=listen]");
+  await page.waitForTimeout(700);
+  check(await page.$eval("#crate", el => el.classList.contains("playing")), "the listen button plays it");
+  check(await page.$eval("#notes [data-do=listen]", b => b.getAttribute("aria-pressed")) === "true", "and the listen button says so");
+  await page.screenshot({ path: path.join(shots, "store-3-listening.png") });
+  await page.keyboard.press("ArrowRight");
+  check((await front(page)).startsWith("SILVERY BELLS"), "the right arrow flicks on from a button outside the crate: " + await front(page));
+  await page.focus("#crate");
+  await page.keyboard.press("End");
+  check(!(await page.$eval("#crate", el => el.classList.contains("playing"))), "flicking on stops it");
+  check((await front(page)).startsWith("TREE TWINKLE") && await page.$eval("#on", b => b.disabled), "End is the last");
+  await page.waitForTimeout(500);
+  await page.mouse.click(box.x, box.y);
+  check(await front(page) === "SNOW GNOMES", "a click on the last comes round to the first: " + await front(page));
+  await page.focus("#crate");
+  await page.keyboard.press("End");
+
+  /* the list */
+  const add = async name => { await page.focus("#crate"); for (let i = 0; i < 12 && !(await front(page)).startsWith(name); i++) await page.keyboard.press("ArrowLeft"); await page.click("#notes [data-do=add]"); };
+  await add("O HOLY NIGHT"); await add("SLOW BELLS"); await add("IN THE BLEAK");
+  check(await page.$eval("#count", el => el.textContent) === "3 of 32", "three on the list");
+  check(await page.$$eval("#slots li", a => a.length) === 32, "32 slots");
+  await page.waitForTimeout(300);
+  check(await page.$$eval("#slots canvas", a => a.every(c => { const d = c.getContext("2d").getImageData(0, 0, 80, 80).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += d[i] + d[i + 1] + d[i + 2] > 0; return n > 3000; })), "the list's covers are drawn from the records' files");
+  await page.click("#put");
+  await page.waitForFunction(() => /^Done/.test(document.querySelector("#say").textContent), null, { timeout: 15000 });
+  check(await page.evaluate(() => window.__fm.names().join()) === "O HOLY NIGHT,SLOW BELLS,IN THE BLEAK MIDWINTER", "the FM-1 holds the list, in its order: " + await page.evaluate(() => window.__fm.names().join()));
+  check(/3 records are on the FM-1/.test(await said(page)), "and the page says so: " + await said(page));
+  /* IN THE BLEAK MIDWINTER first, O HOLY NIGHT off */
+  await page.click("#notes [data-do=up]"); await page.click("#notes [data-do=up]");
+  await page.click('#slots button[data-id="08-o-holy-night"]');
+  check((await front(page)).startsWith("O HOLY NIGHT"), "a slot's cover brings its record to the front");
+  await page.click("#notes [data-do=off]");
+  await page.click("#put");
+  await page.waitForFunction(() => /^Done: 2/.test(document.querySelector("#say").textContent), null, { timeout: 15000 });
+  check(await page.evaluate(() => window.__fm.names().join()) === "IN THE BLEAK MIDWINTER,SLOW BELLS", "reordered and trimmed: " + await page.evaluate(() => window.__fm.names().join()));
+  await page.screenshot({ path: path.join(shots, "store-4-list.png"), fullPage: true });
+  /* the list is kept, and an empty one starts from what the FM-1 holds */
+  await page.reload({ waitUntil: "networkidle" });
+  check(await page.$eval("#count", el => el.textContent) === "2 of 32", "the list is kept");
+  await page.click("#clear");
+  await page.evaluate(async () => {            /* a home-made record in slot 5: one of the store's with another name's letter */
+    const C = window.LofmCrate, rec = new Uint8Array(await (await fetch("rec/90-ice-jazz.lfr")).arrayBuffer());
+    const at = rec[32] | rec[33] << 8; rec[at] = "N".charCodeAt(0);
+    new DataView(rec.buffer).setUint32(8, C.crc32(rec.subarray(12)), true);
+    const fm = window.__fm = new (window.__mock().MockFM1)();
+    fm.slot[5].set(rec); fm.has[5] = C.read(rec);
+    const two = new Uint8Array(await (await fetch("rec/05-slow-bells.lfr")).arrayBuffer());
+    fm.slot[0].set(two); fm.has[0] = C.read(two);
+  });
+  await page.click("#connect");
+  await page.waitForFunction(() => /holds/.test(document.querySelector("#say").textContent));
+  check(/2 records: SLOW BELLS and NCE JAZZ\. NCE JAZZ is not from this store/.test(await said(page)), "a record that is not the store's is named: " + await said(page));
+  check(await page.$eval("#count", el => el.textContent) === "1 of 32", "an empty list starts from what the FM-1 holds");
+  await page.click("#put");
+  await page.waitForFunction(() => /Press again/.test(document.querySelector("#say").textContent));
+  check(await page.evaluate(() => window.__fm.count()) === 2, "nothing is taken off at the first press");
+  check(await page.$eval("#put", b => b.textContent) === "Yes, put mine on", "the button asks again");
+  await page.click("#put");
+  await page.waitForFunction(() => /^Done/.test(document.querySelector("#say").textContent), null, { timeout: 15000 });
+  check(await page.evaluate(() => window.__fm.names().join()) === "SLOW BELLS", "then it is");
+
+  /* a telephone: no Web MIDI, and the page says what still works */
+  const phone = await open({ ...devices["iPhone 13"] }, false);
+  check(/Chrome or Edge/.test(await said(phone)) && await phone.$eval("#put", b => b.disabled), "a browser without MIDI is told so");
+  const w = await phone.evaluate(() => [document.documentElement.scrollWidth, innerWidth, document.querySelector(".sleeve.front").getBoundingClientRect().width]);
+  check(w[0] <= w[1], `the page is no wider than the telephone (${w})`);
+  await phone.screenshot({ path: path.join(shots, "store-5-phone.png") });
+  await phone.locator("#notes [data-do=add]").tap();
+  await phone.locator("#on").tap();
+  check(await phone.$eval("#count", el => el.textContent) === "1 of 32" && (await front(phone)).startsWith("SNOWFLAKE"), "the buttons work by touch");
+  await phone.screenshot({ path: path.join(shots, "store-6-phone-list.png"), fullPage: true });
+
+  check(errors.length === 0, "the page's own errors: " + errors.join(" | "));
+  await browser.close();
+  console.log(bad ? `store page: ${bad} FAILED` : "store page: flicks by key, button, click and drag; listens; lists; puts on, reorders and trims; asks before taking a stranger off; fits a telephone");
+  process.exit(bad ? 1 : 0);
+})();

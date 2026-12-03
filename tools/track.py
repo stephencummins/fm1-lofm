@@ -16,7 +16,7 @@ QUALITY = {
     "dim7": (0, 3, 6, 9), "m7b5": (0, 3, 6, 10), "sus4": (0, 5, 7), "sus2": (0, 2, 7), "7sus4": (0, 5, 7, 10),
     "add9": (0, 4, 7, 2),
 }
-SHOTS = ["tree", "pond", "lot", "walk", "flakes", "window", "snowman", "sleigh", "night", "bleak"]                       # the picture: core/lf_scene.h
+SHOTS = ["tree", "pond", "lot", "walk", "flakes", "window", "snowman", "sleigh", "night", "bleak", "cover"]                       # the picture: core/lf_scene.h
 PARTS = {"keys": 1, "bass": 2, "drums": 4, "tune": 8, "bells": 16, "arp": 32, "all": 63, "none": 0}
 PATTERN = {"kick": "123456789", "snare": "123456789rs", "hat": "123456789oR", "foot": "123456789",
            "shaker": "123456789", "sleigh": "123456789", "comp": "123456789n", "bass": "R5oan"}
@@ -277,6 +277,79 @@ def emit(tracks):
     return "\n".join(o) + "\n"
 
 
+def crc32(b):
+    import zlib
+    return zlib.crc32(b) & 0xFFFFFFFF
+
+
+def cover_of(path):
+    """A cover picture as the record keeps it: 16 colours and 80 x 80 pixels (core/lf_rec.h); None without a file."""
+    if not path or not os.path.isfile(path):
+        return None
+    from PIL import Image
+    im = Image.open(path).convert("RGB")
+    if im.size != (80, 80):
+        side = min(im.size)
+        im = im.crop(((im.width - side) // 2, (im.height - side) // 2, (im.width + side) // 2, (im.height + side) // 2))
+        im = im.resize((80, 80), Image.LANCZOS)
+    q = im.quantize(16, method=Image.MEDIANCUT, dither=Image.NONE)
+    pal = (q.getpalette() or [])[:48] + [0] * 48
+    out = bytearray()
+    for i in range(16):
+        r, g, b = pal[3 * i:3 * i + 3]
+        out += struct.pack("<H", (r >> 3) << 11 | (g >> 2) << 5 | b >> 3)
+    px = list(q.getdata())
+    for i in range(0, 6400, 2):
+        out.append((px[i] & 15) << 4 | (px[i + 1] & 15))
+    return bytes(out)
+
+
+def pack(track, cover=None):
+    """One track as a record's file (core/lf_rec.h): what the record store sends to an FM-1."""
+    t, beats, secs, loop = track
+    if t.get("rec"):
+        raise Bad(f"{t['name']}: a track with a recording cannot be a record's file")
+    steps = t["bar"]
+    body = bytearray(44)                                    # the header, filled in at the end
+    def put(b, even=False):
+        if even and len(body) & 1:
+            body.append(0)
+        at = len(body)
+        body.extend(b)
+        return at
+    name = put(t["name"].encode("ascii") + b"\0")
+    credit = put(t["credit"].encode("ascii") + b"\0")
+    pats = {}
+    def pat(x):                                             # the same pattern is kept once
+        if x not in pats:
+            pats[x] = put(x.encode("ascii") + b"\0")
+        return pats[x]
+    btab = b"".join(struct.pack("<8H", *(pat(t["beats"][b][k]) for k in ("kick", "snare", "hat", "foot", "shaker", "sleigh", "comp", "bass")))
+                    for b in beats)
+    stab = bytearray()
+    for s, bars, ch, tune, bell, arp in secs:
+        c = put(b"".join(bytes([r] + (ns + [0] * 4)[:4]) for r, ns in ch))
+        where = []
+        for arr in (tune, bell, arp):
+            where += [put(b"".join(struct.pack("<HBBBB", a, n, l, v, 0) for a, n, l, v in arr), even=True) if arr else 0, len(arr)]
+        stab += struct.pack("<BBBBH6HH", bars, beats.index(s["beat"]), s["parts"], 0, c, *where, 0)
+    b_at = put(btab, even=True)
+    s_at = put(stab, even=True)
+    c_at = put(cover, even=True) if cover else 0
+    if t["shot"] == "cover" and not cover:
+        raise Bad(f"{t['name']}: shot cover, and no picture in tracks/covers")
+    if len(body) > 8192:
+        raise Bad(f"{t['name']}: {len(body)} bytes as a record: 8192 is the most")
+    f32 = lambda text: struct.pack("<f", float(text))        # the same figures the C has (emit below)
+    body[12:44] = (bytes([steps, ("sticks", "brushes").index(t["kit"]), ("piano", "ep", "organ", "guitar").index(t["keys"]), len(secs),
+                          loop, t["swing8"], len(beats), SHOTS.index(t["shot"])])
+                   + f32(f"{t['tempo']:.4f}") + f32(f"{t['swing'] / 100:.3f}") + f32(f"{10 ** (t['drums'] / 20):.4f}")
+                   + struct.pack("<6H", name, credit, b_at, s_at, c_at, 0))
+    body[0:8] = b"LFR1" + struct.pack("<HH", len(body), 1)
+    body[8:12] = struct.pack("<I", crc32(bytes(body[12:])))
+    return bytes(body)
+
+
 def main():
     files = glob.glob(os.path.join(ROOT, "tracks", "*.txt"))
     if not os.environ.get("LOFM_PUBLIC"):                   # tracks/private: not in the repo, and never in a release
@@ -288,6 +361,17 @@ def main():
         sys.exit(f"track.py: {e}")
     if "--check" not in sys.argv:
         open(os.path.join(ROOT, "core", "lf_tracks.c"), "w").write(emit(tracks))
+        out = os.path.join(ROOT, "build", "records")           # and each as a record's file, with its cover if it has one
+        os.makedirs(out, exist_ok=True)
+        for f, tr in zip(files, tracks):
+            if "private" in f or tr[0].get("rec"):
+                continue
+            stem = os.path.splitext(os.path.basename(f))[0]
+            try:
+                rec = pack(tr, cover_of(os.path.join(ROOT, "tracks", "covers", stem + ".png")))
+            except Bad as e:
+                sys.exit(f"track.py: {e}")
+            open(os.path.join(out, stem + ".lfr"), "wb").write(rec)
     for f, (t, beats, secs, loop) in zip(files, tracks):
         bars = sum(s[1] for s in secs)
         secs_long = bars * (4 if t["bar"] == 16 else 2) * 60 / t["tempo"]

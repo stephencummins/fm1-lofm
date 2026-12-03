@@ -30,8 +30,9 @@ static settings_t set;                   /* SAVE: the knobs kept, a record each 
 static int8_t kn[LF_KNOBS];              /* the knobs as they stand */
 static uint8_t set_dirty;                /* turned since they were kept or brought back */
 
-#define TRACK lf_tracks
-#define NTRACKS ((int32_t)lf_ntracks)
+#include "crate.c"                       /* the records the store put on this FM-1 */
+#define TRACK (crate_n ? crate_list : lf_tracks)          /* with none in the crate, the firmware's own */
+#define NTRACKS (crate_n ? crate_n : (int32_t)lf_ntracks)
 static const char *const KNOB[LF_KNOBS] = {"FILTER", "WOBBLE", "DUST", "CHOP"};
 
 static volatile int32_t want;            /* the record asked for (PRESET) */
@@ -135,6 +136,18 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
     w = want;
     if (n > APP_BLOCK)
         n = APP_BLOCK;
+    if (crate_open) {                    /* the store is open: the records are its to write, and nothing here reads one */
+        if (playing >= 0)
+            lf_quiet();
+        playing = -1;
+        was_down = 0;
+        crate_seen = 1;
+        for (i = 0; i < 2u * n; i++)
+            lr[i] = 0;
+        gain_now = 0.0f;
+        music_out(t0);
+        return;
+    }
     lf_once(!(hands | midi_hands) && plat_ms() - touched >= ALONE_MS);
     if (needle && was_down && w == playing && lf_ended() >= RUNOUT) {   /* run out: the next record, by itself */
         w = (w + 1) % NTRACKS;
@@ -178,6 +191,20 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 }
 
 void app_panic(void) { silent = 1; }
+
+static void say_on_screen(const char *a, int32_t knob);
+static uint8_t sleeve_again;             /* the records have changed: the one chosen shows its sleeve anew */
+static void crate_close(void)            /* the store closes: the records counted again, the first on the turntable */
+{
+    crate_scan();
+    needle = 0;
+    want = 0;
+    crate_slot = -1;
+    crate_seen = 0;
+    crate_open = 0;
+    sleeve_again = 1;
+}
+int app_sysex(const uint8_t *p, uint32_t n) { return crate_sysex(p, n); }
 
 /* --------------------------------------------------------------- settings --- */
 static void knobs_set(void)
@@ -274,6 +301,7 @@ static void settings_load(void)
 void app_init(void)
 {
     lf_init(44100.0f, 1);
+    crate_scan();
     settings_load();
 }
 
@@ -472,6 +500,9 @@ static void input(void)
 
 void app_input_only(void) { input(); }
 
+#define SLEEVE_MS 3000u
+static int32_t sleeve_for = -1;          /* the record whose sleeve was last held up, and until when */
+static uint32_t sleeve_until;
 /* what the picture is shown: the time, the beat, the slice playing, the knobs */
 static void look(void)
 {
@@ -483,7 +514,13 @@ static void look(void)
     view_ms = now;
     if (dt > 0.25f)
         dt = 0.25f;
-    view.shot = t->shot;
+    if (want != sleeve_for || sleeve_again) {                /* another record: its sleeve held up for a moment, then its picture */
+        sleeve_for = want;
+        sleeve_again = 0;
+        sleeve_until = now + SLEEVE_MS;
+    }
+    view.cover = crate_n ? crate_cov[want] : 0;
+    view.shot = view.cover && (int32_t)(sleeve_until - now) > 0 ? LF_SHOT_COVER : t->shot;
     view.t += dt;
     if (view.t > 4096.0f)
         view.t -= 4096.0f;
@@ -657,6 +694,12 @@ void app_ui_init(void)
 void app_frame(void)
 {
     uint32_t now = plat_ms();
+    if (crate_open && now - crate_at >= CRATE_QUIET_MS)      /* a store that went away */
+        crate_close();
+    if (crate_open) {
+        needle = 0;
+        say_on_screen("RECORD STORE", -1);
+    }
     input();
     if (now - load_at >= 500u) {             /* twice a second: the load, and the most it has been since PLAY */
         uint32_t l = plat_cpu_pct();
@@ -693,6 +736,19 @@ int app_expect(const char *what, int *got)
         *got = lf_bar();
     else if (!strcmp(what, "load"))
         *got = (int)load_peak;
+    else if (!strcmp(what, "records"))
+        *got = crate_n;
+    else if (!strcmp(what, "store"))
+        *got = crate_open;
+    else if (!strcmp(what, "tracks"))
+        *got = NTRACKS;
+    else if (!strcmp(what, "name")) {     /* the record chosen, as its name's number */
+        const char *c = TRACK[want]->name;
+        uint32_t h = 2166136261u;
+        for (; *c; c++)
+            h = (h ^ (uint8_t)*c) * 16777619u;
+        *got = (int)(h & 0x7FFFFFFFu);
+    }
     else if (!strcmp(what, "lasttrack"))
         *got = want == NTRACKS - 1;
     else if (!strcmp(what, "shot"))
