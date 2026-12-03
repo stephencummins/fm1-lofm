@@ -7,7 +7,10 @@
   "tagline": "Lofi from a worn record: put the needle down",
   "description": "A lofi record player for the FM-1. A small band plays a tune onto a worn record, with quiet drums and a bass behind it; the knobs are the filter, the wobble and the dust.",
   "tags": ["generative", "sampler"],
+  "install": "https://lofm.stephen8n.com/install/",
+  "site": "https://lofm.stephen8n.com/",
   "source": "https://github.com/stephencummins/fm1-lofm",
+  "screenshot": "docs/card.png",
   "hardware": {
     "models": ["FM-1"],
     "flash": ["856014", "B36014"],
