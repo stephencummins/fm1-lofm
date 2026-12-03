@@ -7,7 +7,7 @@ sets the order on PRESET). It refuses a track that does not add up, and says whi
     credit  Gustav Holst, 1906 (the tune "Cranham")
     bar     16          # steps in a bar: 16 (4/4, four steps a beat) or 12 (6/8, six steps a beat)
     tempo   72          # beats a minute
-    shot    tree        # the picture: tree (the little tree at night), pond (the skaters), lot (trees for sale) or walk (carol singers)
+    shot    tree        # the picture: tree (the little tree at night), pond (the skaters), lot (trees for sale) walk (carol singers), flakes (catching snowflakes), window (indoors, the record player), snowman, sleigh, or night (a still, starry night)
     swing   58          # 50 straight .. 66 a triplet: how long the first of each pair of steps is
                         # 'swing 66 eighths' swings the eighths instead (jazz, not hip-hop); bars of 16 only
     kit     brushes     # or sticks

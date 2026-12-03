@@ -19,8 +19,8 @@ LoFM-1 is by Stephen Cummins, under GPL-3.0-only (LICENSE).
 **O Come, All Ye Faithful** (Adeste Fideles) is by John Francis Wade, about 1743; the tune and the chord on each
 beat follow the Mutopia Project's public-domain setting (WadeJF/adeste_fideles).
 
-**Silent Night** (Stille Nacht) is by Franz Xaver Gruber, 1818; the tune and the chords follow the Mutopia Project's
-public-domain setting (GruberFX/stille_nacht).
+**O Holy Night** (Minuit, chrétiens) is by Adolphe Adam, 1847; the tune, the chords and the broken chords under it
+follow the Mutopia Project's public-domain edition (AdamA/minuit_chretiens).
 
 **Snowflake Lucy** is Stephen Cummins's own riff. The two demo loops (`tracks/90-demo-four.txt`,
 `tracks/91-demo-three.txt`) are LoFM-1's own.

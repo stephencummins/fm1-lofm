@@ -145,7 +145,7 @@ static inline float organ_tick(void)
         time round (Karplus and Strong's string); the pluck is a burst of soft noise. At the third rate ---- */
 #define NGTR 8
 #define GTR_N 256
-#define GTR_GAIN 0.85f
+#define GTR_GAIN 0.95f
 typedef struct { float buf[GTR_N], len, last, fb, hold; int w, on, left; } Gtr;
 static Gtr gtr[NGTR];
 static int gtr_next, gtr_on_any;
@@ -253,6 +253,7 @@ static inline float rec_tick(void)
 /* ---- the record: what the keys go onto. It is made at a third of the rate (record_slow), as an old sampler's
         8 bits were, and its surface is laid over it at the full rate (record_fast) ---- */
 #define WOW_N 1024
+#define REC_BASE 0.024f                                        /* the wow's delay at rest, seconds: more than it ever swings */
 static float wow_buf[WOW_N];
 static int wow_w;
 static float flut_ph, drift, drift_aim, turn_ph;              /* turn_ph: where the record is in its 1.8 s turn */
@@ -285,6 +286,7 @@ static int xf, loop_len, loop_n, shot_n;               /* shot_n: a move that en
 static int chop_slot = -1, show_slice = -1, slot_len, held_i;
 static uint32_t held_keys, moves;
 static volatile float beat_heard;
+static float speed = 1.0f;                                      /* lf_speed */
 static float stop_rate, hush = 1.0f, hush_aim = 1.0f;  /* hush: the drums and the bass, down for a tape stop and a spin back */
 
 static inline float ring_read(float lag)
@@ -374,7 +376,8 @@ static inline void record_slow(float x, int ns)
     flut_ph += K.flut; if (flut_ph >= 1.0f) flut_ph -= 1.0f;
     if ((wow_w & 255) == 0) drift_aim = rnds();
     drift += (drift_aim - drift) * K.drift;
-    float d = SR3 * (0.012f + wob * (0.0022f * fm_sin_turns(turn_ph) + 0.00003f * fm_sin_turns(flut_ph) + 0.0012f * drift));
+    float deep = wob * (0.4f + 2.6f * wob);                     /* a little is a little; right up is a warped record */
+    float d = SR3 * (REC_BASE + deep * (0.0045f * fm_sin_turns(turn_ph) + 0.00006f * fm_sin_turns(flut_ph) + 0.0015f * drift));
     float rp = (float)wow_w - d; if (rp < 0.0f) rp += WOW_N;
     int i0 = (int)rp; float fr = rp - (float)i0;
     float y = wow_buf[i0 & (WOW_N - 1)] * (1.0f - fr) + wow_buf[(i0 + 1) & (WOW_N - 1)] * fr;
@@ -428,6 +431,7 @@ static void post(float ms, int kind, int a, float vel, float secs, float pitch, 
 {
     if (n_ev >= NEV) return;
     Ev *e = &ev[n_ev++];
+    if (kind == EV_DRUM || kind == EV_HAT || kind == EV_BASS) ms += 12.0f;   /* (the record is 12 ms later than it was: these keep their place by it) */
     e->at = now + (int32_t)((14.0f + ms) * 0.001f * SR); e->kind = (uint8_t)kind; e->a = (uint8_t)a;
     e->vel = vel; e->secs = secs; e->pitch = pitch; e->pan = pan;
     if (n_ev == 1 || e->at < next_due) next_due = e->at;
@@ -461,7 +465,7 @@ static void fire(void)
 }
 static float step_secs(int s)                                  /* a step's length: steps go in pairs, the first the longer */
 {
-    float base = 60.0f / trk->bpm / (trk->steps == 12 ? 6.0f : 4.0f);
+    float base = 60.0f / (trk->bpm * speed) / (trk->steps == 12 ? 6.0f : 4.0f);
     if (trk->swing8 && trk->steps == 16)                       /* the eighths swing: a beat's first two steps the longer */
         return base * 2.0f * (s & 2 ? 1.0f - trk->swing : trk->swing);
     return base * 2.0f * (s & 1 ? 1.0f - trk->swing : trk->swing);
@@ -499,7 +503,7 @@ static void do_step(void)
     if (moves & 1u << LF_M_ALONE) on &= LF_P_KEYS | LF_P_TUNE | LF_P_ARP;
     if (!(s & 1)) {                                            /* a slice begins when this step is heard: the notes' lag, and the record's */
         chop_slot = ((bar & 1) * t->steps + s) / 2;
-        chop_due = ring_w + (uint32_t)(0.026f * SR3);
+        chop_due = ring_w + (uint32_t)((0.014f + REC_BASE) * SR3);
     }
     if (s == 0 && t->rec && rec_bar++ % t->rec_bars == 0) post(0.0f, EV_REC, 0, 1.0f, 0, 1.0f, 0.5f);
     float v;
@@ -619,6 +623,7 @@ void lf_move(int m, int down)
 }
 float lf_kick(void) { return duck; }
 float lf_beat(void) { return beat_heard; }
+void lf_speed(float m) { speed = m < 0.75f ? 0.75f : m > 1.3f ? 1.3f : m; }
 void lf_seed(uint32_t seed) { rng = seed ? seed : 1u; }
 
 void lf_render(float *lr, int n)
@@ -678,6 +683,6 @@ void lf_render(float *lr, int n)
     if (bar >= 0) {                                             /* where the music heard is, in beats: the head's lag taken off */
         int cs = (step + trk->steps - 1) % trk->steps;
         float spb = trk->steps == 12 ? 6.0f : 4.0f, fr = 1.0f - to_step / (step_secs(cs) * SR);
-        beat_heard = (float)bar * ((float)trk->steps / spb) + ((float)cs + fm_clampf(fr, 0.0f, 1.0f)) / spb - hd.lag * DT3 * trk->bpm * (1.0f / 60.0f);
+        beat_heard = (float)bar * ((float)trk->steps / spb) + ((float)cs + fm_clampf(fr, 0.0f, 1.0f)) / spb - hd.lag * DT3 * trk->bpm * speed * (1.0f / 60.0f);
     }
 }

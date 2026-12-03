@@ -1,0 +1,47 @@
+# SELECT, and LoFM-1 over MIDI, in the simulator
+wait 600
+# SELECT is the tempo: eight clicks either way and no further
+turn SELECT 3
+wait 30
+expect tempo 3
+turn SELECT 20
+wait 30
+expect tempo 8
+turn SELECT -8
+wait 30
+expect tempo 0
+# start is PLAY; a program change chooses the record; CC 20-23 are the knobs (20: 64 is the middle)
+midi FA
+wait 200
+expect playing 1
+midi C0 02
+wait 3000
+expect track 2
+midi B0 15 7F
+wait 100
+expect wobble 20
+midi B0 14 00
+wait 100
+expect filter -20
+midi B0 14 40
+wait 100
+expect filter 0
+# notes 53-79 are the keys: 60 is the fifth white key (slice 4)
+wait 6000
+midi 90 3C 64
+wait 1500
+expect slot 4
+midi 80 3C 00
+wait 300
+expect hands 0
+# CC 30-39 are the moves: 34 is NO DRUMS, the fifth black key (key 10)
+midi B0 22 7F
+wait 200
+expect hands 1024
+midi B0 22 00
+wait 200
+expect hands 0
+# stop lifts the needle
+midi FC
+wait 200
+expect playing 0

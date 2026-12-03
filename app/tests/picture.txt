@@ -11,23 +11,35 @@ turn K2 12
 turn K3 12
 wait 1200
 shot picture-tree-worn.png
+turn K2 -12
+turn K3 -12
+# every record has its own shot: flakes, snowman, window, pond, sleigh, walk, lot
 turn PRESET 1
-wait 6000
+wait 5000
+expect shot 4
+shot picture-flakes.png
+turn PRESET 1
+wait 5000
+expect shot 6
+shot picture-snowman.png
+turn PRESET 1
+wait 5000
+expect shot 5
+shot picture-window.png
+turn PRESET 1
+wait 5000
 expect shot 1
 shot picture-pond.png
 turn ALGO 1
 wait 3000
 shot picture-pond-no-numbers.png
-# the other shots (records 3 and 7), FILTER's fog and frost, and a key held with the drums out
+turn ALGO 1
 turn PRESET 1
 wait 5000
-expect shot 2
-shot picture-lot.png
-turn K1 -14
-wait 600
-shot picture-lot-fog.png
-turn K1 14
-turn PRESET 4
+expect shot 7
+shot picture-sleigh.png
+# FILTER right of the middle: frost; a key held and the drums out
+turn PRESET 1
 wait 5000
 expect shot 3
 turn K1 12
@@ -38,5 +50,18 @@ shot picture-walk-frost-held.png
 key w3 up
 key b4 up
 turn K1 -12
+turn PRESET 1
+wait 5000
+expect shot 8
+shot picture-night.png
+# FILTER left of the middle: fog (the first demo keeps the tree lot)
+turn PRESET 1
+wait 5000
+expect shot 2
+shot picture-lot.png
+turn K1 -14
+wait 600
+shot picture-lot-fog.png
+turn K1 14
 # no strip was drawn over while the FM-1 would still have been sending it (with the numbers on, and off)
 expect torn 0

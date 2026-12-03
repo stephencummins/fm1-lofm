@@ -2,7 +2,7 @@
 # the arp, the tune and the beat are the riff's, note for note. The tune is on the glockenspiel, an octave up.
 name    SNOWFLAKE LUCY
 credit  Stephen Cummins
-shot    pond
+shot    flakes
 bar     16
 tempo   84
 swing   66 eighths

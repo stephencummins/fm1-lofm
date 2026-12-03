@@ -11,6 +11,7 @@
 
 static uint16_t *PX;
 static int Y0, Y1;                        /* the strip's rows: Y0 .. Y1-1 */
+static float INKW = 1.0f;                 /* the pen's width: wider for a figure drawn close up */
 static uint32_t BOIL;                     /* which of the drawings of a line this is: the ink is never still */
 
 static inline uint32_t hash(uint32_t x) { x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16; return x; }
@@ -109,7 +110,7 @@ static void poly(const float *xy, int n, uint16_t c)           /* a shape with n
         if (xl <= xr) span(y, (int)fm_floorf(xl + 0.5f), (int)fm_floorf(xr + 0.5f), c);
     }
 }
-static float ink_r(uint32_t id) { return 0.75f + 0.6f * hf(id * 2654435761u + BOIL * 97u); }   /* the pen: never one width */
+static float ink_r(uint32_t id) { return (0.75f + 0.6f * hf(id * 2654435761u + BOIL * 97u)) * INKW; }   /* the pen: never one width */
 static void ink(float x0, float y0, float x1, float y1, uint32_t id) { cap(x0, y0, x1, y1, ink_r(id), INK); }
 static void outline(const float *xy, int n, uint32_t id)
 {
@@ -161,7 +162,7 @@ static void gnome(float x, float y, float s, int who, float lean, float up, floa
     blob(x + 3.5f * u - stride * 4.0f * u, y - 1.2f * u - fm_maxf(0.0f, -stride) * 1.5f * u, 3.2f * u, 1.8f * u, INK, id + 1);
     /* the arm behind */
     float ax = headx + 6.0f * u, ay = shy + 2.0f * u, hx = ax + (5.0f + 3.0f * up) * u, hy = ay + (7.0f - 15.0f * up) * u;
-    cap(ax, ay, hx, hy, 2.0f * u + 1.0f, INK);
+    cap(ax, ay, hx, hy, 2.0f * u + INKW, INK);
     cap(ax, ay, hx, hy, 2.0f * u, g->coat);
     blob(hx, hy, 2.2f * u, 2.2f * u, mitt, id + 2);
     /* the coat */
@@ -170,9 +171,9 @@ static void gnome(float x, float y, float s, int who, float lean, float up, floa
     outline(coat, 4, id + 4);
     cap(x - 8.0f * u, hipy + 1.5f * u, x + 8.0f * u, hipy + 1.5f * u, 1.0f * u, mix(g->coat, RGB(0xffffffu), 6));   /* its hem */
     /* the scarf, then the beard over it, the face under the hat, the nose */
-    cap(headx - 5.5f * u, shy + 1.0f * u, headx + 5.5f * u, shy + 1.0f * u, 1.8f * u + 0.8f, INK);
+    cap(headx - 5.5f * u, shy + 1.0f * u, headx + 5.5f * u, shy + 1.0f * u, 1.8f * u + 0.8f * INKW, INK);
     cap(headx - 5.5f * u, shy + 1.0f * u, headx + 5.5f * u, shy + 1.0f * u, 1.8f * u, g->scarf);
-    cap(headx + 5.0f * u, shy + 1.5f * u, headx + 8.5f * u - lean * 5.0f * u, shy + 9.0f * u, 1.5f * u + 0.8f, INK);
+    cap(headx + 5.0f * u, shy + 1.5f * u, headx + 8.5f * u - lean * 5.0f * u, shy + 9.0f * u, 1.5f * u + 0.8f * INKW, INK);
     cap(headx + 5.0f * u, shy + 1.5f * u, headx + 8.5f * u - lean * 5.0f * u, shy + 9.0f * u, 1.5f * u, g->scarf);
     float bd[6] = { headx - 6.0f * u, heady + 0.5f * u, headx + 6.0f * u, heady + 0.5f * u, headx + lean * 2.5f * u, heady + 15.0f * u };
     poly(bd, 3, beard);
@@ -181,7 +182,7 @@ static void gnome(float x, float y, float s, int who, float lean, float up, floa
     blob(headx + lean * 1.5f * u, heady + 2.2f * u, 2.3f * u, 2.0f * u, RGB(0xe88870u), id + 15);
     /* the arm in front */
     ax = headx - 6.0f * u; hx = ax - (5.0f + 3.0f * up) * u; hy = ay + (7.0f - 15.0f * up) * u;
-    cap(ax, ay, hx, hy, 2.0f * u + 1.0f, INK);
+    cap(ax, ay, hx, hy, 2.0f * u + INKW, INK);
     cap(ax, ay, hx, hy, 2.0f * u, g->coat);
     blob(hx, hy, 2.2f * u, 2.2f * u, mitt, id + 3);
     /* the hat: down over the eyes, its point never quite straight */
@@ -506,11 +507,307 @@ static void shot_walk(const LfView *v)
     snow(v, 17u, RGB(0xf8f4ffu));
 }
 
+/* ---- catching snowflakes: a grey-blue day, one of them close up, face to the sky; a flake lands in a mitten every
+        other beat, one hand and then the other ---- */
+static void flake6(float x, float y, float r, float w, uint16_t c)
+{
+    cap(x - r, y, x + r, y, w, c);
+    cap(x - r * 0.5f, y - r * 0.87f, x + r * 0.5f, y + r * 0.87f, w, c);
+    cap(x + r * 0.5f, y - r * 0.87f, x - r * 0.5f, y + r * 0.87f, w, c);
+}
+static void shot_flakes(const LfView *v)
+{
+    float b = v->beat, half = b * 0.5f, p = half - fm_floorf(half);
+    int side = (int)fm_floorf(half) & 1;
+    float lean = 0.1f * sn(b * 0.125f), hx = 120.0f + lean * 25.0f, reach = p > 0.6f ? (p - 0.6f) * 2.5f : 0.0f;
+    ground(0, 150, RGB(0x7c98b4u), RGB(0xc8d8e4u), 6, 71u);
+    if (Y1 > 150) ground(150, 240, RGB(0xe4ecf4u), RGB(0xf4f6fau), 3, 73u);
+    ell(36.0f, 202.0f, 150.0f, 72.0f, INK);                     /* a hill, and two more of them on the next one, small */
+    ell(36.0f, 203.5f, 149.0f, 72.0f, RGB(0xe4ecf4u));
+    pine(20.0f, 140.0f, 42.0f, 1100u, RGB(0x2c5c5cu));
+    pine(50.0f, 138.0f, 30.0f, 1140u, RGB(0x244c58u));
+    ell(214.0f, 216.0f, 124.0f, 72.0f, INK);
+    ell(214.0f, 217.5f, 123.0f, 72.0f, RGB(0xdce6f0u));
+    gnome(186.0f, 153.0f, 25.0f, 3, 0.25f * sn(b * 0.25f), 0.9f, 0.0f);
+    gnome(212.0f, 156.0f, 21.0f, 1, 0.25f * sn(b * 0.25f + 0.4f), 0.75f, 0.0f);
+    for (int i = 0; i < 5; i++) {                               /* big flakes, slow, turning over */
+        uint32_t h = hash(1160u + (uint32_t)i);
+        float y = (float)(h & 255u) + v->t * (9.0f + (float)(h >> 8 & 7u));
+        y -= 190.0f * fm_floorf(y / 190.0f);
+        flake6((float)(h >> 12 & 255u) * 0.94f + 6.0f * sn(v->t * 0.07f + (float)i * 0.2f), y + 24.0f, 4.0f + (float)(h >> 20 & 3u), 0.7f, RGB(0xffffffu));
+    }
+    INKW = 2.2f;                                                /* the one close up */
+    gnome(120.0f, 316.0f, 200.0f, 0, lean, 0.78f + 0.22f * reach, 0.0f);
+    INKW = 1.0f;
+    if (v->section >= 1) cap(hx - 27.0f, 194.0f, hx + 27.0f, 194.0f, 3.0f + (v->section >= 2 ? 1.5f : 0.0f), RGB(0xffffffu));   /* snow settles on the brim */
+    {   /* the flake coming down, and the last one, landed */
+        float tx = hx + (side ? 70.0f : -70.0f), ty = 180.0f, ox = hx + (side ? -70.0f : 70.0f);
+        flake6(tx + (1.0f - p) * 22.0f * sn(p * 1.3f), 34.0f + (ty - 34.0f) * p, 7.0f, 1.3f, RGB(0xffffffu));
+        if (p < 0.2f) dither(ox, ty + 6.0f, 15.0f * (1.0f - p * 5.0f) + 2.0f, RGB(0xffffffu));
+        if (p < 0.5f) flake6(ox, ty + 4.0f, 5.0f, 1.0f, RGB(0xffffffu));
+    }
+    snow(v, 21u, RGB(0xffffffu));
+}
+
+/* ---- the window: indoors, warm. The record player on the table, a mince pie going bite by bite as the track
+        goes on, a candle, and the snow outside ---- */
+static void boxed(float x0, float y0, float x1, float y1, uint16_t c)       /* a rectangle, inked round */
+{
+    rect(x0 - 1.5f, y0 - 1.5f, x1 + 1.5f, y1 + 1.5f, INK);
+    rect(x0, y0, x1, y1, c);
+}
+static void shot_window(const LfView *v)
+{
+    float b = v->beat;
+    uint16_t wall = RGB(0x5c3038u), wall2 = RGB(0x6c3c44u), wood = RGB(0xe8dcc8u), plate = RGB(0xf0ece0u);
+    ground(0, 160, RGB(0x141c40u), RGB(0x34407cu), 5, 81u);     /* outside: night, a hill, a tree, the moon */
+    dither(170.0f, 66.0f, 17.0f, RGB(0x8c8cc8u));
+    blob(170.0f, 66.0f, 9.0f, 9.0f, RGB(0xf4f0d8u), 1200u);
+    ell(120.0f, 196.0f, 160.0f, 62.0f, RGB(0xa8a8d8u));
+    pine(92.0f, 146.0f, 46.0f, 1210u, RGB(0x244c58u));
+    snow(v, 25u, RGB(0xf8f4ffu));
+    rect(0.0f, 0.0f, 240.0f, 36.0f, wall);                      /* the wall round it, papered in stripes */
+    rect(0.0f, 36.0f, 56.0f, 176.0f, wall);
+    rect(196.0f, 36.0f, 240.0f, 176.0f, wall);
+    rect(56.0f, 150.0f, 196.0f, 176.0f, wall);
+    for (int x = 6; x < 240; x += 16) rect((float)x, 0.0f, (float)x + 3.0f, x >= 56 && x < 196 ? 36.0f : 176.0f, wall2);
+    rect(50.0f, 30.0f, 202.0f, 36.0f, wood);                    /* the frame, its bars, the sill */
+    rect(50.0f, 36.0f, 56.0f, 150.0f, wood);
+    rect(196.0f, 36.0f, 202.0f, 150.0f, wood);
+    rect(124.0f, 36.0f, 128.0f, 150.0f, wood);
+    rect(56.0f, 90.0f, 196.0f, 94.0f, wood);
+    { float fr[8] = { 50.0f, 30.0f, 202.0f, 30.0f, 202.0f, 150.0f, 50.0f, 150.0f }; outline(fr, 4, 1220u); }
+    { float in[8] = { 56.0f, 36.0f, 196.0f, 36.0f, 196.0f, 150.0f, 56.0f, 150.0f }; outline(in, 4, 1230u); }
+    boxed(44.0f, 150.0f, 208.0f, 157.0f, wood);
+    if (Y1 > 176) ground(176, 240, RGB(0x8c5c3cu), RGB(0x5c3c2cu), 3, 83u);    /* the table */
+    cap(-4.0f, 176.0f, 244.0f, 176.0f, 1.1f, INK);
+    /* the record player: the record goes round with the beat, the arm rides it */
+    { float top[8] = { 140.0f, 168.0f, 216.0f, 168.0f, 226.0f, 190.0f, 130.0f, 190.0f }, a = b * 0.5f;
+      boxed(130.0f, 190.0f, 226.0f, 214.0f, RGB(0x8c3c3cu));
+      poly(top, 4, RGB(0xa85050u)); outline(top, 4, 1240u);
+      ell(174.0f, 179.0f, 32.0f, 8.6f, INK);
+      ell(174.0f, 179.0f, 30.0f, 7.6f, RGB(0x20202cu));
+      ell(174.0f, 179.0f, 22.0f, 5.5f, RGB(0x34343eu));
+      ell(174.0f, 179.0f, 20.5f, 5.0f, RGB(0x20202cu));
+      cap(174.0f + 11.0f * cs(a), 179.0f + 2.8f * sn(a), 174.0f + 28.0f * cs(a), 179.0f + 7.0f * sn(a), 0.8f, RGB(0x7c7c90u));   /* the light on it */
+      ell(174.0f, 179.0f, 8.5f, 2.4f, RGB(0xf0c040u));
+      ell(174.0f + 5.0f * cs(a), 179.0f + 1.4f * sn(a), 1.6f, 0.9f, RGB(0xc8343cu));
+      blob(214.0f, 172.0f, 3.0f, 3.0f, RGB(0xd8d8e0u), 1250u);
+      cap(214.0f, 172.0f, 194.0f + 2.5f * v->wobble * sn(v->t * 0.7f), 177.0f, 2.2f, INK);
+      cap(214.0f, 172.0f, 194.0f + 2.5f * v->wobble * sn(v->t * 0.7f), 177.0f, 1.2f, RGB(0xd8d8e0u)); }
+    /* the candle */
+    dither(116.0f, 186.0f, 12.0f + 2.0f * hf(BOIL * 31u), RGB(0xe8b060u));
+    boxed(113.0f, 194.0f, 119.0f, 216.0f, plate);
+    blob(116.0f + 0.7f * sn(v->t * 2.3f), 187.0f, 2.4f, 4.2f, RGB(0xffd868u), 1260u);
+    /* the pie on its plate: a bite gone for each part of the track that has come round, the steam while it is warm */
+    ell(80.0f, 212.0f, 35.0f, 9.5f, INK);
+    ell(80.0f, 212.0f, 33.5f, 8.5f, plate);
+    ell(80.0f, 207.0f, 25.0f, 7.5f, INK);
+    ell(80.0f, 206.5f, 23.8f, 6.6f, RGB(0xd09848u));
+    ell(80.0f, 205.0f, 19.0f, 4.8f, RGB(0xe8bc70u));
+    cap(75.0f, 205.0f, 85.0f, 205.0f, 0.9f, RGB(0x8c5a30u));
+    cap(80.0f, 202.5f, 80.0f, 207.5f, 0.9f, RGB(0x8c5a30u));
+    for (int k = 0; k < v->section && k < 4; k++) {
+        float a = 0.06f + 0.27f * (float)k;
+        ell(80.0f + 22.0f * cs(a), 206.5f + 6.0f * sn(a), 9.0f, 4.6f, plate);
+        ell(80.0f + 30.0f * cs(a + 0.05f), 213.0f + 4.0f * sn(a), 1.2f, 0.8f, RGB(0xd09848u));   /* a crumb */
+    }
+    if (v->section < 3)
+        for (int k = 0; k < 3; k++) {
+            float q = v->t * 0.22f + (float)k * 0.33f; q -= fm_floorf(q);
+            dither(80.0f + 7.0f * sn(v->t * 0.19f + (float)k * 0.3f), 196.0f - 34.0f * q, 3.0f + 4.0f * q, RGB(0xc8b8b0u));
+        }
+    INKW = 1.5f;                                                /* and someone listening, nodding */
+    gnome(30.0f, 246.0f, 88.0f, 2, 0.22f * sn(b * 0.5f), 0.05f, 0.0f);
+    INKW = 1.0f;
+}
+
+/* ---- the snowman: a grey-blue day. A ball for each part of the track that has come round, then his hat, scarf and
+        arms; one pats him on the kick, one rolls the next ball up ---- */
+static void shot_snowman(const LfView *v)
+{
+    float b = v->beat, sx = 148.0f, q = b * (1.0f / 16.0f), f = q - fm_floorf(q);
+    int built = v->section;
+    uint16_t white = RGB(0xf8fafcu);
+    ground(0, 120, RGB(0x8ca4bcu), RGB(0xc4d4e0u), 5, 91u);
+    if (Y1 > 120) ground(120, 240, RGB(0xdce6f0u), RGB(0xf4f6fau), 4, 93u);
+    ell(190.0f, 196.0f, 170.0f, 84.0f, INK);
+    ell(190.0f, 197.5f, 169.0f, 84.0f, RGB(0xe8eef6u));
+    pine(204.0f, 126.0f, 50.0f, 1300u, RGB(0x2c5c5cu));
+    pine(228.0f, 132.0f, 36.0f, 1340u, RGB(0x244c58u));
+    pine(96.0f, 130.0f, 34.0f, 1380u, RGB(0x244c58u));
+    cap(-4.0f, 134.0f, 70.0f, 134.0f, 1.0f, INK);                /* a fence */
+    for (int i = 0; i < 4; i++) cap(6.0f + 20.0f * (float)i, 127.0f, 6.0f + 20.0f * (float)i, 141.0f, 1.3f, INK);
+    dither(sx + 5.0f, 214.0f, 30.0f, RGB(0xb8c8dcu));
+    blob(sx, 190.0f, 30.0f, 27.0f, white, 1400u);
+    if (built >= 1) {
+        blob(sx, 150.0f, 22.0f, 20.0f, white, 1401u);
+        for (int i = 0; i < 3; i++) ell(sx, 141.0f + 8.0f * (float)i, 1.8f, 1.8f, INK);
+    }
+    if (built >= 2) {
+        float nose[6] = { sx + 3.0f, 118.0f, sx + 3.0f, 123.0f, sx + 19.0f, 122.0f };
+        blob(sx, 119.0f, 15.0f, 14.0f, white, 1402u);
+        ell(sx - 5.0f, 115.0f, 1.7f, 1.9f, INK);
+        ell(sx + 6.0f, 115.0f, 1.7f, 1.9f, INK);
+        poly(nose, 3, RGB(0xf08030u)); outline(nose, 3, 1410u);
+        for (int i = 0; i < 4; i++) ell(sx - 5.0f + 3.6f * (float)i, 126.0f + (i == 0 || i == 3 ? -1.0f : 0.5f), 0.9f, 0.9f, INK);
+    }
+    if (built >= 3) {
+        float hat[6] = { sx - 13.0f, 108.0f, sx + 13.0f, 108.0f, sx + 4.0f, 76.0f };
+        poly(hat, 3, RGB(0xc8343cu)); outline(hat, 3, 1420u);
+        cap(sx - 12.0f, 108.0f, sx + 12.0f, 108.0f, 2.0f, RGB(0xe8a0a0u));
+        cap(sx - 13.0f, 133.0f, sx + 13.0f, 133.0f, 3.6f, INK);
+        cap(sx - 13.0f, 133.0f, sx + 13.0f, 133.0f, 2.6f, RGB(0x2c8c7cu));
+        cap(sx + 11.0f, 134.0f, sx + 16.0f, 150.0f, 3.2f, INK);
+        cap(sx + 11.0f, 134.0f, sx + 16.0f, 150.0f, 2.2f, RGB(0x2c8c7cu));
+        ink(sx - 20.0f, 148.0f, sx - 44.0f, 134.0f, 1430u); ink(sx - 38.0f, 137.0f, sx - 42.0f, 128.0f, 1431u);
+        ink(sx + 20.0f, 148.0f, sx + 44.0f, 136.0f, 1432u); ink(sx + 38.0f, 139.0f, sx + 46.0f, 130.0f, 1433u);
+    }
+    if (v->out & 1) gnome(208.0f, 220.0f, 31.0f, 1, 0.0f, 0.0f, 0.0f);
+    else gnome(204.0f, 218.0f, 46.0f, 1, -0.45f - 0.15f * v->kick, v->kick > 0.4f ? 0.85f : 0.35f, 0.0f);
+    {   /* the next ball, growing as it comes */
+        float r = 7.0f + 11.0f * f, bx = 16.0f + 74.0f * f, a = bx / (6.2832f * r);
+        if (v->out & 2) gnome(30.0f, 226.0f, 30.0f, 4, 0.0f, 0.0f, 0.0f);
+        else gnome(bx - r - 9.0f, 228.0f, 42.0f, 4, 0.55f, 0.35f, 0.8f * sn(b * 0.5f));
+        dither(bx + 3.0f, 229.0f, r, RGB(0xb8c8dcu));
+        blob(bx, 228.0f - r, r, r, white, 1440u);
+        ell(bx + r * 0.6f * cs(a), 228.0f - r + r * 0.6f * sn(a), 1.4f, 1.4f, RGB(0xb8c8dcu));
+        ell(bx + r * 0.5f * cs(a + 0.4f), 228.0f - r + r * 0.5f * sn(a + 0.4f), 1.1f, 1.1f, RGB(0xb8c8dcu));
+    }
+    snow(v, 29u, RGB(0xffffffu));
+}
+
+/* ---- the sleigh: dusk, rose and purple. A reindeer trots on the spot while the land goes by; the bells on its
+        harness flash on every eighth ---- */
+static void shot_sleigh(const LfView *v)
+{
+    float b = v->beat, s = b * 9.0f, trot = sn(b * 0.5f), bob = 1.6f * fm_fabsf(trot), e = b * 2.0f - fm_floorf(b * 2.0f);
+    uint16_t hide = RGB(0x9c6c44u), bell = e < 0.3f ? RGB(0xfff8c8u) : RGB(0xf0c040u);
+    ground(0, 150, RGB(0x1c1840u), RGB(0x8c4878u), 7, 101u);
+    for (int i = 0; i < 16; i++) {
+        uint32_t h = hash(1500u + (uint32_t)i);
+        if ((h >> 16 & 3u) == ((uint32_t)(v->t * 1.5f) + (uint32_t)i) % 3u) continue;
+        ell((float)(h & 255u) * 0.94f, 32.0f + (float)(h >> 8 & 63u), 1.0f, 1.0f, RGB(0xfff0c8u));
+    }
+    dither(184.0f, 74.0f, 31.0f, RGB(0xb878a8u));
+    blob(184.0f, 74.0f, 20.0f, 20.0f, RGB(0xf8ecd8u), 1510u);
+    if (Y1 > 150) ground(150, 240, RGB(0xb8a8d8u), RGB(0xf0ecf8u), 5, 103u);
+    ell(50.0f, 236.0f, 210.0f, 96.0f, RGB(0x7c6ca8u));          /* the far hills */
+    ell(210.0f, 246.0f, 190.0f, 86.0f, RGB(0x9c8cc4u));
+    { float o = s * 0.35f, k0 = fm_floorf(o / 76.0f);           /* far trees, going by slowly */
+      for (int k = 0; k < 5; k++) {
+          uint32_t h = hash(1520u + ((uint32_t)((int)k0 + k) & 255u));
+          pine((float)k * 76.0f - (o - 76.0f * k0) + (float)(h & 15u), 166.0f + (float)(h >> 4 & 7u), 30.0f + (float)(h >> 8 & 15u), 1530u + (uint32_t)k * 40u, RGB(0x2c3c5cu));
+      } }
+    if (Y1 > 182) ground(182, 240, RGB(0xd8d0ecu), RGB(0xf0ecf8u), 3, 105u);
+    /* the reindeer */
+    dither(76.0f, 208.0f, 20.0f, RGB(0xb8a8d8u));
+    for (int i = 0; i < 4; i++) {
+        float hx = i < 2 ? 62.0f + 5.0f * (float)i : 82.0f + 5.0f * (float)(i - 2), sw = (i & 1 ? -1.0f : 1.0f) * trot * 7.0f;
+        cap(hx, 188.0f - bob, hx + sw, 207.0f - (sw > 3.0f ? 2.0f : 0.0f), 2.2f, INK);
+        cap(hx, 188.0f - bob, hx + sw, 205.0f - (sw > 3.0f ? 2.0f : 0.0f), 1.1f, hide);
+    }
+    blob(75.0f, 184.0f - bob, 17.0f, 8.0f, hide, 1600u);
+    ell(92.5f, 181.0f - bob, 2.6f, 2.4f, RGB(0xf4f0e8u));        /* its tail */
+    cap(61.0f, 181.0f - bob, 52.0f, 169.0f - bob, 5.0f, INK);
+    cap(61.0f, 181.0f - bob, 52.0f, 169.0f - bob, 4.0f, hide);
+    blob(48.0f, 166.0f - bob, 6.5f, 4.6f, hide, 1601u);
+    blob(41.5f, 167.0f - bob, 2.0f, 2.0f, RGB(0xe84040u), 1602u);
+    ell(49.0f, 164.5f - bob, 1.0f, 1.1f, INK);
+    ink(51.0f, 162.0f - bob, 53.0f, 151.0f - bob, 1610u); ink(52.5f, 156.0f - bob, 58.0f, 151.0f - bob, 1611u);
+    ink(50.0f, 162.0f - bob, 46.0f, 152.0f - bob, 1612u); ink(47.5f, 157.0f - bob, 42.5f, 153.0f - bob, 1613u);
+    cap(57.0f, 173.0f - bob, 62.0f, 186.0f - bob, 1.6f, RGB(0xc8343cu));        /* the collar and its bells */
+    for (int i = 0; i < 3; i++) {
+        if (e < 0.3f) dither(57.5f + 2.2f * (float)i, 175.0f + 4.6f * (float)i - bob, 4.5f, RGB(0xfff0a0u));
+        ell(57.5f + 2.2f * (float)i, 175.0f + 4.6f * (float)i - bob, 1.7f, 1.7f, bell);
+    }
+    ink(88.0f, 182.0f - bob, 126.0f, 189.0f, 1620u);
+    /* the sleigh: the driver, the sack, a lantern on a pole */
+    cap(178.0f, 184.0f, 182.0f, 150.0f, 1.2f, INK);
+    dither(182.0f, 147.0f, 11.0f, RGB(0xffe080u));
+    blob(182.0f, 147.0f, 3.4f, 4.2f, RGB(0xffe890u), 1630u);
+    blob(170.0f, 180.0f, 10.0f, 11.0f, RGB(0x8c5a34u), 1631u);
+    gnome(148.0f, 190.0f - bob * 0.4f, 42.0f, 2, 0.12f * trot, 0.3f, 0.0f);
+    { float body[8] = { 122.0f, 185.0f, 190.0f, 180.0f, 187.0f, 201.0f, 128.0f, 201.0f };
+      poly(body, 4, RGB(0xc8343cu)); outline(body, 4, 1640u);
+      cap(124.0f, 186.5f, 188.0f, 181.5f, 1.3f, RGB(0xf0c040u)); }
+    cap(116.0f, 208.0f, 192.0f, 208.0f, 1.5f, INK);
+    cap(116.0f, 208.0f, 110.0f, 200.0f, 1.5f, INK);
+    cap(110.0f, 200.0f, 114.0f, 193.0f, 1.5f, INK);
+    cap(136.0f, 208.0f, 136.0f, 201.0f, 1.2f, INK);
+    cap(176.0f, 208.0f, 176.0f, 201.0f, 1.2f, INK);
+    { float o = s - 64.0f * fm_floorf(s / 64.0f);                /* drifts in front, going by fast */
+      for (int k = 0; k < 6; k++) ell((float)k * 64.0f - o, 238.0f, 20.0f, 8.0f, RGB(0xf8f8fcu)); }
+    snow(v, 33u, RGB(0xf8f4ffu));
+}
+
+/* ---- the holy night: still and dark. A sky that fills with stars as the track goes on, one great star over a
+        chapel on the hill, and three come out to look; when the band comes in they are on their knees ---- */
+static void shot_night(const LfView *v)
+{
+    float b = v->beat, sx = 152.0f, sy = 64.0f, pulse = 0.5f + 0.5f * sn(b * 0.25f);
+    int nstars = 26 + 16 * v->section, kneel = v->section >= 2;
+    ground(0, 176, RGB(0x060a24u), RGB(0x243070u), 8, 111u);
+    for (int i = 0; i < nstars && i < 74; i++) {
+        uint32_t h = hash(1700u + (uint32_t)i * 13u);
+        float x = (float)(h & 255u) * 0.94f, y = 30.0f + (float)(h >> 8 & 127u) * 0.95f;
+        if ((h >> 16 & 3u) == ((uint32_t)(v->t * 1.2f) + (uint32_t)i) % 4u) continue;          /* each goes out a moment in its turn */
+        ell(x, y, h >> 20 & 1u ? 1.3f : 0.9f, h >> 20 & 1u ? 1.3f : 0.9f, h >> 21 & 1u ? RGB(0xfff0c8u) : RGB(0xd8e0ffu));
+        if ((h >> 22 & 7u) == 0u) { cap(x - 2.5f, y, x + 2.5f, y, 0.5f, RGB(0xfff0c8u)); cap(x, y - 2.5f, x, y + 2.5f, 0.5f, RGB(0xfff0c8u)); }
+    }
+    {   /* a falling star, once every eight beats */
+        float q = b * 0.125f, p = (q - fm_floorf(q)) * 8.0f;
+        if (p < 1.0f) { float fx = 60.0f - 46.0f * p, fy = 40.0f + 26.0f * p; cap(fx, fy, fx + 14.0f * (1.0f - p) + 2.0f, fy - 8.0f * (1.0f - p) - 1.0f, 0.7f, RGB(0xfff8e0u)); }
+    }
+    /* the great star: its light breathes with the music, and its rays grow when the band comes in */
+    dither(sx, sy, 15.0f + 4.0f * pulse + 5.0f * v->kick, RGB(0x6c78c8u));
+    dither(sx, sy, 8.0f + 2.0f * pulse, RGB(0xfff0a8u));
+    { float r = (kneel ? 15.0f : 10.0f) + 3.0f * pulse;
+      cap(sx - r, sy, sx + r, sy, 0.8f, RGB(0xfff8d0u));
+      cap(sx, sy - r, sx, sy + r * 2.4f, 0.8f, RGB(0xfff8d0u));           /* the long ray, down to the hill */
+      cap(sx - r * 0.45f, sy - r * 0.45f, sx + r * 0.45f, sy + r * 0.45f, 0.6f, RGB(0xfff8d0u));
+      cap(sx + r * 0.45f, sy - r * 0.45f, sx - r * 0.45f, sy + r * 0.45f, 0.6f, RGB(0xfff8d0u)); }
+    ell(sx, sy, 3.4f, 3.4f, RGB(0xffffffu));
+    /* the far hill and its chapel, a window lit; the near hill, pale under the star */
+    ell(70.0f, 236.0f, 210.0f, 92.0f, RGB(0x3c4a94u));
+    pine(26.0f, 158.0f, 34.0f, 1800u, RGB(0x14243cu));
+    pine(48.0f, 154.0f, 26.0f, 1840u, RGB(0x14243cu));
+    pine(196.0f, 172.0f, 30.0f, 1880u, RGB(0x14243cu));
+    { float roof[6] = { 86.0f, 132.0f, 126.0f, 132.0f, 106.0f, 116.0f }, spire[6] = { 111.0f, 112.0f, 123.0f, 112.0f, 117.0f, 88.0f };
+      boxed(112.0f, 112.0f, 122.0f, 150.0f, RGB(0x4c5890u));              /* the tower and its spire */
+      poly(spire, 3, RGB(0x1c2448u)); outline(spire, 3, 1900u);
+      cap(117.0f, 90.0f, 113.0f, 100.0f, 1.2f, RGB(0xe8ecf8u));           /* snow down one side of it */
+      boxed(90.0f, 132.0f, 122.0f, 150.0f, RGB(0x4c5890u));
+      poly(roof, 3, RGB(0x1c2448u)); outline(roof, 3, 1910u);
+      cap(106.0f, 117.0f, 88.0f, 131.0f, 1.6f, RGB(0xe8ecf8u));
+      cap(106.0f, 117.0f, 110.0f, 121.0f, 1.6f, RGB(0xe8ecf8u));
+      dither(100.0f, 141.0f, 9.0f + 1.5f * pulse, RGB(0xe8b060u));
+      rect(96.5f, 137.0f, 103.5f, 148.0f, INK);
+      ell(100.0f, 137.5f, 3.5f, 3.5f, INK);
+      rect(98.0f, 138.0f, 102.0f, 147.0f, RGB(0xffd868u));
+      ell(100.0f, 138.5f, 2.0f, 2.2f, RGB(0xffd868u));
+      rect(115.0f, 120.0f, 119.0f, 127.0f, RGB(0xffd868u)); }
+    ell(150.0f, 262.0f, 230.0f, 90.0f, INK);
+    ell(150.0f, 263.5f, 229.0f, 90.0f, RGB(0x8c98d0u));
+    if (Y1 > 200) ground(200, 240, RGB(0x8c98d0u), RGB(0xb0bce8u), 3, 113u);
+    /* the three: still, faces up to the star; one has brought a lantern */
+    cap(196.0f, 200.0f, 201.0f, 164.0f, 1.2f, INK);
+    dither(201.0f, 161.0f, 10.0f, RGB(0xffe080u));
+    blob(201.0f, 161.0f, 3.2f, 4.0f, RGB(0xffe890u), 1920u);
+    for (int i = 0; i < 3; i++) {
+        float x = 150.0f + 26.0f * (float)i, y = 214.0f + (i == 1 ? 6.0f : 0.0f), s = (kneel ? 30.0f : 42.0f) - 3.0f * (float)i;
+        dither(x + 3.0f, y + 1.0f, 8.0f, RGB(0x6c78b8u));
+        gnome(x, y, s, i + 2, -0.25f + 0.04f * sn(b * 0.125f + (float)i * 0.3f), kneel ? 0.0f : 0.12f, 0.0f);
+    }
+    snow(v, 37u, RGB(0xe8ecffu));
+}
+
 /* ---- the television: the picture bends, tears, hums and is scanned in lines ---- */
 static void television(const LfView *v, int y)
 {
     uint16_t *p = PX + (y - Y0) * W, row[W];
-    float w = 0.25f + v->wobble * 2.2f + v->stopped * 2.5f;
+    float w = 0.3f + v->wobble * (1.5f + 5.5f * v->wobble) + v->stopped * 2.5f;
+    int late = 1 + (int)(v->wobble * 3.5f);                     /* how far the red trails */
     float bend = w * (1.6f * sn((float)y * 0.006f + v->t * 0.31f) + 0.7f * sn((float)y * 0.031f - v->t * 0.83f));
     float tear = v->t * 31.0f - 290.0f * fm_floorf(v->t * 31.0f / 290.0f) - 25.0f;          /* a band that rolls down the picture */
     int in_tear = (float)y > tear && (float)y < tear + 9.0f + 10.0f * v->wobble;
@@ -542,7 +839,7 @@ static void television(const LfView *v, int y)
                 }
             }
         }
-        if (x > 0 && (y & 1)) c = (uint16_t)((c & 0x07ffu) | (row[x - 1] & 0xf800u));                 /* the red, a little late */
+        if (x >= late && (y & 1)) c = (uint16_t)((c & 0x07ffu) | (row[x - late] & 0xf800u));                 /* the red, a little late */
         if ((y & 1) || in_tear) c = (uint16_t)(((c & 0xf7deu) >> 1) + ((c & 0xe79cu) >> 2));  /* scan lines */
         if (dip) c = (uint16_t)(((c & 0xf7deu) >> 1) + ((c & 0xe79cu) >> 2) + ((c & 0xc718u) >> 3));
         int edge = x < 7 || x >= W - 7 || y < 6 || y >= H - 6;
@@ -565,6 +862,11 @@ void lf_scene_rows(const LfView *v, uint16_t *px, int y0, int n)
     if (v->shot == LF_SHOT_POND) shot_pond(v);
     else if (v->shot == LF_SHOT_LOT) shot_lot(v);
     else if (v->shot == LF_SHOT_WALK) shot_walk(v);
+    else if (v->shot == LF_SHOT_FLAKES) shot_flakes(v);
+    else if (v->shot == LF_SHOT_WINDOW) shot_window(v);
+    else if (v->shot == LF_SHOT_SNOWMAN) shot_snowman(v);
+    else if (v->shot == LF_SHOT_SLEIGH) shot_sleigh(v);
+    else if (v->shot == LF_SHOT_NIGHT) shot_night(v);
     else shot_tree(v);
     bulbs(v);
     for (int y = Y0; y < Y1; y++) television(v, y);

@@ -10,14 +10,14 @@ set -eu
 cd "$(dirname "$0")/.."
 mkdir -p build/stills build/stills-tmp
 cc -std=c99 -O2 -Wall -Wextra -ffp-contract=off -Ibase/include -Icore core/lf_scene.c port/host/stills.c -o build/lfstills
-SHOTS="tree pond lot walk"
+SHOTS="tree pond lot walk flakes window snowman sleigh night"
 i=0
 for shot in $SHOTS; do
     bpm=72; [ $shot = pond ] && bpm=84
     for set in "plain 0.35 0.35 48" "worn 0.9 0.85 48" "clean 0.0 0.0 1"; do
         set -- $set
         d=build/stills-tmp/$shot-$1; rm -rf $d; mkdir -p $d
-        build/lfstills $d $i $2 $3 2 $4 12 $bpm
+        build/lfstills $d $i $2 $3 ${SECTION:-2} $4 12 $bpm
     done
     i=$((i + 1))
 done

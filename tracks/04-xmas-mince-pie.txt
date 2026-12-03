@@ -2,7 +2,7 @@
 # middle, a slow line over them later). None of the sketch's sound or notes are in it.
 name    XMAS MINCE PIE
 credit  LoFM-1, after a sketch by Stephen Cummins
-shot    tree
+shot    window
 bar     16
 tempo   71
 swing   58

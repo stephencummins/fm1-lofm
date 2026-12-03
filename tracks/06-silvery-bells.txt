@@ -2,7 +2,7 @@
 # on every eighth, bells high and far apart). None of the sketch's sound or notes are in it.
 name    SILVERY BELLS
 credit  LoFM-1, after a sketch by Stephen Cummins
-shot    pond
+shot    sleigh
 bar     16
 tempo   89
 swing   54

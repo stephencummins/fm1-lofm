@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* LoFM-1 on the FM-1: a band on a worn record, with clean drums and bass over it (the core, ../core).
  * PLAY puts the needle down and lifts it; PRESET chooses the record; K1 is FILTER (left of the middle a low pass,
- * right a high pass), K2 WOBBLE, K3 DUST, K4 CHOP (the record cut up by itself, more and more); SAVE keeps the knobs.
+ * right a high pass), K2 WOBBLE, K3 DUST, K4 CHOP (the record cut up by itself, more and more); SELECT is the tempo; SAVE keeps the knobs.
  * The sixteen white keys are the last two bars in sixteen slices: one held plays its slice over, several held play in
  * turn. The black keys are the moves (MOVE[], left to right). The screen is the track's
  * picture (../core/lf_scene.c), as on an old television: WOBBLE bends it, DUST snows on it. A line of words comes
@@ -32,6 +32,12 @@ static volatile int32_t want;            /* the record asked for (PRESET) */
 static volatile uint8_t needle;          /* PLAY: 1 the needle down */
 static volatile uint8_t silent;          /* app_panic */
 static volatile uint32_t hands;          /* the keys held, as plat_keys gives them: the main loop writes, the interrupt reads */
+static volatile uint32_t midi_hands;     /* and the keys held over MIDI (notes 53 .. 79 are the FM-1's own 27): the interrupt's */
+static int32_t tempo;                    /* SELECT: -8 .. 8, a fortieth faster or slower a click; not kept */
+#define CC0 20u                          /* the knobs over MIDI: CC 20 FILTER (64 the middle), 21 WOBBLE, 22 DUST, 23 CHOP */
+#define CC_MOVE 30u                      /* the moves: CC 30 TAPE STOP .. 39 SPIN BACK (MOVE[]'s order), 64 and over is down */
+/* MIDI in: a program change chooses the record; CC 20-23 turn the knobs; start, continue and stop are PLAY; notes
+ * 53-79 are the keys, and CC 30-39 are the ten moves. Out, on channel 1: the same CCs when a knob is turned here, a program change with PRESET. */
 static const uint8_t WHITE[16] = PLAT_WHITE_KEYS, BLACK[11] = PLAT_BLACK_KEYS;
 static const char *const MOVE[LF_MOVES] = {"TAPE STOP", "HALF SPEED", "BACKWARDS", "STUTTER", "NO DRUMS", "NO BASS",
                                            "KEYS ALONE", "SLEIGH BELLS", "SKIP", "SPIN BACK"};
@@ -45,10 +51,33 @@ static float mbuf[2u * APP_BLOCK], gain_now;
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
     uint32_t i, pkt;
-    int32_t w = want;
+    int32_t w;
     float gain = (float)master_q12 / 4096.0f * 8300000.0f;
-    while (plat_midi_in(&pkt, 0))        /* (nothing listens to MIDI yet: the queue is emptied) */
-        ;
+    while (plat_midi_in(&pkt, 0)) {
+        uint32_t whole = (pkt >> 8) & 0xFFu, st = whole & 0xF0u, d1 = (pkt >> 16) & 0x7Fu, d2 = (pkt >> 24) & 0x7Fu;
+        if (whole == 0xFAu || whole == 0xFBu)
+            needle = 1;
+        else if (whole == 0xFCu)
+            needle = 0;
+        else if (st == 0xC0u && d1 < (uint32_t)NTRACKS)
+            want = (int32_t)d1;
+        else if (st == 0xB0u && d1 >= CC0 && d1 < CC0 + LF_KNOBS) {
+            int32_t k = (int32_t)(d1 - CC0), v = k == LF_FILTER ? ((int32_t)d2 - 64) * K_MAX / 63 : (int32_t)d2 * K_MAX / 127;
+            set.k[k] = (int8_t)(v < -K_MAX ? -K_MAX : v > K_MAX ? K_MAX : v);
+            lf_knob((int)k, (float)set.k[k] / (float)K_MAX);
+        } else if (st == 0xB0u && d1 >= CC_MOVE && d1 < CC_MOVE + LF_MOVES) {      /* a move, as its black key */
+            if (d2 >= 64u)
+                midi_hands |= 1u << BLACK[d1 - CC_MOVE];
+            else
+                midi_hands &= ~(1u << BLACK[d1 - CC_MOVE]);
+        } else if ((st == 0x90u || st == 0x80u) && d1 >= 53u && d1 < 53u + 27u) {
+            if (st == 0x90u && d2)
+                midi_hands |= 1u << (d1 - 53u);
+            else
+                midi_hands &= ~(1u << (d1 - 53u));
+        }
+    }
+    w = want;
     if (n > APP_BLOCK)
         n = APP_BLOCK;
     if (needle && (!was_down || w != playing)) {     /* the needle comes down, or another record: from its start */
@@ -58,7 +87,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         hands_was = 0;                   /* (a key held through it is a key pressed again) */
     }
     if (playing >= 0) {                  /* the keys: only what has changed */
-        uint32_t h = hands, ch = h ^ hands_was, k;
+        uint32_t h = hands | midi_hands, ch = h ^ hands_was, k;
         hands_was = h;
         for (k = 0; ch && k < 16u; k++)
             if (ch >> WHITE[k] & 1u)
@@ -205,6 +234,7 @@ static void input(void)
     if ((e = plat_enc(EN_PRESET)) != 0) {
         int32_t w = (want + e) % NTRACKS;
         want = w < 0 ? w + NTRACKS : w;
+        plat_midi_out(0x0Cu | 0xC0u << 8 | (uint32_t)want << 16);
         app_say(TRACK[want]->name, 0);
         say_on_screen(TRACK[want]->name, -1);
     }
@@ -220,6 +250,7 @@ static void input(void)
         set.k[k] = (int8_t)v;
         set_dirty = 1;
         knobs_set();
+        plat_midi_out(0x0Bu | 0xB0u << 8 | (CC0 + (uint32_t)k) << 16 | (uint32_t)(k == LF_FILTER ? 64 + v * 63 / K_MAX : v * 127 / K_MAX) << 24);
         int_text(v, t);
         app_say(KNOB[k], t);
         say_on_screen(KNOB[k], k);
@@ -229,7 +260,21 @@ static void input(void)
         app_say("SAVED", 0);
         say_on_screen("SAVED", -1);
     }
-    (void)plat_enc(EN_SELECT);           /* (not used yet: their turns are not kept for later) */
+    if ((e = plat_enc(EN_SELECT)) != 0) {    /* SELECT: the tempo, a fortieth a click */
+        int32_t v = tempo + e;
+        char t[8], line[20];
+        v = v < -8 ? -8 : v > 8 ? 8 : v;
+        if (v != tempo) {
+            tempo = v;
+            lf_speed(1.0f + 0.025f * (float)v);
+            int_text((int32_t)(TRACK[want]->bpm * (1.0f + 0.025f * (float)v) + 0.5f), t);
+            line[0] = 0;
+            text_cat(line, "TEMPO ", sizeof line);
+            text_cat(line, t, sizeof line);
+            app_say("TEMPO", t);
+            say_on_screen(line, -1);
+        }
+    }
     if (plat_enc(EN_ALGO) != 0)
         numbers = !numbers;
     plat_leds((needle ? 1u << B_PLAY : 0u) | (set_dirty ? 1u << B_SAVE : 0u), 0);
@@ -243,7 +288,7 @@ static void look(void)
     const LfTrack *t = TRACK[want];
     uint32_t now = plat_ms();
     float dt = (float)(now - view_ms) * 0.001f;
-    uint32_t h = hands, k;
+    uint32_t h = hands | midi_hands, k;
     int32_t bar = lf_bar();
     view_ms = now;
     if (dt > 0.25f)
@@ -412,6 +457,8 @@ int app_expect(const char *what, int *got)
         *got = lf_slot();
     else if (!strcmp(what, "hands"))
         *got = (int)hands_was;
+    else if (!strcmp(what, "tempo"))
+        *got = (int)tempo;
 #ifdef PLAT_HOST
     else if (!strcmp(what, "torn"))
         *got = (int)torn;

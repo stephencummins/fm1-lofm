@@ -52,6 +52,7 @@ void lf_init(float sr, uint32_t seed);          /* seed 0: every playing the sam
 void lf_play(const LfTrack *t);                 /* the needle down at the track's start */
 void lf_seed(uint32_t seed);                    /* another playing from here on: no two alike */
 void lf_knob(int knob, float v);
+void lf_speed(float m);                         /* the tempo, times m (0.75 .. 1.3; 1 as written): from the next step */
 void lf_parts(unsigned mask);                   /* which parts may play (LF_P_*): a part left out finishes its notes */
 void lf_render(float *lr, int n);               /* n frames, left and right in turn, -1..1 */
 

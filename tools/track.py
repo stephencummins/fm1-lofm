@@ -16,7 +16,7 @@ QUALITY = {
     "dim7": (0, 3, 6, 9), "m7b5": (0, 3, 6, 10), "sus4": (0, 5, 7), "sus2": (0, 2, 7), "7sus4": (0, 5, 7, 10),
     "add9": (0, 4, 7, 2),
 }
-SHOTS = ["tree", "pond", "lot", "walk"]                       # the picture: core/lf_scene.h
+SHOTS = ["tree", "pond", "lot", "walk", "flakes", "window", "snowman", "sleigh", "night"]                       # the picture: core/lf_scene.h
 PARTS = {"keys": 1, "bass": 2, "drums": 4, "tune": 8, "bells": 16, "arp": 32, "all": 63, "none": 0}
 PATTERN = {"kick": "123456789", "snare": "123456789rs", "hat": "123456789oR", "foot": "123456789",
            "shaker": "123456789", "sleigh": "123456789", "comp": "123456789n", "bass": "R5oan"}
