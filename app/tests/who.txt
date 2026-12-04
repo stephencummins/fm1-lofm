@@ -1,0 +1,18 @@
+# "Which firmware is this?" (app/crate.c, 08): answered with a record playing, and the store is not opened by it.
+# What it answered is kept in who.syx for tests/who_check.py (the build's number is different in every build).
+wait 600
+tap PLAY
+wait 300
+expect playing 1
+sysex_log out:who.syx
+sysex F0 7D 4C 52 08 F7
+wait 30
+sysex_log off
+expect store 0
+expect playing 1
+# asked with the store open, it does not keep a quiet store open
+sysex F0 7D 4C 52 01 F7
+wait 2500
+sysex F0 7D 4C 52 08 F7
+wait 2000
+expect store 0

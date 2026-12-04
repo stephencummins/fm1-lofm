@@ -68,6 +68,7 @@
     end: slot => frame(0x05, slot),
     clear: slot => frame(0x06, slot),
     close: () => frame(0x07),
+    who: () => frame(0x08),
   };
 
   class StoreError extends Error { constructor(why, text) { super(text); this.why = why; } }
@@ -88,6 +89,16 @@
       if (n >= 40) throw new StoreError("busy", "The FM-1 did not lift its needle.");
       await pause(link.wait === undefined ? 50 : link.wait);
     }
+  }
+
+  /* which firmware the FM-1 runs: { version, slots, build, name }, build as the eight hex digits the build prints
+     (00000000: it has none); null from a Lo-FM older than the question, which says nothing. The store is not opened. */
+  async function who(link, ms) {
+    let a;
+    try { a = await ask(link, frames.who(), 0x48, ms || 400); }
+    catch (e) { if (e instanceof StoreError && e.why === "quiet") return null; throw e; }
+    if (a.length < 7) throw new StoreError("answer", "The FM-1 answered with something else.");
+    return { version: a[0], slots: a[1], build: un5(a, 2).toString(16).toUpperCase().padStart(8, "0"), name: String.fromCharCode(...a.subarray(7)) };
   }
 
   /* what each slot holds: [{ slot, crc, len, name } | null] */
@@ -159,6 +170,6 @@
     }) };
   }
 
-  const api = { SLOTS, CHUNK, MAX, crc32, read, cover, eightForSeven, frames, dir, put, midiLink, StoreError };
+  const api = { SLOTS, CHUNK, MAX, crc32, read, cover, eightForSeven, frames, who, dir, put, midiLink, StoreError };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LofmCrate = api;
 })(typeof self !== "undefined" ? self : this);

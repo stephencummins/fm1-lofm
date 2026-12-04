@@ -18,7 +18,8 @@ mkdir -p build/records-test && python3 tools/crate.py bare build/records/01-midw
 # simulator, where the firmware must answer as the model did (the page in a browser: store/test/page_test.js)
 node store/test/sync_test.js build/records app/tests/store-js.txt
 ./build.sh --host >/dev/null 2>&1 || { echo "the host build failed: ./build.sh --host"; exit 1; }
-for t in app/tests/basic.txt app/tests/picture.txt app/tests/chop.txt app/tests/midi.txt app/tests/alone.txt app/tests/store.txt app/tests/store-js.txt; do app/build/host/lofm_host "$t" app/build/host | grep -v "^  ok"; done
+for t in app/tests/basic.txt app/tests/picture.txt app/tests/chop.txt app/tests/midi.txt app/tests/alone.txt app/tests/store.txt app/tests/store-js.txt app/tests/who.txt; do app/build/host/lofm_host "$t" app/build/host | grep -v "^  ok"; done
+python3 tests/who_check.py app/build/host/who.syx      # the firmware's answer to "which firmware?", read as the store reads it
 
 # the tune, measured in the rendered sound
 python3 tools/track.py >/dev/null

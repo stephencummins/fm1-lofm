@@ -15,6 +15,10 @@
  *   05 slot                all sent: checked        -> 45 slot 0 a record | 45 slot e (10 + why not, lf_rec.h)
  *   06 slot                empty the slot           -> 46 slot 0
  *   07                     close the store: the records are counted again   -> 47 how many
+ *   08                     which firmware is this? Asked at any time: the store stays as it is, the needle too
+ *                                                    -> 48 version slots build*5 name (CRATE_WHO: "LO-FM 0.2.0", "LO-FM DEV")
+ *                          build is the build's own number (FM1B_BUILD: base/tools/build.py prints it as "build"), so two
+ *                          builds of one version can be told apart. A firmware from before this command says nothing.
  * A number in two bytes is its high seven bits, then its low seven; in five, the same from the top.
  * A store that goes quiet for CRATE_QUIET_MS is closed for it. */
 #include "lf_rec.h"
@@ -23,6 +27,14 @@
 #define CRATE_SLOTS 32
 #define CRATE_SLOT 8192u
 #define CRATE_QUIET_MS 4000u
+#ifndef APP_VERSION
+#define APP_VERSION "DEV"                        /* (a release build passes its own: base/tools/build.py --release) */
+#endif
+#ifndef FM1B_BUILD
+#define FM1B_BUILD 0u                            /* (the emulator's build has none) */
+#endif
+#define CRATE_WHO APP_NAME " " APP_VERSION
+_Static_assert(sizeof CRATE_WHO <= 32, "the firmware's name and version fit the answer");
 _Static_assert(CRATE_SLOT == LF_REC_MAX && CRATE_BASE >= PLAT_DATA_LO && CRATE_BASE + CRATE_SLOTS * CRATE_SLOT <= 0xDC000u,
                "the crate lies in the data area, under the store's objects");
 
@@ -74,6 +86,17 @@ static int crate_sysex(const uint8_t *p, uint32_t n)
     slot = n > 4u ? p[4] : 0xFFu;
     at = CRATE_BASE + slot * CRATE_SLOT;
     a[0] = (uint8_t)slot;
+    if (p[3] == 0x08u) {                         /* who is asked: not the store's business, so its clock is left alone */
+        static const char who[] = CRATE_WHO;
+        const uint32_t b = FM1B_BUILD;
+        uint32_t i;
+        a[0] = 1; a[1] = CRATE_SLOTS;
+        a[2] = (uint8_t)(b >> 28); a[3] = (uint8_t)(b >> 21); a[4] = (uint8_t)(b >> 14); a[5] = (uint8_t)(b >> 7); a[6] = (uint8_t)b;
+        for (i = 0; who[i]; i++)
+            a[7u + i] = (uint8_t)who[i];
+        crate_answer(0x48, a, 7u + i);
+        return 1;
+    }
     crate_at = plat_ms();
     switch (p[3]) {
     case 0x01:

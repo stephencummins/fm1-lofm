@@ -13,6 +13,7 @@ class MockFM1 {
     this.has = new Array(C.SLOTS).fill(null);       /* what a slot holds, as C.read gives it */
     this.open = false; this.seen = false; this.busy = opt.busy || 0;   /* busy: answers of 5 before the needle is up */
     this.writing = -1; this.next = 0; this.len = 0;
+    this.who = opt.who === undefined ? { build: 0x89ABCDEF, name: "LO-FM DEV" } : opt.who;   /* null: a Lo-FM from before the question */
     this.log = [];                                  /* [{ out, in }]: every frame and its answer */
     this.drop = opt.drop || (() => false);          /* a frame the FM-1 never hears */
     this.wait = 0;
@@ -71,6 +72,10 @@ class MockFM1 {
       if (!this.ready()) return this.answer(0x46, slot, 5);
       this.has[slot] = null; this.slot[slot].fill(0, 0, 4);
       return this.answer(0x46, slot, 0);
+    case 0x08: {
+      const w = this.who;
+      return w ? this.answer(0x48, 1, C.SLOTS, w.build >>> 28, w.build >>> 21, w.build >>> 14, w.build >>> 7, w.build, [...w.name].map(c => c.charCodeAt(0))) : null;
+    }
     case 0x07: this.open = false; this.seen = false; this.writing = -1; return this.answer(0x47, this.count());
     }
     return null;

@@ -121,6 +121,7 @@ const fake = `
   await page.waitForFunction(() => /holds/.test(document.querySelector("#say").textContent));
   check(/2 records: SLOW BELLS and NCE JAZZ\. NCE JAZZ is not from this store/.test(await said(page)), "a record that is not the store's is named: " + await said(page));
   check(await page.$eval("#count", el => el.textContent) === "1 of 32", "an empty list starts from what the FM-1 holds");
+  check(/It runs Lo-FM DEV, build 89ABCDEF\./.test(await said(page)), "the page says which firmware the FM-1 runs: " + await said(page));
   await page.click("#put");
   await page.waitForFunction(() => /Press again/.test(document.querySelector("#say").textContent));
   check(await page.evaluate(() => window.__fm.count()) === 2, "nothing is taken off at the first press");

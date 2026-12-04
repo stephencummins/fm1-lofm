@@ -66,6 +66,12 @@ const fnv = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.ch
   const d2 = await C.dir(deaf);
   check(d2[0].name === "O HOLY NIGHT" && d2[0].crc === C.read(rec["08"]).crc && d2[0].len === rec["08"].length && d2[2] === null, "what the slots hold, read back");
 
+  /* which firmware: asked without opening the store; an older Lo-FM's silence is not an error */
+  const asked = new MockFM1(), w = await C.who(asked);
+  check(w && w.version === 1 && w.slots === 32 && w.build === "89ABCDEF" && w.name === "LO-FM DEV" && !asked.open, "which firmware: " + JSON.stringify(w));
+  check((await C.who(new MockFM1({ who: { build: 0x1F, name: "LO-FM 0.2.0" } }))).build === "0000001F", "a small build number, written in full");
+  check(await C.who(new MockFM1({ who: null })) === null, "a Lo-FM from before the question");
+
   /* 3 */
   const o = ["# The record store's own code and the crate, in the simulator. Made by store/test/sync_test.js: do not edit.",
              "# Every frame the page's code sent to its model of an FM-1, and each answer that model gave: the firmware must give the same.",

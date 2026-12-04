@@ -363,15 +363,17 @@
     var link = pick(/lofm/i) || pick(/fm-?1/i);
     if (!link) throw new C.StoreError("none", "No FM-1 found. Plug it in by USB with Lo-FM running, then try again.");
     acc.onstatechange = function (e) { if (e.port && e.port.state === "disconnected" && S.fm && !S.busy) { S.fm = null; mine(); say("The FM-1 was unplugged."); } };
-    var dir;
+    var dir, who = null;
     try { dir = await C.dir(link, S.slots); }
     catch (e) { throw new C.StoreError("old", "An FM-1 is there, but its Lo-FM does not take records from the store."); }
-    S.fm = { link: link, dir: dir };
+    try { who = await C.who(link); } catch (e) { }      // a Lo-FM from before the question says nothing: no matter
+    S.fm = { link: link, dir: dir, who: who };
   }
   function report() {
     var held = S.fm.dir.filter(Boolean), odd = strangers();
     var text = held.length ? "The FM-1 holds " + (held.length === 1 ? "one record: " : held.length + " records: ") + names(held.map(function (d) { return d.name; })) + "." : "The FM-1 is connected, and holds no records yet.";
     if (odd.length) text += " " + names(odd) + (odd.length === 1 ? " is" : " are") + " not from this store: putting your list on takes " + (odd.length === 1 ? "it" : "them") + " off.";
+    if (S.fm.who) text += " It runs " + S.fm.who.name.replace(/^LO-FM/, "Lo-FM") + (S.fm.who.name.slice(-3) === "DEV" ? ", build " + S.fm.who.build : "") + ".";
     return text;
   }
   async function work(what) {
