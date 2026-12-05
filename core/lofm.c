@@ -720,6 +720,11 @@ static void fire(void)
                 else vibes_on((float)e->a, e->secs, e->vel * 0.72f);   /* (the mallets a little lighter than on the chords: a tune is single notes, and louder for it) */
                 break;
             }
+            if (trk->keys == LF_KEYS_CELESTA && trk->lead == LF_LEAD_KEYS) {   /* a celesta's tune is struck well over its chords: so pure a note sits back otherwise */
+                note_out(LF_CH_KEYS, e->a, e->vel * 1.8f, e->secs);
+                celesta_on((float)e->a, e->secs, e->vel * 1.6f);
+                break;
+            }
             /* fall through */
         case EV_KEY:
             note_out(LF_CH_KEYS, e->a, e->vel * 1.8f, e->secs);

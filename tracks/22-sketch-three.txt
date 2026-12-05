@@ -6,6 +6,7 @@ bar     16
 tempo   74
 swing   58
 kit     sticks
+drums   -13         # the drums far back: the tune is at the front
 keys    celesta
 voice   60
 bass    upright
@@ -18,7 +19,7 @@ beat main
   kick   5......3..4.....
   snare  ....r.......r...
   hat    2.1.2.1.2.1.2.1.
-  comp   5.......n.......
+  comp   4.......n.......
   bass   R.....5...R...a.
 
 section in beat alone parts keys
@@ -28,7 +29,7 @@ section groove beat main parts keys bass drums
   chords Cmaj9 | Am9 | Fmaj9 | G13 | Em7 | Am9 | Dm9 | G7sus4 G13
 
 section tune like groove parts all
-  tune   -:4 E5:2 G5:2 B5:4@7 A5:4 | G5:6@7 E5:2@5 C5:8
-  tune   -:4 A4:2 C5:2 E5:4@7 G5:4 | F5:6@7 E5:2@5 D5:8
-  tune   -:4 G4:2 B4:2 D5:4@7 E5:4 | C5:6@7 B4:2@5 A4:8
-  tune   -:4 F4:2 A4:2 C5:4@7 E5:4 | D5:6@7 C5:2@5 B4:8
+  tune   -:4 E5:2@9 G5:2@9 B5:4@9 A5:4@9 | G5:6@9 E5:2@9 C5:8@9
+  tune   -:4 A4:2@9 C5:2@9 E5:4@9 G5:4@9 | F5:6@9 E5:2@9 D5:8@9
+  tune   -:4 G4:2@9 B4:2@9 D5:4@9 E5:4@9 | C5:6@9 B4:2@9 A4:8@9
+  tune   -:4 F4:2@9 A4:2@9 C5:4@9 E5:4@9 | D5:6@9 C5:2@9 B4:8@9
