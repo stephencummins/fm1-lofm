@@ -8,6 +8,7 @@ python3 tools/track.py >/dev/null
 cc -std=c99 -O2 -Wall -Wextra -ffp-contract=off -Ibase/include core/lofm.c core/lf_smp.c core/lf_samples.c core/lf_tracks.c tests/core_test.c -o build/core_test
 build/core_test
 sh tests/track_test.sh
+python3 tests/sty_test.py
 ./build.sh --host >/dev/null 2>&1 || { echo "the host build failed: ./build.sh --host"; exit 1; }
 for t in app/tests/basic.txt app/tests/picture.txt app/tests/chop.txt app/tests/midi.txt app/tests/alone.txt; do app/build/host/lofm_host "$t" app/build/host | grep -v "^  ok"; done
 
