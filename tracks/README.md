@@ -12,7 +12,12 @@ sets the order on PRESET). It refuses a track that does not add up, and says whi
                         # 'swing 66 eighths' swings the eighths instead (jazz, not hip-hop); bars of 16 only
     kit     brushes     # or sticks
     drums   -9          # optional: the drums louder or quieter on this record, in dB (0 if left out)
-    keys    piano       # or ep (an electric piano), organ (a small one, for a hymn), guitar (nylon strings)
+    keys    piano       # or ep (an electric piano), organ (a small one, for a hymn), guitar (nylon strings),
+                        # vibes (a vibraphone, soft mallets), strings (cellos and violas on tape, as a Mellotron plays
+                        # them), celesta (steel bars and felt hammers; `voice 60` or so sits its chords well)
+    lead    trumpet     # optional: who plays the tune. trumpet (a Harmon mute in it; one note at a time, and a note
+                        # lasts about a second and a half at most), vibes, or keys (the keys, if left out)
+    bass    upright     # optional: a double bass, recorded. pluck (the plucked string the engine makes) if left out
     voice   52          # optional: the lowest note of the keys' chords (MIDI; 52 is the E below middle C)
     loop    head        # the section played after the last one
 
@@ -40,8 +45,8 @@ A **section** is some bars of chords, with a tune and bells over them if it has 
   knows are in `QUALITY` at the top of `tools/track.py`. `F/A` puts another note in the bass.
 - `tune` and `bells`: `NOTE:STEPS`, middle C is `C4`; `-:4` is a rest; `@1`–`@9` after it is how hard (6 if left
   out). Every bar must come to the bar's length.
-- `arp` is a third line of notes, for the other keyboard: the piano when `keys` is `ep`, the electric piano when
-  it is `piano`.
+- `arp` is a third line of notes, for the other keyboard: the electric piano when `keys` is `piano`, the piano
+  under anything else (a guitar plays its own).
 - A note that runs over a bar line: write those bars together, with no `|` between them (`D4:32` is two bars).
 - A second `chords`, `tune`, `bells` or `arp` line carries on from the first.
 - `parts none`: nobody plays (for a track that is a recording, below).

@@ -24,10 +24,28 @@ const fnv = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.ch
     mine.push(C.frames.end(9));
     check(mine.length === want.length && mine.every((f, i) => hex(f) === want[i]), `record ${k}: the page's frames are not the tool's`);
     const r = C.read(rec[k]);
-    check(r && r.name.length && C.cover(rec[k]) && C.cover(rec[k]).length === 25600, `record ${k}: read, and its cover`);
+    check(r && r.name.length && (r.cover ? C.cover(rec[k]).length === 25600 : C.cover(rec[k]) === null), `record ${k}: read, and its cover if it has one`);
   }
   const torn = rec["01"].slice(); torn[200] ^= 1;
   check(C.read(torn) === null && C.read(rec["01"].subarray(0, 300)) === null, "a wrong file is read as a record");
+
+  /* the record maker's way: one record more, the others left alone; one of the same name replaced where it stands */
+  {
+    const fm2 = new MockFM1(), T = require("../track.js");
+    await C.put(fm2, [rec["01"], rec["05"]]);
+    const mine = text => T.make(`name MINE\nbeat a\n  kick ${text}\nsection s\n  chords C\n`).rec;
+    let r = await C.add(fm2, mine("5..............."));
+    check(r.slot === 2 && !r.replaced && fm2.names().join() === "IN THE BLEAK MIDWINTER,SLOW BELLS,MINE", "a made record goes in the first empty slot: " + fm2.names());
+    const first = fm2.has[2].crc;
+    r = await C.add(fm2, mine("5.......5......."));
+    check(r.slot === 2 && r.replaced && fm2.count() === 3 && fm2.has[2].crc !== first, "made again, it takes its own place");
+    check(!fm2.open, "the crate is closed after");
+    const full = new MockFM1();
+    await C.put(full, Array.from({ length: 32 }, (_, i) => T.make(`name R${i}\nbeat a\n  kick 5...............\nsection s\n  chords C\n`).rec));
+    let why = "";
+    try { await C.add(full, mine("5...............")); } catch (e) { why = e.why; }
+    check(why === "full" && full.count() === 32 && !full.open, "a full crate is left as it is: " + why);
+  }
 
   /* 2, kept for 3 */
   const fm = new MockFM1(), steps = [];

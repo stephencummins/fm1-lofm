@@ -11,6 +11,15 @@ LoFM-1 is by Stephen Cummins, under GPL-3.0-only (LICENSE).
 - **The piano, the glockenspiel, the sleigh bells and the shaker** are recordings from **VCSL** (Versilian Community Sample
   Library) by Versilian Studios, released under CC0 1.0: <https://github.com/sgossner/VCSL>. The piano is the
   Knight upright, sampled by Simon Dalzell of Ivy Audio. `tools/samples/vcsl.txt` names each recording.
+- **The vibraphone** (soft mallets) and **the cowbell** are also from **VCSL**.
+- **The upright bass** is recordings from **D. Smolken's double bass**, played by Drogomir Smolken, released under
+  CC0 1.0: <https://github.com/sfzinstruments/dsmolken.double-bass>. `tools/samples/bass.txt` names each recording.
+- **The trumpet** (a Harmon mute in it) and **the strings** (sections of cellos and violas, played as a tape keyboard plays
+  them) are recordings from **VSCO 2 Community Edition** by Versilian Studios,
+  released under CC0 1.0: <https://github.com/sgossner/VSCO-2-CE>. `tools/samples/vsco.txt` names each recording.
+  That library's LICENSE is the CC0 1.0 text without Creative Commons's opening notice; `tools/samples/fetch.py`
+  accepts exactly those two texts.
+- **The celesta** is made by the firmware (a bar's note and the steel's short ring over it): no recording.
 - **In the Bleak Midwinter** is Gustav Holst's tune "Cranham" (1906; Holst died in 1934). The notes were checked
   against the Mutopia Project's public-domain score. The chords and the arrangement are LoFM-1's own.
 - **VNL-1** by pianomansam is the earlier lofi firmware for the FM-1. LoFM-1 shares none of its code; storing

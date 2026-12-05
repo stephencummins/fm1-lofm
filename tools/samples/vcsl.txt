@@ -15,3 +15,9 @@ glock    | 16000 | 1.0 | 96 | Idiophones/Struck Idiophones/Glockenspiel/glock_so
 sleigh   | 22050 | 0.35 | 0 | Idiophones/Struck Idiophones/Sleigh Bells/Sleighbells_Hit_rr1_Mid.wav
 shaker   | 22050 | 0.16 | 0 | Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerLowFaster_Down_rr1.wav
 cowbell  | 22050 | 0.30 | 0 | Idiophones/Struck Idiophones/Cowbells/Cowbell1_Muted_v3_rr1_Mid.wav
+# The vibraphone, soft mallets: its file names also run an octave low (A2 sounds MIDI 57).
+vibes_57 | 11025 | 1.8 | 57 | Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_A2_v2_rr1_Main.wav
+vibes_64 | 11025 | 1.8 | 64 | Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_E3_v2_rr1_Main.wav
+vibes_71 | 11025 | 1.8 | 71 | Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_B3_v2_rr1_Main.wav
+vibes_77 | 11025 | 1.7 | 77 | Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_F4_v2_rr1_Main.wav
+vibes_84 | 11025 | 1.5 | 84 | Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_C5_v2_rr1_Main.wav

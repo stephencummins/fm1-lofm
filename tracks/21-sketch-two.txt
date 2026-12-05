@@ -1,0 +1,41 @@
+# Sketch two, to hear the new sounds: a trumpet with a Harmon mute over strings on tape, the upright bass and brushes;
+# the piano answers when the trumpet rests. A working name: Stephen's to rename or drop.
+name    SKETCH TWO
+credit  Lo-FM
+bar     16
+tempo   66
+swing   56
+kit     brushes
+keys    strings
+voice   45
+lead    trumpet
+bass    upright
+loop    head
+
+beat still
+  comp   6.......n.......
+
+beat main
+  kick   4.......3.......
+  snare  ....3.......3...
+  hat    2.2.2.2.2.2.2.2.
+  comp   6.......n.......
+  bass   R.......5.....a.
+
+section in beat still parts keys arp
+  chords Dm9 | Bbmaj7 | Gm9 | A7b9
+  arp    D4:2@4 F4:2@4 A4:2@4 E5:6@4 -:4 | D4:2@4 F4:2@4 A4:2@4 D5:6@4 -:4
+  arp    D4:2@4 G4:2@4 Bb4:2@4 F5:6@4 -:4 | C#4:2@4 E4:2@4 G4:2@4 Bb4:6@4 -:4
+
+section head beat main parts keys bass drums tune
+  chords Dm9 | Bbmaj7 | Gm9 | A7b9 | Dm9 | Bbmaj7 | Em7b5 A7#5 | Dm6
+  tune   -:4 A4:2 D5:2 F5:4@7 E5:4 | D5:6@7 -:2 A4:2@5 Bb4:2 D5:4
+  tune   -:4 Bb4:2 D5:2 F5:4@7 A5:4@7 | G5:4@7 E5:2 C#5:6 -:4
+  tune   -:4 A4:2 D5:2 F5:4@7 E5:4 | F5:6@7 -:2 D5:2@5 F5:2 A5:4@7
+  tune   G5:4@7 E5:4 F5:4 C#5:4 | D5:6@7 -:10
+
+section air like head parts keys bass drums arp
+  arp    D4:2@4 F4:2@4 A4:2@4 E5:6@4 -:4 | D4:2@4 F4:2@4 A4:2@4 D5:6@4 -:4
+  arp    D4:2@4 G4:2@4 Bb4:2@4 F5:6@4 -:4 | C#4:2@4 E4:2@4 G4:2@4 Bb4:6@4 -:4
+  arp    D4:2@4 F4:2@4 A4:2@4 E5:6@4 -:4 | D4:2@4 F4:2@4 A4:2@4 D5:6@4 -:4
+  arp    E4:2@4 G4:2@4 Bb4:2@4 D5:2@4 C#4:2@4 F4:2@4 A4:4@4 | D4:2@4 F4:2@4 A4:2@4 B4:6@4 -:4

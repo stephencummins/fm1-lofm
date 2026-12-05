@@ -17,6 +17,9 @@ QUALITY = {
     "add9": (0, 4, 7, 2),
 }
 SHOTS = ["tree", "pond", "lot", "walk", "flakes", "window", "snowman", "sleigh", "night", "bleak", "cover"]                       # the picture: core/lf_scene.h
+KEYS = ["piano", "ep", "organ", "guitar", "vibes", "strings", "celesta"]    # core/lofm.h: LF_KEYS_*, in its order
+BASS = ["pluck", "upright"]                                      # LF_BASS_*
+LEAD = ["keys", "trumpet", "vibes"]                              # LF_LEAD_*
 PARTS = {"keys": 1, "bass": 2, "drums": 4, "tune": 8, "bells": 16, "arp": 32, "all": 63, "none": 0}
 PATTERN = {"kick": "123456789", "snare": "123456789rs", "hat": "123456789oR", "foot": "123456789",
            "shaker": "123456789", "sleigh": "123456789", "comp": "123456789n", "bass": "R5oan"}
@@ -81,7 +84,8 @@ def notes(text, steps, what):
 
 def parse(path):
     t = {"name": None, "credit": "", "bar": 16, "tempo": 76.0, "swing": 58.0, "kit": "sticks", "keys": "piano",
-         "voice": 52, "loop": None, "swing8": 0, "record": None, "shot": "tree", "drums": 0.0, "beats": {}, "sections": []}
+         "voice": 52, "loop": None, "swing8": 0, "record": None, "shot": "tree", "drums": 0.0, "bass": "pluck", "lead": "keys",
+         "beats": {}, "sections": []}
     cur, where = None, ""
     for ln, raw in enumerate(open(path), 1):
         line = "" if raw.lstrip().startswith("#") else re.sub(r"\s#\s.*$", "", raw).rstrip()   # (a sharp is not a comment)
@@ -92,7 +96,7 @@ def parse(path):
             rest = rest.strip()
             if not line[0].isspace():
                 cur = None
-                if key in ("name", "credit", "kit", "keys", "loop", "shot"):
+                if key in ("name", "credit", "kit", "keys", "loop", "shot", "bass", "lead"):
                     t[key] = rest
                 elif key in ("bar", "voice"):
                     t[key] = int(rest)
@@ -166,8 +170,10 @@ def build(path):
             raise Bad("no name")
         if steps not in (12, 16):
             raise Bad("bar must be 16 (four beats) or 12 (two beats of three)")
-        if t["kit"] not in ("sticks", "brushes") or t["keys"] not in ("piano", "ep", "organ", "guitar"):
-            raise Bad("kit is sticks or brushes; keys is piano, ep, organ or guitar")
+        if t["kit"] not in ("sticks", "brushes") or t["keys"] not in KEYS:
+            raise Bad("kit is sticks or brushes; keys is " + ", ".join(KEYS))
+        if t["bass"] not in BASS or t["lead"] not in LEAD:
+            raise Bad("bass is " + " or ".join(BASS) + "; lead is " + ", ".join(LEAD))
         if not -24.0 <= t["drums"] <= 6.0:
             raise Bad("drums is how loud the drums are, in dB: -24 to 6 (0 if left out)")
         if t["shot"] not in SHOTS:
@@ -270,7 +276,8 @@ def emit(tracks, covers=None):
         esc = lambda x: x.replace("\\", "\\\\").replace('"', '\\"')
         o.append(f'static const LfTrack {p} = {{ "{esc(t["name"])}", "{esc(t["credit"])}", {t["bar"]}, '
                  f'LF_KIT_{t["kit"].upper()}, LF_KEYS_{t["keys"].upper()}, {len(secs)}, {loop}, {t["swing8"]}, '
-                 f'{t["tempo"]:.4f}f, {t["swing"] / 100:.3f}f, {p}_beat, {p}_sec, {rec}, {SHOTS.index(t["shot"])}, {10 ** (t["drums"] / 20):.4f}f }};')
+                 f'{t["tempo"]:.4f}f, {t["swing"] / 100:.3f}f, {p}_beat, {p}_sec, {rec}, {SHOTS.index(t["shot"])}, {10 ** (t["drums"] / 20):.4f}f, '
+                 f'LF_BASS_{t["bass"].upper()}, LF_LEAD_{t["lead"].upper()} }};')
         o.append("")
     covers = covers or [None] * len(tracks)
     for i, c in enumerate(covers):                          # a cover, as a record's file keeps it (core/lf_rec.h)
@@ -352,10 +359,10 @@ def pack(track, cover=None):
     if len(body) > 8192:
         raise Bad(f"{t['name']}: {len(body)} bytes as a record: 8192 is the most")
     f32 = lambda text: struct.pack("<f", float(text))        # the same figures the C has (emit below)
-    body[12:44] = (bytes([steps, ("sticks", "brushes").index(t["kit"]), ("piano", "ep", "organ", "guitar").index(t["keys"]), len(secs),
+    body[12:44] = (bytes([steps, ("sticks", "brushes").index(t["kit"]), KEYS.index(t["keys"]), len(secs),
                           loop, t["swing8"], len(beats), SHOTS.index(t["shot"])])
                    + f32(f"{t['tempo']:.4f}") + f32(f"{t['swing'] / 100:.3f}") + f32(f"{10 ** (t['drums'] / 20):.4f}")
-                   + struct.pack("<6H", name, credit, b_at, s_at, c_at, 0))
+                   + struct.pack("<5HBB", name, credit, b_at, s_at, c_at, BASS.index(t["bass"]), LEAD.index(t["lead"])))
     body[0:8] = b"LFR1" + struct.pack("<HH", len(body), 1)
     body[8:12] = struct.pack("<I", crc32(bytes(body[12:])))
     return bytes(body)

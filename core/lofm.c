@@ -18,7 +18,8 @@ static inline float pole(float hz) { float k = TAU * hz * DT; return k / (1.0f +
 static inline float pole3(float hz) { float k = TAU * hz * DT3; return k / (1.0f + k); }   /* and at the third rate */
 /* what stays the same while a track plays, worked out once (lf_init), so no sample has a divide in it */
 static struct { float bass_glide, bass_att, bass_gate, bass_rel, bass_pluck, key_att, key_rel, key_bark, key_tine, piano_rel,
-                drift, rec_hp, smooth, hiss, rumble, thump, duck, drum_lp, turn, flut, trem, thump_inc, stop, hush, org_att, org_rel, org_trem; } K;
+                drift, rec_hp, smooth, hiss, rumble, thump, duck, drum_lp, turn, flut, trem, thump_inc, stop, hush, org_att, org_rel, org_trem,
+                vib_rel, vib_trem, tpt_cut, tpt_rel, tpt_shake, tpt_age, str_rel, str_slow, str_fast, cel_rel, cel_ring, upr_cut, upr_rel; } K;
 static inline float soft(float x) { x = x < -1.5f ? -1.5f : x > 1.5f ? 1.5f : x; return x - x * x * x * (4.0f / 27.0f); }
 
 /* ---- the knobs and the parts ---- */
@@ -232,6 +233,196 @@ static inline float bells_tick(void)
     return out;
 }
 
+/* ---- a row of recordings: the one nearest a note ---- */
+static int zone_of(const uint8_t *zone, int n, float midi)
+{
+    int z = 0;
+    for (int i = 1; i < n; i++)
+        if (fm_fabsf(midi - (float)lf_smp[zone[i]].root) < fm_fabsf(midi - (float)lf_smp[zone[z]].root)) z = i;
+    return zone[z];
+}
+static inline float bend(int smp, float midi) { return fm_exp2f((midi - (float)lf_smp[smp].root) * (1.0f / 12.0f)); }
+
+/* ---- the vibraphone: soft mallets, the motor turning slowly, the bars left to ring a little. At the third rate ---- */
+#define NVIB 10
+#define VIB_GAIN 0.36f
+static LfVoice vib[NVIB];
+static float vib_hold[NVIB], vib_ph;
+static int vib_next, vib_any;
+static void vibes_on(float midi, float secs, float vel)
+{
+    static const uint8_t ZONE[] = { LF_VIBES_57, LF_VIBES_64, LF_VIBES_71, LF_VIBES_77, LF_VIBES_84 };
+    int smp = zone_of(ZONE, (int)sizeof ZONE, midi), v = vib_next;
+    vib_next = (vib_next + 1) % NVIB;
+    if (vib[v].s) for (int i = 0; i < NVIB; i++) if (!vib[i].s) { v = i; break; }
+    lf_voice_on(&vib[v], smp, SR3, bend(smp, midi), 0.25f + 0.75f * vel, 0.5f, pole3(900.0f + 5000.0f * vel));
+    vib_hold[v] = (secs + 0.3f) * SR3;
+    vib_any = 1;
+}
+static inline float vibes_tick(void)
+{
+    if (!vib_any) return 0.0f;
+    float out = 0.0f;
+    int any = 0;
+    for (int i = 0; i < NVIB; i++) {
+        if (!vib[i].s) continue;
+        if (vib_hold[i] > 0.0f && (vib_hold[i] -= 1.0f) <= 0.0f) lf_voice_off(&vib[i], K.vib_rel);
+        out += lf_voice(&vib[i]);
+        any = 1;
+    }
+    vib_any = any;
+    vib_ph += K.vib_trem; if (vib_ph >= 1.0f) vib_ph -= 1.0f;
+    return out * (0.88f + 0.12f * fm_sin_turns(vib_ph));
+}
+
+/* ---- the trumpet: a Harmon mute in it, one note at a time, and a slow shake once a note is held. At the third rate ---- */
+#define TPT_GAIN 0.85f
+static LfVoice tpt[2];
+static float tpt_hold[2], tpt_inc[2], tpt_age[2], tpt_ph;
+static int tpt_i, tpt_any;
+static void trumpet_on(float midi, float secs, float vel)
+{
+    static const uint8_t ZONE[] = { LF_TRUMPET_60, LF_TRUMPET_68, LF_TRUMPET_74, LF_TRUMPET_81 };
+    int smp = zone_of(ZONE, (int)sizeof ZONE, midi);
+    lf_voice_off(&tpt[tpt_i], K.tpt_cut);                        /* the note before it stops as this one speaks */
+    tpt_i ^= 1;
+    lf_voice_on(&tpt[tpt_i], smp, SR3, bend(smp, midi + 0.04f * rnds()), 0.3f + 0.7f * vel, 0.5f, pole3(1800.0f + 4500.0f * vel));
+    tpt_hold[tpt_i] = (secs < 0.12f ? 0.12f : secs) * SR3; tpt_inc[tpt_i] = tpt[tpt_i].inc; tpt_age[tpt_i] = -1.0f;
+    tpt_any = 1;
+}
+static inline float trumpet_tick(void)
+{
+    if (!tpt_any) return 0.0f;
+    float out = 0.0f;
+    int any = 0;
+    tpt_ph += K.tpt_shake; if (tpt_ph >= 1.0f) tpt_ph -= 1.0f;
+    for (int i = 0; i < 2; i++) {
+        if (!tpt[i].s) continue;
+        if (tpt_hold[i] > 0.0f && (tpt_hold[i] -= 1.0f) <= 0.0f) lf_voice_off(&tpt[i], K.tpt_rel);
+        tpt_age[i] += K.tpt_age; if (tpt_age[i] > 1.0f) tpt_age[i] = 1.0f;          /* 0 for the first third of a second, then up to 1 */
+        tpt[i].inc = tpt_inc[i] * (1.0f + 0.005f * (tpt_age[i] > 0.0f ? tpt_age[i] : 0.0f) * fm_sin_turns(tpt_ph));
+        out += lf_voice(&tpt[i]);
+        any = 1;
+    }
+    tpt_any = any;
+    return out;
+}
+
+/* ---- the strings on tape: a section of cellos and violas, each key its own length of tape, as the tape keyboards of the 1960s
+        played them. A note starts at its tape's start every time, every key is a few cents out in its own way, all of
+        them waver together as the one motor does, and how hard a key is struck makes little odds. At the third rate ---- */
+#define NSTR 10
+#define STR_GAIN 0.23f
+static LfVoice str[NSTR];
+static float str_hold[NSTR], str_inc[NSTR], str_slow, str_fast;
+static int str_next, str_any;
+static void strings_on(float midi, float secs, float vel)
+{
+    static const uint8_t ZONE[] = { LF_TAPE_47, LF_TAPE_53, LF_TAPE_60, LF_TAPE_67, LF_TAPE_72, LF_TAPE_79 };
+    int smp = zone_of(ZONE, (int)sizeof ZONE, midi), v = str_next, key = (int)midi;
+    str_next = (str_next + 1) % NSTR;
+    if (str[v].s) for (int i = 0; i < NSTR; i++) if (!str[i].s) { v = i; break; }
+    float out = (float)((key * 37) % 11 - 5) * 0.012f;         /* this key's tape: up to 6 cents sharp or flat, always the same */
+    lf_voice_on(&str[v], smp, SR3, bend(smp, midi + out), 0.7f + 0.3f * vel, 0.5f, pole3(2000.0f));
+    str_hold[v] = (secs < 0.15f ? 0.15f : secs) * SR3; str_inc[v] = str[v].inc;
+    str_any = 1;
+}
+static inline float strings_tick(void)
+{
+    if (!str_any) return 0.0f;
+    float out = 0.0f;
+    int any = 0;
+    str_slow += K.str_slow; if (str_slow >= 1.0f) str_slow -= 1.0f;
+    str_fast += K.str_fast; if (str_fast >= 1.0f) str_fast -= 1.0f;
+    float waver = 1.0f + 0.0030f * fm_sin_turns(str_slow) + 0.0009f * fm_sin_turns(str_fast);
+    for (int i = 0; i < NSTR; i++) {
+        if (!str[i].s) continue;
+        if (str_hold[i] > 0.0f && (str_hold[i] -= 1.0f) <= 0.0f) lf_voice_off(&str[i], K.str_rel);
+        str[i].inc = str_inc[i] * waver;
+        out += lf_voice(&str[i]);
+        any = 1;
+    }
+    str_any = any;
+    return out;
+}
+
+/* ---- the celesta: steel bars over wooden boxes, struck by felt hammers. Made here, not recorded: a bar's own note,
+        which its box holds, and for a moment the ring of the steel two octaves over it; let go, a damper stops it.
+        At the third rate ---- */
+#define NCEL 12
+#define CEL_GAIN 0.15f
+typedef struct { float y1, y2, c, z1, z2, d, amp, ring, dec, hold; int on; } Cel;
+static Cel cel[NCEL];
+static int cel_next, cel_any;
+static void celesta_on(float midi, float secs, float vel)
+{
+    Cel *n = &cel[cel_next]; cel_next = (cel_next + 1) % NCEL;
+    for (int i = 0; i < NCEL; i++) if (!cel[i].on) { n = &cel[i]; break; }
+    float turns = hz_of(midi) * DT3, life = 1.7f * fm_exp2f((72.0f - midi) * (1.0f / 24.0f));   /* the high bars die sooner */
+    if (life > 2.6f) life = 2.6f; else if (life < 0.45f) life = 0.45f;
+    n->c = 2.0f * fm_sin_turns(turns + 0.25f); n->y1 = 0.0f; n->y2 = -fm_sin_turns(turns);    /* a sine, made by adding: it starts from nothing */
+    n->amp = 0.2f + 0.8f * vel; n->dec = 1.0f - DT3 / life; n->hold = (secs + 0.25f) * SR3;
+    n->ring = 0.0f;
+    if (turns * 4.0f < 0.42f) {                                 /* the ring, where the third rate can carry it */
+        n->d = 2.0f * fm_sin_turns(turns * 4.0f + 0.25f); n->z1 = 0.0f; n->z2 = -fm_sin_turns(turns * 4.0f);
+        n->ring = n->amp * (0.10f + 0.22f * vel);
+    }
+    n->on = 1; cel_any = 1;
+}
+static inline float celesta_tick(void)
+{
+    if (!cel_any) return 0.0f;
+    float out = 0.0f;
+    int any = 0;
+    for (int i = 0; i < NCEL; i++) {
+        Cel *n = &cel[i];
+        if (!n->on) continue;
+        if (n->hold > 0.0f && (n->hold -= 1.0f) <= 0.0f) n->dec = K.cel_rel;
+        float y = n->c * n->y1 - n->y2; n->y2 = n->y1; n->y1 = y;
+        out += y * n->amp;
+        n->amp *= n->dec;
+        if (n->ring > 1e-4f) {
+            float z = n->d * n->z1 - n->z2; n->z2 = n->z1; n->z1 = z;
+            out += z * n->ring;
+            n->ring *= K.cel_ring;
+        }
+        if (n->amp < 2e-4f) { n->on = 0; continue; }
+        any = 1;
+    }
+    cel_any = any;
+    return out;
+}
+
+/* ---- the upright bass: a double bass, plucked; a note stops the one before it. At the third rate ---- */
+#define UPR_GAIN 0.47f
+static LfVoice upr[2];
+static float upr_hold[2];
+static int upr_i, upr_any;
+static void upright_on(float midi, float secs, float vel)
+{
+    static const uint8_t ZONE[] = { LF_UPRIGHT_27, LF_UPRIGHT_31, LF_UPRIGHT_34, LF_UPRIGHT_38, LF_UPRIGHT_41, LF_UPRIGHT_48 };
+    int smp = zone_of(ZONE, (int)sizeof ZONE, midi);
+    lf_voice_off(&upr[upr_i], K.upr_cut);
+    upr_i ^= 1;
+    lf_voice_on(&upr[upr_i], smp, SR3, bend(smp, midi), vel, 0.5f, pole3(500.0f + 2400.0f * vel));
+    upr_hold[upr_i] = secs * SR3;
+    upr_any = 1;
+}
+static inline float upright_tick(void)
+{
+    if (!upr_any) return 0.0f;
+    float out = 0.0f;
+    int any = 0;
+    for (int i = 0; i < 2; i++) {
+        if (!upr[i].s) continue;
+        if (upr_hold[i] > 0.0f && (upr_hold[i] -= 1.0f) <= 0.0f) lf_voice_off(&upr[i], K.upr_rel);
+        out += lf_voice(&upr[i]);
+        any = 1;
+    }
+    upr_any = any;
+    return out;
+}
+
 /* ---- a recording that is the record itself (LfTrack.rec): played whole, and started again as it comes round ---- */
 #define REC_GAIN 0.6f
 static LfVoice recv[2];
@@ -417,7 +608,7 @@ static inline float dj(float x, int ch, float f, int hp)      /* f: the filter's
 }
 
 /* ---- the clock and what is waiting to be played ---- */
-enum { EV_DRUM, EV_HAT, EV_KEY, EV_BASS, EV_BELL, EV_ARP, EV_REC, EV_CLK };
+enum { EV_DRUM, EV_HAT, EV_KEY, EV_BASS, EV_BELL, EV_ARP, EV_REC, EV_CLK, EV_TUNE };
 typedef struct { int32_t at; uint8_t kind, a; float vel, secs, pitch, pan; } Ev;
 #define NEV 64
 static Ev ev[NEV];
@@ -522,14 +713,27 @@ static void fire(void)
         case EV_DRUM: drum_hit(e->a, e->vel, e->pitch, e->pan, 0); if (e->a == LF_KICK || e->a == LF_KICK_SOFT) duck = e->vel;
             note_out(LF_CH_DRUMS, drum_note(e->a), e->vel, 0.06f); break;
         case EV_HAT: drum_hit(e->a, e->vel, e->pitch, e->pan, 1); note_out(LF_CH_DRUMS, drum_note(e->a), e->vel, 0.06f); break;
+        case EV_TUNE:                                           /* the tune: on its own instrument if the record names one, else on the keys */
+            if (trk->lead == LF_LEAD_TRUMPET || trk->lead == LF_LEAD_VIBES || (trk->lead == LF_LEAD_KEYS && trk->keys == LF_KEYS_VIBES)) {
+                note_out(LF_CH_KEYS, e->a, e->vel * 1.8f, e->secs);
+                if (trk->lead == LF_LEAD_TRUMPET) trumpet_on((float)e->a, e->secs, e->vel);
+                else vibes_on((float)e->a, e->secs, e->vel * 0.72f);   /* (the mallets a little lighter than on the chords: a tune is single notes, and louder for it) */
+                break;
+            }
+            /* fall through */
         case EV_KEY:
             note_out(LF_CH_KEYS, e->a, e->vel * 1.8f, e->secs);
             if (trk->keys == LF_KEYS_EP) key_on((float)e->a, e->secs, e->vel);
             else if (trk->keys == LF_KEYS_ORGAN) organ_on((float)e->a, e->secs, e->vel);
             else if (trk->keys == LF_KEYS_GUITAR) guitar_on((float)e->a, e->secs, e->vel);
+            else if (trk->keys == LF_KEYS_VIBES) vibes_on((float)e->a, e->secs, e->vel);
+            else if (trk->keys == LF_KEYS_STRINGS) strings_on((float)e->a, e->secs, e->vel);
+            else if (trk->keys == LF_KEYS_CELESTA) celesta_on((float)e->a, e->secs, e->vel);
             else piano_on((float)e->a, e->secs, e->vel);
             break;
-        case EV_BASS: bass_on((float)e->a, e->secs, e->vel); note_out(LF_CH_BASS, e->a, e->vel, e->secs); break;
+        case EV_BASS:
+            if (trk->bass == LF_BASS_UPRIGHT) upright_on((float)e->a, e->secs, e->vel); else bass_on((float)e->a, e->secs, e->vel);
+            note_out(LF_CH_BASS, e->a, e->vel, e->secs); break;
         case EV_BELL: bell_on(LF_GLOCK, (float)e->a, e->vel); note_out(LF_CH_BELLS, e->a, e->vel, 0.5f); break;
         case EV_CLK:                                            /* a stretch of the clock begins: e->a ticks, evenly, in e->secs */
             if (!clk_run) break;
@@ -633,7 +837,7 @@ static void do_step(void)
         for (int i = 0; i < S->n_tune; i++) {
             const LfNote *n = &S->tune[i];
             if (n->at == at)                                    /* the tune sits a little behind the beat */
-                post(8.0f + 22.0f * rnd(), EV_KEY, n->note, (float)n->vel / 9.0f * (0.9f + 0.1f * rnds()), span(s, n->len), 1.0f, 0.5f);
+                post(8.0f + 22.0f * rnd(), EV_TUNE, n->note, (float)n->vel / 9.0f * (0.9f + 0.1f * rnds()), span(s, n->len), 1.0f, 0.5f);
         }
     if (on & LF_P_ARP)
         for (int i = 0; i < S->n_arp; i++) {
@@ -658,6 +862,11 @@ void lf_init(float sr, uint32_t seed)
     K.smooth = pole(6500.0f); K.hiss = pole(5000.0f); K.rumble = pole(28.0f); K.thump = 1.0f - DT / 0.05f; K.thump_inc = 58.0f * DT;
     K.org_att = pole3(14.0f); K.org_rel = 1.0f - DT3 / 0.09f; K.org_trem = 5.3f * DT3;
     K.stop = 1.0f - DT3 / 0.16f; K.hush = pole(40.0f);
+    K.vib_rel = 1.0f - DT3 / 0.22f; K.vib_trem = 4.8f * DT3;
+    K.tpt_cut = 1.0f - DT3 / 0.012f; K.tpt_rel = 1.0f - DT3 / 0.05f; K.tpt_shake = 5.2f * DT3; K.tpt_age = DT3 / 0.35f;
+    K.str_rel = 1.0f - DT3 / 0.07f; K.str_slow = 0.63f * DT3; K.str_fast = 5.9f * DT3;
+    K.cel_rel = 1.0f - DT3 / 0.09f; K.cel_ring = 1.0f - DT3 / 0.14f;
+    K.upr_cut = 1.0f - DT3 / 0.02f; K.upr_rel = 1.0f - DT3 / 0.08f;
     for (int c = 0; c < 128; c++) mu_tab[c] = (fm_expf((float)c * (5.5452f / 127.0f)) - 1.0f) * (1.0f / 255.0f);
     K.duck = 1.0f - DT / 0.2f; K.drum_lp = pole(5200.0f);        /* the drums sit behind the record: duller, and lower */
     rng = seed ? seed * 2654435761u + 1u : 0x1F0F1u; if (!rng) rng = 1;
@@ -669,6 +878,9 @@ void lf_play(const LfTrack *t)
 {
     ZERO(drum); ZERO(key); ZERO(bass); ZERO(hand_v);
     ZERO(piano); ZERO(piano_hold); ZERO(bell); ZERO(recv); rec_i = rec_bar = 0; ZERO(org); org_next = org_on_any = 0; org_trem = 0.0f; ZERO(gtr); gtr_next = gtr_on_any = 0;
+    ZERO(vib); ZERO(vib_hold); vib_next = vib_any = 0; vib_ph = 0.0f; ZERO(tpt); ZERO(tpt_hold); tpt_i = tpt_any = 0; tpt_ph = 0.0f;
+    ZERO(str); ZERO(str_hold); ZERO(str_inc); str_next = str_any = 0; str_slow = str_fast = 0.0f; ZERO(cel); cel_next = cel_any = 0;
+    ZERO(upr); ZERO(upr_hold); upr_i = upr_any = 0;
     ring_w = 0; ZERO(ring_set); hd.lag = hd.dlag = 0.0f; hd_old = hd; xf = loop_len = loop_n = shot_n = slot_len = 0;
     chops = chop_at = 0;
     chop_slot = show_slice = -1; hush = hush_aim = 1.0f; held_keys = moves = 0; held_i = 0; stop_rate = 1.0f; beat_heard = 0.0f;
@@ -777,8 +989,9 @@ void lf_render(float *lr, int n)
         now++;
         if (++slow_n >= 3) {                                    /* every third frame: the band, onto the record; and the bass */
             slow_n = 0;
-            record_slow(keys_tick() * 0.3f + piano_tick() * 0.34f + bells_tick() * 0.28f + organ_tick() * ORG_GAIN + guitar_tick() * GTR_GAIN + rec_tick() * REC_GAIN, trk->steps);
-            bass_a = bass_b; bass_b = bass_tick() * 0.16f;
+            record_slow(keys_tick() * 0.3f + piano_tick() * 0.34f + bells_tick() * 0.28f + organ_tick() * ORG_GAIN + guitar_tick() * GTR_GAIN + rec_tick() * REC_GAIN
+                        + vibes_tick() * VIB_GAIN + strings_tick() * STR_GAIN + celesta_tick() * CEL_GAIN + trumpet_tick() * TPT_GAIN, trk->steps);
+            bass_a = bass_b; bass_b = bass_tick() * 0.16f + upright_tick() * UPR_GAIN;
         }
         float rec = record_fast();
         duck *= K.duck;

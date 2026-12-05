@@ -20,12 +20,34 @@ static int render(const LfTrack *t, uint32_t seed, float *out, int secs)   /* ->
 
 int main(void)
 {
-    /* every sample plays to its end and stops, at any pitch */
+    /* every sample plays to its end and stops, at any pitch; one that goes round a loop keeps on, as loud the tenth
+       time round as the first, with no step where it goes back, until it is let go */
     for (int s = 0; s < LF_SMP_N; s++)
         for (int p = 0; p < 3; p++) {
             LfVoice v; float peak = 0.0f, pitch = p == 0 ? 0.5f : p == 1 ? 1.0f : 1.7f;
             int n = 0, most = (int)(lf_smp[s].len * 44100.0f / (lf_smp[s].rate * pitch)) + 64;
             lf_voice_on(&v, s, 44100.0f, pitch, 1.0f, 0.5f, 1.0f);
+            if (lf_smp[s].loop) {
+                CHECK(lf_smp[s].loop < lf_smp[s].len, "sample %d: its loop begins past its end", s);
+                int round = (int)((lf_smp[s].len - lf_smp[s].loop) * 44100.0f / (lf_smp[s].rate * pitch));
+                double first = 0.0, tenth = 0.0; float was = 0.0f, step = 0.0f;
+                for (; n < most + 10 * round && v.s; n++) {
+                    float x = lf_voice(&v), d = x > was ? x - was : was - x;
+                    if (d > step) step = d;
+                    was = x;
+                    if (n >= most - round && n < most) first += (double)x * x;
+                    if (n >= most + 9 * round) tenth += (double)x * x;
+                    if (x > peak) peak = x; if (-x > peak) peak = -x;
+                }
+                CHECK(v.s, "sample %d at pitch %.1f stopped while held", s, (double)pitch);
+                CHECK(tenth > first * 0.7 && tenth < first * 1.4, "sample %d at pitch %.1f: round ten is not as loud as round one", s, (double)pitch);
+                CHECK(step < 0.5f, "sample %d at pitch %.1f steps by %.2f", s, (double)pitch, (double)step);
+                CHECK(peak > 0.3f && peak <= 1.0f, "sample %d peaks at %.3f", s, (double)peak);
+                lf_voice_off(&v, 0.99f);
+                for (n = 0; v.s && n < 44100; n++) lf_voice(&v);
+                CHECK(!v.s, "sample %d at pitch %.1f, let go, never stopped", s, (double)pitch);
+                continue;
+            }
             while (v.s && n < most * 2) { float x = lf_voice(&v); if (x > peak) peak = x; if (-x > peak) peak = -x; n++; }
             CHECK(!v.s, "sample %d at pitch %.1f never ended", s, (double)pitch);
             CHECK(n <= most, "sample %d at pitch %.1f ran %d frames, expected at most %d", s, (double)pitch, n, most);

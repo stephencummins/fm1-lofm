@@ -113,6 +113,7 @@
     <span class="model">record store</span>
     <nav aria-label="LoFM-1">
       <button type="button" id="theme">theme</button>
+      <a href="make.html">make a record</a>
       <a href="../emu/">emulator</a>
       <a href="../install/">install</a>
       <a href="https://aisling.stephen8n.com/">aisling</a>
@@ -237,7 +238,7 @@
     } else {
       var r = it.rec, n = S.list.indexOf(r.id), full = S.list.length >= S.slots;
       h = '<span class="label">' + esc(it.of.name) + '</span><h2>' + esc(r.name) + '</h2><p class="credit">' + esc(r.credit || " ") + '</p>' +
-        '<dl><dt>tempo</dt><dd>' + r.bpm + ' bpm, in ' + r.time + '</dd><dt>band</dt><dd>' + esc(r.keys) + ', ' + esc(r.kit) + '</dd>' +
+        '<dl><dt>tempo</dt><dd>' + r.bpm + ' bpm, in ' + r.time + '</dd><dt>band</dt><dd>' + esc(band(r)) + '</dd>' +
         '<dt>once round</dt><dd>' + long(r.secs) + '</dd><dt>size</dt><dd>' + (r.size / 1024).toFixed(1) + ' KB</dd></dl><div class="acts">' +
         '<button type="button" class="btn" data-do="listen" aria-pressed="' + (playing === r.id) + '">' + (playing === r.id ? "■ Stop" : "▶ Listen") + '</button>' +
         (n < 0 ? '<button type="button" class="btn go" data-do="add"' + (full ? " disabled" : "") + '>' + (full ? "The list is full" : "Add to my FM-1") + '</button>'
@@ -342,6 +343,15 @@
   $("#clear").onclick = function () { S.list = []; changed(); };
 
   // ---------- the FM-1 ----------
+  function band(r) {                     // who plays on a record, in words
+    var keys = { piano: "piano", ep: "electric piano", organ: "organ", guitar: "nylon guitar", vibes: "vibraphone", strings: "tape strings", celesta: "celesta" }[r.keys] || r.keys;
+    var out = [keys];
+    if (r.lead === "trumpet") out.push("muted trumpet");
+    if (r.lead === "vibes") out.push("vibraphone");
+    if (r.bass === "upright") out.push("upright bass");
+    out.push(r.kit);
+    return out.join(", ");
+  }
   function say(text, bad) { $("#say").textContent = text; $("#say").classList.toggle("bad", !!bad); }
   function names(a) { return a.length < 3 ? a.join(" and ") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
   function strangers() {                 // records on the FM-1 that are not this store's

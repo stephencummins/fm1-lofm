@@ -10,7 +10,9 @@
      12  u8 steps, kit, keys, sections        16  u8 loop_to, swing8, beats, shot
      20  f32 bpm      24  f32 swing      28  f32 the drums' level
      32  u16 where the name is, the credit, the beats' table, the sections' table
-     40  u16 where the cover is (0: none), u16 0
+     40  u16 where the cover is (0: none)      42  u8 the bass (LF_BASS_*), the tune's instrument (LF_LEAD_*)
+   (A firmware from before the vibraphone, the strings, the celesta, the upright bass and the trumpet refuses a record that names
+   one: to it those are values it does not know.)
    The beats' table: for each beat eight u16, where its patterns are (kick, snare, hat, foot, shaker, sleigh, comp,
    bass), each a string of exactly `steps` characters and a 0.
    The sections' table: for each section 20 bytes: u8 bars, beat, parts, 0; u16 where its chords are (two a bar, five

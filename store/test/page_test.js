@@ -141,8 +141,43 @@ const fake = `
   check(await phone.$eval("#count", el => el.textContent) === "1 of 32" && (await front(phone)).startsWith("SNOWFLAKE"), "the buttons work by touch");
   await phone.screenshot({ path: path.join(shots, "store-6-phone-list.png"), fullPage: true });
 
+  /* the record maker: a track's text is a record, a wrong one says why, a style file's beat comes in, and the record goes on beside the others */
+  const maker = await open({ viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 2 }, true);
+  await maker.evaluate(() => { window.__fm = undefined; });
+  await maker.goto(url + "make.html", { waitUntil: "networkidle" });
+  const verdict = () => maker.$eval("#verdict", el => el.textContent);
+  check(/^It adds up/.test(await verdict()) && /MY FIRST RECORD/.test(await maker.$eval("#facts", el => el.textContent)), "the starter text is a record: " + await verdict());
+  await maker.screenshot({ path: path.join(shots, "maker-1.png"), fullPage: true });
+  await maker.fill("#text", (await maker.inputValue("#text")).replace("Dm9 | G13", "Dm9 | H13"));
+  await maker.waitForFunction(() => /Not a record yet/.test(document.querySelector("#verdict").textContent));
+  check(/'H13' is not a chord/.test(await verdict()) && await maker.$eval("#put", b => b.disabled) && await maker.$eval("#save", b => b.disabled), "a wrong chord is named, and nothing can be put on: " + await verdict());
+  const sty = await maker.evaluate(() => {                       /* a style of one bar, made in the page: kick on one and three, a ride, a bass on the root */
+    const vlq = n => { const o = [n & 127]; while (n > 127) { n >>= 7; o.unshift(128 | n & 127); } return o; };
+    const ch = (id, d) => [...id].map(c => c.charCodeAt(0)).concat([0, 0, d.length >> 8, d.length & 255], d);
+    const mark = t => [0xFF, 6, t.length, ...[...t].map(c => c.charCodeAt(0))];
+    const ev = [[0, mark("SFF1")], [1920, mark("Main A")], [1920, [0x99, 36, 127]], [1920, [0x9A, 36, 100]], [1920, [0x99, 51, 70]], [2880, [0x99, 36, 100]], [3840, [0xFF, 0x2F, 0]]];
+    let now = 0; const trk = [];
+    for (const [t, d] of ev) { trk.push(...vlq(t - now), ...d); now = t; }
+    return ch("MThd", [0, 0, 0, 1, 1, 0xE0]).concat(ch("MTrk", trk));
+  });
+  await maker.setInputFiles("#file", { name: "Bossa Nova.sty", mimeType: "application/octet-stream", buffer: Buffer.from(sty) });
+  await maker.waitForFunction(() => /BOSSA NOVA/.test(document.querySelector("#text").value));
+  await maker.waitForFunction(() => /^It adds up/.test(document.querySelector("#verdict").textContent));
+  check(/kick   9\.{7}7\.{7}/.test(await maker.inputValue("#text")) && /Read Main A at 100 bpm/.test(await maker.$eval("#said", el => el.textContent)), "a style file's beat becomes the text: " + await maker.$eval("#said", el => el.textContent));
+  await maker.screenshot({ path: path.join(shots, "maker-2-style.png"), fullPage: true });
+  await maker.click("#put");
+  await maker.waitForFunction(() => /slot 1/.test(document.querySelector("#say").textContent), null, { timeout: 15000 });
+  check(await maker.evaluate(() => window.__fm.names().join()) === "BOSSA NOVA", "the made record is on the FM-1: " + await maker.$eval("#say", el => el.textContent));
+  await maker.click("#undo");
+  check(/H13/.test(await maker.inputValue("#text")) && await maker.$eval("#undo", b => b.hidden), "the text from before the style comes back");
+  const mphone = await open({ ...devices["iPhone 13"] }, false);
+  await mphone.goto(url + "make.html", { waitUntil: "networkidle" });
+  const mw = await mphone.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+  check(mw[0] <= mw[1] && /Chrome or Edge/.test(await mphone.$eval("#say", el => el.textContent)) && !(await mphone.$eval("#save", b => b.disabled)), `the maker fits a telephone, where a record's file can still be saved (${mw})`);
+  await mphone.screenshot({ path: path.join(shots, "maker-3-phone.png"), fullPage: true });
+
   check(errors.length === 0, "the page's own errors: " + errors.join(" | "));
   await browser.close();
-  console.log(bad ? `store page: ${bad} FAILED` : "store page: flicks by key, button, click and drag; listens; lists; puts on, reorders and trims; asks before taking a stranger off; fits a telephone");
+  console.log(bad ? `store page: ${bad} FAILED` : "store page: flicks by key, button, click and drag; listens; lists; puts on, reorders and trims; asks before taking a stranger off; fits a telephone; the maker makes a record from text and from a style file");
   process.exit(bad ? 1 : 0);
 })();

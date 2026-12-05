@@ -45,6 +45,7 @@
     const str = at => { let s = ""; for (let i = at; i < rec.length && rec[i]; i++) s += String.fromCharCode(rec[i]); return s; };
     const cover = v.getUint16(40, true);
     return { len: rec.length, crc, steps: rec[12], kit: rec[13], keys: rec[14], bpm: v.getFloat32(20, true),
+             bass: rec[42], lead: rec[43],
              name: str(v.getUint16(32, true)), credit: str(v.getUint16(34, true)), cover: cover && cover + 3232 <= rec.length ? cover : 0 };
   }
 
@@ -157,6 +158,42 @@
     return n;
   }
 
+  /* one record more in the FM-1's crate, the others left as they are (the record maker's way; the store's is put):
+     it takes the place of a record of the same name, or else the first empty slot. Gives { slot, replaced }. */
+  async function add(link, rec, said) {
+    const say = said || (() => {}), me = read(rec);
+    if (!me) throw new StoreError("file", "That is not a record's file.");
+    let a;
+    try { a = await ask(link, frames.open(), 0x41); }
+    catch (e) { throw e instanceof StoreError && e.why !== "answer" ? e : new StoreError("old", "This FM-1 did not answer as a Lo-FM that takes records."); }
+    let failed, slot = -1, replaced = false, held = 0;
+    try {
+      const d = await dir(link, a[1]);
+      held = d.filter(Boolean).length;
+      slot = d.findIndex(x => x && x.name === me.name);
+      replaced = slot >= 0;
+      if (slot < 0) slot = d.findIndex(x => !x);
+      if (slot < 0) throw new StoreError("full", `The FM-1's ${a[1]} slots are all taken. Take a record off in the record store first.`);
+      const b = await when(link, frames.begin(slot, rec), 0x43, 3000);
+      if (b[1] && b[1] !== 2) throw new StoreError("flash", `Slot ${slot + 1} would not take a record (${b[1]}).`);
+      if (!b[1]) {
+        for (let off = 0; off < rec.length; off += CHUNK) {
+          const x = await ask(link, frames.data(slot, rec, off), 0x44);
+          const next = Math.min(off + CHUNK, rec.length);
+          if (un2(x, 1) !== next) throw new StoreError("turn", `Slot ${slot + 1}: the FM-1 lost its place.`);
+          say({ slot, sent: next, total: rec.length });
+        }
+        const e = await ask(link, frames.end(slot), 0x45);
+        if (e[1]) throw new StoreError("refused", `The FM-1 refused the record (${e[1]}). If it uses the vibraphone, strings, celesta, upright bass or trumpet, the FM-1 needs a newer Lo-FM.`);
+      }
+    } catch (e) { failed = e; }
+    let n = -1;
+    try { n = (await ask(link, frames.close(), 0x47))[0]; } catch (e) { failed = failed || e; }
+    if (failed) throw failed;
+    if (n !== held + (replaced ? 0 : 1)) throw new StoreError("count", `The FM-1 counts ${n} records, not ${held + (replaced ? 0 : 1)}.`);
+    return { slot, replaced };
+  }
+
   /* a Web MIDI port pair as a link */
   function midiLink(input, output) {
     let waiting = null;
@@ -170,6 +207,6 @@
     }) };
   }
 
-  const api = { SLOTS, CHUNK, MAX, crc32, read, cover, eightForSeven, frames, who, dir, put, midiLink, StoreError };
+  const api = { SLOTS, CHUNK, MAX, crc32, read, cover, eightForSeven, frames, who, dir, put, add, midiLink, StoreError };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LofmCrate = api;
 })(typeof self !== "undefined" ? self : this);
