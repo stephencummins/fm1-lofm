@@ -2,6 +2,7 @@ build/
 app/build/
 app/web/words/
 core/lf_tracks.c
+app/core_sum.h
 __pycache__/
 .DS_Store
 tracks/private/
