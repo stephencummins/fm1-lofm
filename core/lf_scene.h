@@ -1,25 +1,30 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* LoFM-1's picture: a shot for each track, drawn in code (flat painted grounds, uneven ink lines, big snow, small
-   figures on loops of a few drawings), and shown as on an old television: scan lines, a picture that bends, static.
-   Drawn a strip at a time, so the FM-1 needs no room for a whole picture. No hardware in here. */
+/* Lo-FM's picture: the record's cover, shown as on an old television (scan lines, a picture that bends, static), with
+   a row of lamps for the slices. Drawn a strip at a time, so the FM-1 needs no room for a whole picture. No
+   hardware in here. */
 #ifndef LF_SCENE_H
 #define LF_SCENE_H
 #include <stdint.h>
 
-enum { LF_SHOT_TREE, LF_SHOT_POND, LF_SHOT_LOT, LF_SHOT_WALK, LF_SHOT_FLAKES, LF_SHOT_WINDOW, LF_SHOT_SNOWMAN, LF_SHOT_SLEIGH, LF_SHOT_NIGHT, LF_SHOT_BLEAK, LF_SHOTS };
+/* A record's file names a shot (lf_rec.h). Numbers 0-9 were the scenes the Christmas edition (LoFM-1 0.1.0) drew
+   in code; this firmware draws none of them, and shows every record's cover. */
+enum { LF_SHOT_COVER = 10, LF_SHOTS = 32 };
 
 typedef struct {
-    int shot;                 /* LF_SHOT_* */
-    float t;                  /* seconds: the snow, the picture's bend, the lines' boil */
-    float beat;               /* beats since the track began: what the figures move to */
-    float wobble, dust;       /* the knobs, 0..1: how far the picture bends; how much snow and static */
-    int slot, slots;          /* the slice playing, of 16 (or 12): its bulb is lit */
-    int section;              /* how far through the track: the shot builds with it */
+    float t;                  /* seconds: the picture's bend, the static */
+    float beat;               /* beats since the track began: the cover sways to it */
+    float wobble, dust;       /* the knobs, 0..1: how far the picture bends; how much static */
+    int slot, slots;          /* the slice playing, of 16 (or 12): its lamp is lit */
     float kick;               /* 1 at a kick, falling: the picture dips with it */
-    float filter;             /* the knob, -1..1: fog comes up (left of the middle), frost grows in from the edges (right) */
-    uint32_t held;            /* the slices held (bit i): their bulbs stay lit */
-    int out;                  /* parts left out: 1 the drums, 2 the bass: their figures sit it out */
+    float filter;             /* the knob, -1..1: the picture goes soft and dim (left of the middle), or thin, only its edges left (right) */
+    uint32_t held;            /* the slices held (bit i): their lamps glow */
     float stopped;            /* 0..1: the tape stopped: the picture loses its hold */
+    const uint8_t *cover;     /* 16 colours (two bytes each, low first), then 80 rows of 80 pixels, two a byte (lf_rec.h); 0: a plain sleeve */
+    /* CHOP's cuts: slashes across the picture, each a line (ax * x + ay * y = c, the pair a unit vector times 256) with
+       what lies past it slid along the cut and a little away, by sx, sy pixels; gap: how wide the cut shows, in
+       256ths of a pixel. The app starts one at each chop and lets it close again */
+    struct { int16_t ax, ay, sx, sy; int32_t c, gap; } slash[4];
+    int slashes;
 } LfView;
 
 /* rows y0 .. y0+n-1 of the 240 x 240 picture, into px (240 * n, RGB565) */

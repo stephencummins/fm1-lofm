@@ -1,0 +1,21 @@
+# Lo-FM's trumpet: which recordings of Versilian Studios' VSCO 2 Community Edition (CC0 1.0) become which note. A
+# trumpet with a Harmon mute, held notes, played by Sam Gossner's players for that library.
+# https://github.com/sgossner/VSCO-2-CE at 440300901dfe9275fd84e0b7763af1f8443ae62e
+# Its file names run an octave below the note sounded (C3 sounds middle C, MIDI 60; measured).
+# Bright and buzzing, it packs noisily: kept at 16 kHz with little left above 3.5 kHz (the sixth column).
+# name | rate | secs | root | file | low pass
+trumpet_60 | 16000 | 1.5 | 60 | Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_C3_v3_rr1.wav | 3500
+trumpet_68 | 16000 | 1.5 | 68 | Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_G#3_v3_rr1.wav | 3500
+trumpet_74 | 16000 | 1.5 | 74 | Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_D4_v3_rr1.wav | 3500
+trumpet_81 | 16000 | 1.4 | 81 | Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_A4_v3_rr1.wav | 3500
+# The strings on tape: a section of cellos, and violas above them, holding a note softly with vibrato, as a tape
+# keyboard of the 1960s plays them. (Violins were tried first: low on their G string they came out reedy, like a
+# saxophone.) These names run an octave low too (the cellos' C1 is their open C, MIDI 36). Each goes round from
+# the seventh column's seconds in (pack.py blends the end into there). Little is kept above 2.8 kHz.
+# name | rate | secs | root | file | low pass | round from
+tape_47 | 8000 | 2.0 | 47 | Strings/Cello Section/susvib/susvib_B1_v1_1.wav | 2800 | 0.8
+tape_53 | 8000 | 2.0 | 53 | Strings/Cello Section/susvib/susvib_F2_v1_1.wav | 2800 | 0.8
+tape_60 | 8000 | 2.0 | 60 | Strings/Cello Section/susvib/susvib_C3_v1_1.wav | 2800 | 0.8
+tape_67 | 8000 | 2.0 | 67 | Strings/Cello Section/susvib/susvib_G3_v1_1.wav | 2800 | 0.8
+tape_72 | 8000 | 2.0 | 72 | Strings/Viola Section/susvib/ViolaEns_susvib_C4_v1_1.wav | 2800 | 0.8
+tape_79 | 8000 | 2.0 | 79 | Strings/Viola Section/susvib/ViolaEns_susvib_G4_v1_1.wav | 2800 | 0.8

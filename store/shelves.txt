@@ -1,0 +1,18 @@
+# The record store's shelves: a pack, a line about it, then its records (tracks/NAME.txt) in the order they stand
+# in the crate. tools/store.py makes the store's files from this.
+pack   SNOW GNOMES
+about  Ten records for the snow: carols, bells, an upright piano and a nylon guitar.
+01-midwinter
+02-snowflake-lucy
+03-snow-mans-sky
+04-xmas-mince-pie
+05-slow-bells
+06-silvery-bells
+07-o-come
+08-o-holy-night
+90-ice-jazz
+91-tree-twinkle
+
+pack   LO-FM
+about  The record every Lo-FM comes with. Here so it can sit among the others on your list.
+00-first-pressing

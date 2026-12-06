@@ -1,0 +1,35 @@
+# Sketch three, to hear the new sounds: a celesta as the keys (its chords, and the tune), over the upright bass.
+# A working name: Stephen's to rename or drop.
+name    SKETCH THREE
+credit  Lo-FM
+bar     16
+tempo   74
+swing   58
+kit     sticks
+drums   -13         # the drums far back: the tune is at the front
+keys    celesta
+voice   60
+bass    upright
+loop    groove
+
+beat alone
+  comp   5.......n.......
+
+beat main
+  kick   5......3..4.....
+  snare  ....r.......r...
+  hat    2.1.2.1.2.1.2.1.
+  comp   4.......n.......
+  bass   R.....5...R...a.
+
+section in beat alone parts keys
+  chords Cmaj9 | Am9 | Fmaj9 | G13
+
+section groove beat main parts keys bass drums
+  chords Cmaj9 | Am9 | Fmaj9 | G13 | Em7 | Am9 | Dm9 | G7sus4 G13
+
+section tune like groove parts all
+  tune   -:4 E5:2@9 G5:2@9 B5:4@9 A5:4@9 | G5:6@9 E5:2@9 C5:8@9
+  tune   -:4 A4:2@9 C5:2@9 E5:4@9 G5:4@9 | F5:6@9 E5:2@9 D5:8@9
+  tune   -:4 G4:2@9 B4:2@9 D5:4@9 E5:4@9 | C5:6@9 B4:2@9 A4:8@9
+  tune   -:4 F4:2@9 A4:2@9 C5:4@9 E5:4@9 | D5:6@9 C5:2@9 B4:8@9

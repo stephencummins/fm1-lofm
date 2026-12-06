@@ -1,0 +1,40 @@
+# First Pressing: the record the player comes with, so that an FM-1 with nothing from the record store yet has
+# something to play. Written for it: an electric piano on a turn in C, the piano answering under it, and a
+# tune the second time round. No season in it.
+name    FIRST PRESSING
+credit  Lo-FM
+shot    cover
+bar     16
+tempo   78
+swing   58
+kit     sticks
+keys    ep
+loop    groove
+
+beat alone
+  comp   5.......n.......
+
+beat main
+  kick   5......3..4.....
+  snare  ....r.......r...
+  hat    2.1.2.1.2.1.2.12
+  comp   5.......n.......
+  bass   R.....o...R...5.
+
+section in beat alone parts keys arp
+  chords Dm9 | G13 | Cmaj9 | Am9
+  arp    -:4 F4:2@4 A4:2@3 C5:2@4 E5:4@4 -:2 | -:4 F4:2@4 A4:2@3 B4:2@4 E5:4@4 -:2
+  arp    -:4 E4:2@4 G4:2@3 B4:2@4 D5:4@4 -:2 | -:4 E4:2@4 G4:2@3 B4:2@4 C5:4@4 -:2
+
+section groove beat main parts keys arp bass drums
+  chords Dm9 | G13 | Cmaj9 | Am9 | Fmaj9 | Em7 A7b9 | Dm9 | G7sus4 G13
+  arp    -:4 F4:2@4 A4:2@3 C5:2@4 E5:4@4 -:2 | -:4 F4:2@4 A4:2@3 B4:2@4 E5:4@4 -:2
+  arp    -:4 E4:2@4 G4:2@3 B4:2@4 D5:4@4 -:2 | -:4 E4:2@4 G4:2@3 B4:2@4 C5:4@4 -:2
+  arp    -:4 E4:2@4 A4:2@3 C5:2@4 G5:4@4 -:2 | -:4 D4:2@4 G4:2@3 B4:2@4 C#5:4@4 -:2
+  arp    -:4 F4:2@4 A4:2@3 C5:2@4 E5:4@4 -:2 | -:4 F4:2@4 A4:2@3 C5:2@4 B4:4@4 -:2
+
+section tune like groove parts all
+  tune   -:2 A4:2@6 C5:2@6 E5:4@7 D5:2@6 C5:4@6 | B4:6@7 A4:2@5 G4:8@6
+  tune   -:2 G4:2@6 B4:2@6 D5:4@7 C5:2@6 B4:4@6 | A4:6@7 G4:2@5 E4:8@6
+  tune   -:2 A4:2@6 C5:2@6 E5:4@7 G5:2@7 E5:4@6 | D5:6@7 B4:2@5 C#5:8@6
+  tune   -:2 F5:2@7 E5:2@6 D5:4@7 C5:2@6 A4:4@6 | C5:6@7 B4:2@5 G4:8@6

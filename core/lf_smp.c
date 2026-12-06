@@ -12,7 +12,11 @@ static const int8_t INDEX[8] = { -1, -1, -1, -1, 2, 4, 6, 8 };
 static float next(LfVoice *v)
 {
     const LfSmp *s = v->s;
-    if (v->n >= s->len) return 0.0f;
+    if (v->n >= s->len) {
+        if (!s->loop) return 0.0f;
+        v->n = s->loop; v->pred = v->lpred; v->idx = v->lidx;      /* round again, the decoder as it first came by */
+    }
+    if (s->loop && v->n == s->loop) { v->lpred = v->pred; v->lidx = v->idx; }
     int code = (s->data[v->n >> 1] >> (4 * (v->n & 1))) & 15, step = STEP[v->idx];
     int32_t q = step >> 3;
     if (code & 4) q += step;
