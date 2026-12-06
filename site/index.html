@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LoFM-1 for the FM-1</title>
-<meta name="description" content="A lofi tool for the M-VAVE FM-1: a small band plays onto a worn record, and you wear it down and chop it up. Its records come in record packs; the first is SNOW GNOMES, eight records for winter.">
-<meta property="og:title" content="LoFM-1: lofi from a worn record">
+<title>Lo-FM for the FM-1</title>
+<meta name="description" content="A lofi record player for the M-VAVE FM-1: a small band plays onto a worn record, and you wear it down and chop it up. It holds thirty-two records: get them from the record store, or write your own.">
+<meta property="og:title" content="Lo-FM: lofi from a worn record">
 <meta property="og:image" content="https://lofm.stephen8n.com/img/tree.png">
 <link rel="icon" type="image/svg+xml" href="mark.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,6 +40,8 @@
 
   /* the pack */
   .emu { display: flex; gap: 20px; align-items: center; padding: 22px 16px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--panel); }
+  .emu + .emu { border-top: 0; }
+  .news { margin: 0 0 14px; padding-left: 1.2rem; max-width: 70ch; } .news li { margin: 0 0 6px; }
   .emu h2 { margin: 0 0 6px; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
   .emu p { margin: 0 0 14px; max-width: 60ch; }
   .emu img { flex: none; image-rendering: pixelated; border: 1px solid var(--rule); }
@@ -89,12 +91,14 @@
 <canvas id="snow" aria-hidden="true"></canvas>
 <div class="sheet">
   <header class="bar">
-    <a class="word" href="./"><img class="mark" src="mark.svg" alt="">lofm-1</a>
+    <a class="word" href="./"><img class="mark" src="mark.svg" alt="">lo-fm</a>
     <span class="model">lofi for the m-vave fm-1</span>
-    <nav aria-label="LoFM-1">
+    <nav aria-label="Lo-FM">
       <button type="button" id="theme">theme</button>
       <button type="button" id="snowbtn" aria-pressed="true">snow</button>
-      <a href="#records">packs</a>
+      <a href="store/">record store</a>
+      <a href="store/make.html">make a record</a>
+      <a href="#new">what's new</a>
       <a href="#controls">controls</a>
       <a href="emu/">emulator</a>
       <a href="install/">install</a>
@@ -109,9 +113,9 @@
       <svg class="sprig" viewBox="0 0 100 70" aria-hidden="true"><use href="#holly"/></svg>
       <div class="words">
         <h1>Put the needle down.</h1>
-        <p>LoFM-1 is a lofi tool for the M-VAVE FM-1. A small band plays a tune onto a worn record: it wobbles, it crackles, it dips on every kick, with soft drums and a bass behind. Leave it playing and the records follow one another, or cut one up under your fingers.</p>
-        <p>The records come in record packs, eight at a time, each record with its own moving picture. The first pack is <strong>SNOW GNOMES</strong>: eight records for winter, with the gnomes out in the snow. More packs will follow. What you hear below are recordings of the firmware playing, made in the simulator.</p>
-        <span class="soon">it's here: LoFM-1 0.1.0</span>
+        <p>Lo-FM is a lofi record player for the M-VAVE FM-1. A small band plays a tune onto a worn record: it wobbles, it crackles, it dips on every kick, with soft drums and a bass behind. Leave it playing and the records follow one another, or cut one up under your fingers.</p>
+        <p>The FM-1 holds a crate of thirty-two records. It comes with one; the rest you put on from <a href="store/">the record store</a>, over USB, or write yourself in <a href="store/make.html">the record maker</a>. The first record pack is <strong>SNOW GNOMES</strong>: records for winter, each with its own cover. What you hear below are recordings of the firmware playing, made in the simulator.</p>
+        <span class="soon">it's here: Lo-FM 0.2.0</span>
         <p><a class="btn go" href="install/">Connect your FM-1 and install it</a></p>
       </div>
       <div class="player" aria-label="Record player">
@@ -134,16 +138,40 @@
       </div>
     </div>
 
+    <div class="emu" id="new">
+      <div>
+        <h2>What's new in 0.2.0</h2>
+        <ul class="news">
+          <li><b>A crate of records.</b> The FM-1 now holds up to thirty-two records, put on and taken off over USB. New records no longer need a new firmware.</li>
+          <li><b>The record store.</b> <a href="store/">A page of sleeves</a>: listen, pick, and put them on your FM-1.</li>
+          <li><b>The record maker.</b> <a href="store/make.html">Write a record of your own</a> as a few lines of text, or start one from the beat of a Yamaha style file.</li>
+          <li><b>More players in the band.</b> An upright bass, a vibraphone, a muted trumpet, tape strings and a celesta.</li>
+          <li><b>Warmer drums.</b> A jazz kit recorded in a room and run through tape, in place of the old kit.</li>
+          <li><b>Covers.</b> Each record's cover is its picture on the screen, and FIRST PRESSING, a new record, comes with the firmware.</li>
+        </ul>
+        <p class="label" style="margin:0">Coming from LoFM-1 0.1.0? Its eight winter records are no longer built in: after installing, put SNOW GNOMES on from <a href="store/">the record store</a>.</p>
+      </div>
+    </div>
+
     <div class="packhead" id="records">
       <h2><svg viewBox="0 0 100 70" aria-hidden="true"><use href="#holly"/></svg><span class="label">record pack 1</span>SNOW GNOMES</h2>
-      <p>Pack one of many to come. Press a record to play it; when one ends the next goes on, round and round, as it does on an FM-1 left alone.</p>
+      <p>Press a record to hear it; when one ends the next goes on, round and round, as it does on an FM-1 left alone. To put them on your FM-1, go to <a href="store/">the record store</a>.</p>
     </div>
     <ul class="recs" id="recs"></ul>
+
+    <div class="emu" id="store">
+      <div>
+        <h2>The record store, and your own records</h2>
+        <p>The record store shows every record's sleeve, reads what is in your FM-1's crate, and puts records on and takes them off, over USB from Chrome or Edge. The record maker is a page where a tune written as a few lines of text becomes a record: put it on the FM-1, or save its file. It can start a record from the beat of a Yamaha style file too.</p>
+        <a class="btn go" href="store/">open the record store</a> <a class="btn" href="store/make.html">make a record</a>
+      </div>
+      <img src="img/lot.png" alt="" width="120" height="120">
+    </div>
 
     <div class="emu" id="emulator">
       <div>
         <h2>Try it before you flash it</h2>
-        <p>The emulator runs LoFM-1 itself in your browser, on a drawn FM-1: the same firmware, the same records, the same knobs. Press <b>Switch on</b>, then PLAY, and turn the knobs to wear the record down or cut it up. Your keyboard plays it too.</p>
+        <p>The emulator runs Lo-FM itself in your browser, on a drawn FM-1: the same firmware, the same knobs, and the record it comes with. Press <b>Switch on</b>, then PLAY, and turn the knobs to wear the record down or cut it up. Your keyboard plays it too.</p>
         <a class="btn go" href="emu/">open the emulator</a>
       </div>
       <img src="img/tree.png" alt="" width="120" height="120">
@@ -154,27 +182,28 @@
         <h2>the controls</h2>
         <table>
           <tr><td>PLAY</td><td>puts the needle down, and lifts it</td></tr>
-          <tr><td>PRESET</td><td>chooses the record. Left alone for twenty seconds, a record runs out at its end and the next goes on; touch anything and this one comes round again</td></tr>
-          <tr><td>K1 FILTER</td><td>left of the middle muffles the record, right of it thins it; the picture fogs or frosts</td></tr>
+          <tr><td>PRESET</td><td>chooses the record. Left alone, a record runs out at its end and the next goes on; touch anything and this one comes round again</td></tr>
+          <tr><td>K1 FILTER</td><td>left of the middle muffles the record, right of it thins it; the picture softens or thins with it</td></tr>
           <tr><td>K2 WOBBLE</td><td>how far the record's speed wanders; the picture bends with it</td></tr>
-          <tr><td>K3 DUST</td><td>crackle and hiss, and a duller top; the snow gets heavier</td></tr>
+          <tr><td>K3 DUST</td><td>crackle and hiss, and a duller top; it snows on the picture</td></tr>
           <tr><td>K4 CHOP</td><td>the record cut up by itself, more and more as you turn it</td></tr>
           <tr><td>the top row</td><td>sixteen slices of the last two bars: hold one to loop it, hold several to play them in turn</td></tr>
-          <tr><td>the row above</td><td>the moves: tape stop, half speed, backwards, stutter, no drums, no bass, keys alone, sleigh bells, skip, spin back</td></tr>
+          <tr><td>the row above</td><td>the moves, each for as long as you hold it: half speed, backwards, no drums and more</td></tr>
+          <tr><td>SELECT</td><td>the tempo: slower or faster</td></tr>
           <tr><td>SAVE</td><td>keeps the four knobs for this record: they come back with it</td></tr>
           <tr><td>MASTER</td><td>the volume</td></tr>
         </table>
-        <p class="label" style="margin:14px 0 0">Everything on the screen is a meter, with no numbers: the string of bulbs along the top is the sixteen slices, the lit one playing; the gnomes are the band, and one sits down when its part drops out.</p>
+        <p class="label" style="margin:14px 0 0">The screen shows the record's cover, as on a worn television: the knobs bend it, soften it and snow on it. The row of lamps along the top is the sixteen slices, the lit one playing. Turn ALGORITHM for the tips.</p>
         <p class="label" style="margin:14px 0 0">Over USB it sends what the band plays as MIDI notes, the keys on channel 1, the bass on 2, the bells on 3 and the drums on 10, with a clock that starts and stops with the needle, so other gear can play along in time.</p>
       </section>
       <section>
         <h2>to install</h2>
-        <p style="margin:0 0 12px">LoFM-1 0.1.0 is here. <a href="install/">The install page</a> writes it to an FM-1 over USB, from Chrome or Edge.</p>
+        <p style="margin:0 0 12px">Lo-FM 0.2.0 is here. <a href="install/">The install page</a> writes it to an FM-1 over USB, from Chrome or Edge.</p>
         <ol>
           <li>Connect the FM-1 to a computer by USB.</li>
           <li>Open <a href="install/">the install page</a> in Chrome or Edge.</li>
           <li>Tick "Also install m-bootloader" (recommended), then press Install.</li>
-          <li>Do not unplug the cable while it writes. The FM-1 restarts as LoFM-1.</li>
+          <li>Do not unplug the cable while it writes. The FM-1 restarts as Lo-FM, with one record in its crate: <a href="store/">the record store</a> has the rest.</li>
         </ol>
         <p class="label" style="margin:14px 0 0">Why the bootloader: with <a href="https://github.com/jvitkauskas/m-bootloader">m-bootloader</a>, an open bootloader by Julius Vitkauskas, holding PLAY while switching on brings up a recovery menu, and REC an update mode, even when a firmware won't start. It stays through later installs. While it is there, M-VAVE's own updater will not write to the FM-1.</p>
         <p class="label" style="margin:10px 0 0">The same page puts M-VAVE's own firmware and bootloader back. An FM-1 holds one firmware at a time.</p>
@@ -183,9 +212,9 @@
   </main>
 
   <footer>
-    <p>LoFM-1 is free software under the GNU General Public License, version 3.</p>
+    <p>Lo-FM is free software under the GNU General Public License, version 3.</p>
     <p>From the same hand: <a href="https://aisling.stephen8n.com/">AISLING</a>, an ambient instrument for the FM-1 that you play, and <a href="https://zodiac.stephen8n.com/">Zodiac</a>, twelve signs that play themselves.</p>
-    <p>Built on fm1-base by Charles Vestal and felucca-bsp, which come from Felucca by Leo Kuroshita, Hügelton Instruments. The drums are Karoryfer Samples' Big Rusty Drums; the piano and bells are from Versilian Studios' VCSL (both CC0 1.0). The carols follow the Mutopia Project's public-domain scores.</p>
+    <p>Built on fm1-base by Charles Vestal and felucca-bsp, which come from Felucca by Leo Kuroshita, Hügelton Instruments. The drums are Virtuosity Drums by Versilian Studios and Karoryfer Samples, the brushes Karoryfer Samples' Big Rusty Drums; the piano, bells and vibraphone are from Versilian Studios' VCSL, the upright bass is D. Smolken's, the trumpet and strings are from VSCO 2 Community Edition (all CC0 1.0). The carols follow the Mutopia Project's public-domain scores.</p>
     <p>Not made by or connected with M-VAVE.</p>
   </footer>
 </div>

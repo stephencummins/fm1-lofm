@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Dresses the browser emulator's page in LoFM-1's look, as Zodiac's tools/site.py does for Zodiac.
+"""Dresses the browser emulator's page in Lo-FM's look, as Zodiac's tools/site.py does for Zodiac.
 
 fm1-base's ./build.sh --web makes app/build/emu/; copy it into site/emu/ and run this on the copy:
 
@@ -17,7 +17,7 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
 
 DARK = "--ground: #0f0d16; --ink: #f3f1ee; --muted: #9a94a6; --rule: #2e2a38; --accent: #ff5a5f; --card: #18151f; --on-accent: #1a0406; --lwall: 0.26;"
 CSS = """<style>
-  /* LoFM-1's look over the emulator page's own (tools/dress_emu.py) */
+  /* Lo-FM's look over the emulator page's own (tools/dress_emu.py) */
   :root, :root[data-theme="light"] { --ground: #ffffff; --ink: #111110; --muted: #6e6a64; --rule: #d9d6d1; --accent: #b8232b; --card: #f6f5f3; --on-accent: #fff; --lwall: 0.18; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { %(dark)s } }
   :root[data-theme="dark"] { %(dark)s }
@@ -56,10 +56,10 @@ CSS = """<style>
 </style>""" % {"dark": DARK}
 
 BAR = ('<div class="lwall" id="lwall" aria-hidden="true"></div>\n<div class="lsheet">\n'
-       '<header class="lbar"><h1><a href="../"><img src="../mark.svg" alt="">lofm-1</a></h1>'
-       '<span class="model">in the browser · the same firmware the fm-1 runs · 0.1.0</span>'
-       '<nav aria-label="LoFM-1"><button type="button" id="ltheme">theme</button><a href="../">home</a>'
-       '<a href="../#records">packs</a><a href="../#controls">controls</a><a href="../install/">install</a>'
+       '<header class="lbar"><h1><a href="../"><img src="../mark.svg" alt="">lo-fm</a></h1>'
+       '<span class="model">in the browser · the same firmware the fm-1 runs · 0.2.0</span>'
+       '<nav aria-label="Lo-FM"><button type="button" id="ltheme">theme</button><a href="../">home</a>'
+       '<a href="../store/">record store</a><a href="../#controls">controls</a><a href="../install/">install</a>'
        '<a href="https://zodiac.stephen8n.com/">zodiac</a><a href="https://aisling.stephen8n.com/">aisling</a>'
        '<a href="https://stephen8n.com">stephen8n</a></nav></header>')
 
@@ -80,7 +80,7 @@ HOW = """<section class="lhow">
 <tr><td>MASTER</td><td>the volume</td></tr>
 </table>
 </section>
-<footer class="lfoot"><p>LoFM-1 is free software under the GNU General Public License, version 3. The emulator's page and panel are from fm1-base by Charles Vestal.</p>
+<footer class="lfoot"><p>Lo-FM is free software under the GNU General Public License, version 3. The emulator's page and panel are from fm1-base by Charles Vestal.</p>
 <p>Not made by or connected with M-VAVE.</p></footer>
 </div>
 """
@@ -114,7 +114,7 @@ def main(path):
         raise SystemExit("already dressed: run it on a fresh copy of app/build/emu/index.html")
     if h.count("</head>") != 1 or h.count(head) != 1 or h.count("</main>") != 1:
         raise SystemExit("the emulator's page has changed shape: tools/dress_emu.py no longer fits it")
-    h = h.replace("<title>lofm in the browser</title>", "<title>LoFM-1 in the browser</title>")
+    h = h.replace("<title>lofm in the browser</title>", "<title>Lo-FM in the browser</title>")
     h = h.replace("</head>", f'<link rel="icon" type="image/svg+xml" href="../mark.svg">\n{FONTS}\n{CSS}\n</head>')
     h = h.replace(head, BAR)
     h = h.replace("</main>", "</main>\n" + HOW + JS, 1)

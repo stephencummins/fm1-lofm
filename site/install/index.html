@@ -8,7 +8,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Install · LoFM-1</title>
+<title>Install · Lo-FM</title>
 <style>
   /* light: the coral and the dim brown darkened just enough for 4.5:1 on the cream (and white on the coral) */
   :root { --bg: #faf4e8; --fg: #48392f; --dim: #6e5c4b; --accent: #b84a1e; --on-accent: #fff; --bad: #a3271b; --focus: #1f6fd1; }
@@ -62,7 +62,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-  /* LoFM-1's look over the installer's own (tools/dress_install.py) */
+  /* Lo-FM's look over the installer's own (tools/dress_install.py) */
   :root, :root[data-theme="light"] { --bg: #ffffff; --fg: #111110; --dim: #6e6a64; --accent: #b8232b; --on-accent: #fff; --bad: #a3271b; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0f0d16; --fg: #f3f1ee; --dim: #9a94a6; --accent: #ff5a5f; --on-accent: #1a0406; --bad: #ff8a73; } }
   :root[data-theme="dark"] { --bg: #0f0d16; --fg: #f3f1ee; --dim: #9a94a6; --accent: #ff5a5f; --on-accent: #1a0406; --bad: #ff8a73; }
@@ -80,11 +80,11 @@
 <script>try { var t = localStorage.getItem("lofm:theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
-<div class="lbar"><a href="../"><img src="../mark.svg" alt="">lofm-1</a><span>install · 0.1.0</span></div>
+<div class="lbar"><a href="../"><img src="../mark.svg" alt="">lo-fm</a><span>install · 0.2.0</span></div>
 <div class="lrow" aria-hidden="true"><img src="../img/bleak.png" alt=""><img src="../img/flakes.png" alt=""><img src="../img/snowman.png" alt=""><img src="../img/window.png" alt=""><img src="../img/pond.png" alt=""><img src="../img/sleigh.png" alt=""><img src="../img/walk.png" alt=""><img src="../img/night.png" alt=""></div>
 <main>
   <button type="button" class="lang" id="lang" lang="ja">日本語</button>
-  <h1>Install LoFM-1</h1>
+  <h1>Install Lo-FM</h1>
   <p data-t="intro">Connect the FM-1 by USB, then press Install. It works in Chrome or Edge; the browser asks once to allow MIDI: allow it.</p>
   <p data-t="warn">Do not unplug the USB cable while writing.</p>
   <p class="small" data-t="direct"></p>
@@ -126,7 +126,7 @@
   <p id="reportstatus" role="status"></p>
   <label class="sr" for="report" data-t="reportlabel">Crash report</label>
   <textarea id="report" readonly hidden rows="14"></textarea>
-  <p><a href="../" data-t="manual">Back to LoFM-1</a></p>
+  <p><a href="../" data-t="manual">Back to Lo-FM</a></p>
 </main>
 <dialog id="appask" aria-labelledby="appaskh">
   <form method="dialog">
@@ -148,7 +148,7 @@
   </form>
 </dialog>
 <footer>
-  <p class="small">lofm is built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (@kurogedelic), <a href="https://hugelton.com" target="_blank" rel="noopener">Hügelton Instruments<span class="sr" data-t="newtab"> (opens in a new tab)</span></a>. LoFM-1 is built on fm1-base by Charles Vestal and felucca-bsp, which come from Felucca by Leo Kuroshita, Hügelton Instruments. Its drums are Karoryfer Samples' Big Rusty Drums and its piano and bells are from Versilian Studios' VCSL (both CC0 1.0).<br>
+  <p class="small">lofm is built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (@kurogedelic), <a href="https://hugelton.com" target="_blank" rel="noopener">Hügelton Instruments<span class="sr" data-t="newtab"> (opens in a new tab)</span></a>. Lo-FM is built on fm1-base by Charles Vestal and felucca-bsp, which come from Felucca by Leo Kuroshita, Hügelton Instruments. Its drums are Virtuosity Drums by Versilian Studios and Karoryfer Samples, its brushes Karoryfer Samples' Big Rusty Drums; its piano, bells and vibraphone are from Versilian Studios' VCSL; its upright bass is D. Smolken's double bass; its trumpet and strings are from Versilian Studios' VSCO 2 Community Edition (all CC0 1.0).<br>
     Fonts: Barlow Semi Condensed (SIL OFL 1.1). M-VAVE and FM-1 are trademarks of their respective owners.<br>
     <span data-t="license"></span> <a href="https://github.com/stephencummins/fm1-lofm" target="_blank" rel="noopener">github.com/stephencummins/fm1-lofm<span class="sr" data-t="newtab"> (opens in a new tab)</span></a></p>
 </footer>
@@ -971,13 +971,13 @@ const TEXT = {
     newtab: "（新しいタブで開きます）", progress: "進行状況", pct: " {n}%",
     warn: "書き込み中は USB を抜かないでください。",
     install: "インストール", other: "English",
-    manual: "LoFM-1 のページへ",
+    manual: "Lo-FM のページへ",
     direct: "USB ケーブルはパソコンに直接つないでください。Probe や Transporter などの機材は不要です。",
     brick: "万一 FM-1 が起動しなくなった場合は、Mac から標準ファームウェアに戻せます:",
     bricklink: "起動しない FM-1 の復旧（英語）",
     back: "公式ファームウェアに戻すには、このページ下の「純正ファームウェアに戻す」か、M-VAVE 公式のアップデーター M-UPGRADE（Downloads → PC Software → M-UPGRADE）を使います。M-UPGRADE 3.11 はこのページのバージョンを見つけますが、それより古いバージョンは見つけられません（「A USB MIDI device is present but did not answer」と表示されます）。その場合はこのページ下のボタンを使ってください。",
     stockh: "純正ファームウェアに戻す",
-    stockwhy: "M-VAVE の FM-1 ファームウェアを、LoFM-1（またはそのセーフモード）から同じ USB ケーブルで書き込みます。LoFM-1 で保存したものは消えることがあります。",
+    stockwhy: "M-VAVE の FM-1 ファームウェアを、Lo-FM（またはそのセーフモード）から同じ USB ケーブルで書き込みます。Lo-FM で保存したものは消えることがあります。",
     stock1: "M-VAVE の FM-1 ファームウェアをダウンロード:",
     stock2: "ダウンロードしたファイルを選ぶ:",
     stock3: "FM-1 を USB で接続し、下のボタンを押す。",
@@ -1003,19 +1003,19 @@ const TEXT = {
     reporth: "不具合を報告する",
     reportwhy: "FM-1 がクラッシュしたら、電源を切らずに USB で接続し、下のボタンを押してください。クラッシュの記録は再起動では残りますが、電源を切ると消えます。表示された内容をコピーして、何をしていたかと一緒に送ってください。",
     reportread: "クラッシュの記録を読む", reportcopy: "コピー", reportlabel: "クラッシュの記録",
-    reportwait: "読み込み中…", reportnone: "応答がありません。FM-1 が LoFM-1 を実行しているか確かめてください。",
+    reportwait: "読み込み中…", reportnone: "応答がありません。FM-1 が Lo-FM を実行しているか確かめてください。",
     reportok: "読み込みました。コピーして送ってください。", reportcopied: "コピーしました。",
     mboot: "m-bootloader も書き込む: 電源を入れるときに PLAY を押したままでリカバリーメニュー、REC でアップデートモード。ファームウェアが起動しないときにも使えます。",
     mbootwhy: "Julius Vitkauskas によるオープンなブートローダー（MIT）。M-VAVE のブートローダーと置き換わり、ファームウェアを更新しても残ります。「純正ファームウェアに戻す」で M-VAVE のものに戻ります。",
     confirmh: "インストールの前に",
     confirm1: "書き込み中、FM-1 の画面には UPDATING と進み具合が出るか、暗いままになります。このページに「完了しました」と出るまで、USB ケーブルを抜いたり電源を切ったりしないでください。数分かかることがあります。",
     confirmboot: "ファームウェアの後に m-bootloader を書き込みます。FM-1 はその間にもう一度再起動します。",
-    bakh: "先にバックアップを。", confirmbak: "書き込みで LoFM-1 に保存したものが消えることがあります。",
+    bakh: "先にバックアップを。", confirmbak: "書き込みで Lo-FM に保存したものが消えることがあります。",
     bakok: "バックアップを取った（または残したいものはない）",
-    backuplink: "LoFM-1 をバックアップする", confirmgo: "書き込む", confirmcancel: "キャンセル",
+    backuplink: "Lo-FM をバックアップする", confirmgo: "書き込む", confirmcancel: "キャンセル",
     bootstart: "m-bootloader を書き込み中", bootwrite: "m-bootloader を書き込み中。FM-1 は自動で再起動します",
     bootdone: "完了しました（m-bootloader 付き）",
-    bootrefused: "LoFM-1 はインストールされましたが、m-bootloader は書き込めませんでした。ほかは何も変わっていません。",
+    bootrefused: "Lo-FM はインストールされましたが、m-bootloader は書き込めませんでした。ほかは何も変わっていません。",
     stockdamaged: "このファイルは壊れています。もう一度ダウンロードしてください。",
     stockunknown: "M-VAVE の FM-1 ファームウェアです（このページにチェックサムのないバージョン）。書き込む前に FM-1 がもう一度確認します。ボタンを押してください。",
     stockmodified: "このファイルは M-VAVE のものではありません。チェックサムを知っているバージョンだと名乗っていますが、チェックサムが一致しません。上のリンクからもう一度ダウンロードしてください。",
@@ -1024,12 +1024,12 @@ const TEXT = {
     tryport: "試す", pickwait: "問い合わせ中…", pickempty: "ほかの MIDI ポートはありません。",
     picknone: "{port} からは FM-1 の応答がありません。",
     pickok: "{port} で {id} が見つかりました。このブラウザが覚えておきます。もう一度押してください。",
-    res: "LoFM-1 のデータを書き込み中", resdone: "完了しました（LoFM-1 のデータも書き込みました）",
-    resfail: "LoFM-1 はインストールされ、動きます。ただしlofm のデータは、もう一度インストールするまでありません。書き込めなかった理由: ",
+    res: "Lo-FM のデータを書き込み中", resdone: "完了しました（Lo-FM のデータも書き込みました）",
+    resfail: "Lo-FM はインストールされ、動きます。ただしlofm のデータは、もう一度インストールするまでありません。書き込めなかった理由: ",
     res2: "転送が途中で止まりました。", res7: "FM-1 がメモリを消去できませんでした。", res8: "FM-1 がメモリに書き込めませんでした。",
-    res10: "FM-1 が再生中です。止めてから、もう一度インストールしてください。", res20: "このlofm のデータは LoFM-1 の別のビルドのものです。",
+    res10: "FM-1 が再生中です。止めてから、もう一度インストールしてください。", res20: "このlofm のデータは Lo-FM の別のビルドのものです。",
     res21: "FM-1 が保存したものを移動中です。電源を入れ直してから、もう一度インストールしてください。",
-    res22: "書き込んだ内容の確認に失敗しました。", resload: "LoFM-1 のデータのファイルを読み込めませんでした。ページを再読み込みしてください。",
+    res22: "書き込んだ内容の確認に失敗しました。", resload: "Lo-FM のデータのファイルを読み込めませんでした。ページを再読み込みしてください。",
     resnoreturn: "インストール後、FM-1 が応答しませんでした。", reslost: "USB の接続が切れました。",
     resother: "エラーコード ",
   },
@@ -1044,7 +1044,7 @@ const TEXT = {
     bricklink: "recovering an FM-1 that won't start",
     back: "To go back to the official firmware, use \"Back to the stock firmware\" below, or M-VAVE's own updater, M-UPGRADE (Downloads → PC Software → M-UPGRADE). M-UPGRADE 3.11 finds the version on this page, not older ones (it says \"A USB MIDI device is present but did not answer\"): use the button below for those.",
     stockh: "Back to the stock firmware",
-    stockwhy: "This writes M-VAVE's own FM-1 firmware back, from LoFM-1 (or its safe mode, or another firmware with the same update entry) over the same USB cable. What LoFM-1 saved may be lost.",
+    stockwhy: "This writes M-VAVE's own FM-1 firmware back, from Lo-FM (or its safe mode, or another firmware with the same update entry) over the same USB cable. What Lo-FM saved may be lost.",
     stock1: "Download M-VAVE's FM-1 firmware:",
     stock2: "Choose the file you downloaded:",
     stock3: "Connect the FM-1 by USB and press the button below.",
@@ -1077,12 +1077,12 @@ const TEXT = {
     confirmh: "Before you install",
     confirm1: "While it is written, the FM-1's screen shows UPDATING and a bar, or stays dark. Don't unplug the USB cable or switch the FM-1 off until this page says Done. It can take several minutes.",
     confirmboot: "m-bootloader is written after the firmware: the FM-1 restarts once more for it.",
-    bakh: "Back up first.", confirmbak: "Installing can lose what LoFM-1 has saved.",
+    bakh: "Back up first.", confirmbak: "Installing can lose what Lo-FM has saved.",
     bakok: "I've backed up, or have nothing to keep.",
     backuplink: "Back up lofm", confirmgo: "Install", confirmcancel: "Cancel",
     bootstart: "Installing m-bootloader", bootwrite: "Installing m-bootloader: the FM-1 restarts by itself",
     bootdone: "Done, with m-bootloader",
-    bootrefused: "LoFM-1 is installed, but m-bootloader could not be: nothing else was changed.",
+    bootrefused: "Lo-FM is installed, but m-bootloader could not be: nothing else was changed.",
     stockdamaged: "That file is damaged. Download it again.",
     stockunknown: "That is M-VAVE's FM-1 firmware, a version this page has no checksum for. The FM-1 checks it again before writing. Press the button to install it.",
     stockmodified: "That file is not M-VAVE's: it says it is a version whose checksum this page knows, and its checksum differs. Download it again from the link above.",
@@ -1091,12 +1091,12 @@ const TEXT = {
     tryport: "Try", pickwait: "Asking…", pickempty: "No other MIDI ports.",
     picknone: "No FM-1 answered on {port}.",
     pickok: "Found {id} on {port}. This browser remembers it. Press the button again.",
-    res: "Writing LoFM-1's data", resdone: "Done, with LoFM-1's data written too.",
-    resfail: "LoFM-1 is installed and works, but without LoFM-1's data until you install it again. Not written: ",
+    res: "Writing Lo-FM's data", resdone: "Done, with Lo-FM's data written too.",
+    resfail: "Lo-FM is installed and works, but without Lo-FM's data until you install it again. Not written: ",
     res2: "the transfer stopped.", res7: "the FM-1 could not erase its memory.", res8: "the FM-1 could not write its memory.",
-    res10: "the FM-1 is playing. Stop it, then install again.", res20: "the file of LoFM-1's data is for another build of lofm.",
+    res10: "the FM-1 is playing. Stop it, then install again.", res20: "the file of Lo-FM's data is for another build of lofm.",
     res21: "the FM-1 is still moving what it has saved. Switch it off and on, then install again.",
-    res22: "what was written did not check.", resload: "the file of LoFM-1's data did not load. Reload the page.",
+    res22: "what was written did not check.", resload: "the file of Lo-FM's data did not load. Reload the page.",
     resnoreturn: "the FM-1 did not answer after the update.", reslost: "the USB connection was lost.",
     resother: "error code ",
   },
@@ -1141,7 +1141,7 @@ const log = (t) => {
   if (atEnd) el.scrollTop = el.scrollHeight;
 };
 let image = null, boot = null, res = null;
-const meta = {"version": "0.1.0", "product": "FM-1_357000100", "pkg": "../firmware/lofm-0.1.0.fwsc", "backup": false, "res": null, "boot": {"pkg": "../firmware/m-bootloader-2.4.fwsc", "version": "2.4", "sha256": "28fb1336dbff22882f545169d57afbb5a732eeb6268331aaa444f1c657b286d3"}};
+const meta = {"version": "0.2.0", "product": "FM-1_357000200", "pkg": "../firmware/lofm-0.2.0.fwsc", "backup": false, "res": null, "boot": {"pkg": "../firmware/m-bootloader-2.4.fwsc", "version": "2.4", "sha256": "28fb1336dbff22882f545169d57afbb5a732eeb6268331aaa444f1c657b286d3"}};
 /* the firmware's own steps around an install (its site's install_app script, or none): before(midi, ui) runs before
    anything is written, may ask (ui.ask) and returns its state, or false to stop there; after(midi, ui, state) once
    the new firmware has started (it waits for it itself). A failure in after is said, the install stays done */
@@ -1183,7 +1183,7 @@ window.addEventListener("beforeunload", (e) => { if (writing) { e.preventDefault
     if (productOf(pkg) !== meta.product) { sayK("badpkg"); return; }
     image = logicalImage(pkg);
     try { checkUfw(image); } catch (_) { image = null; sayK("badpkg"); return; }
-    say(`LoFM-1 ${meta.version}`);
+    say(`Lo-FM ${meta.version}`);
     $("go").disabled = false;
   } catch (e) { sayK("loadfail", e.message); }
   /* m-bootloader: offered only when its package is here and is the one the site was made with */

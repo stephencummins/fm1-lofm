@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lo-FM record maker</title>
+<meta name="description" content="Make your own record for Lo-FM on the M-VAVE FM-1: write it as text, or start from the beat of a Yamaha style file, and put it on your FM-1.">
+<link rel="icon" type="image/svg+xml" href="../mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../brand.css">
+<style>
+  .head { padding: 30px 16px 22px; border-bottom: 1px solid var(--rule); }
+  .head h1 { font-size: clamp(30px, 6vw, 46px); line-height: 1.04; font-weight: 600; letter-spacing: -0.03em; margin: 6px 0 10px; }
+  .head p { margin: 0; max-width: 62ch; font-size: 17px; }
+  .work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); gap: 0; border-bottom: 1px solid var(--rule); }
+  .write { padding: 20px 16px 22px; min-width: 0; }
+  .write label, .side h2 { display: block; font: 500 12.5px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin: 0 0 8px; }
+  #text { display: block; width: 100%; box-sizing: border-box; min-height: 520px; resize: vertical; padding: 14px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink);
+    font: 13.5px/1.55 var(--mono); tab-size: 2; white-space: pre; overflow: auto; }
+  #text.over { outline: 2px dashed var(--holly); outline-offset: 2px; }
+  .verdict { margin: 12px 0 0; min-height: 1.55em; max-width: 78ch; }
+  .verdict.bad { color: var(--holly); }
+  .side { padding: 20px 16px 22px; border-left: 1px solid var(--rule); min-width: 0; }
+  .side section + section { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--rule); }
+  .side p { margin: 0 0 12px; font-size: 15px; }
+  .side dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin: 0 0 14px; font: 13px/1.5 var(--mono); letter-spacing: .03em; }
+  .side dt { color: var(--mute); }
+  .side dd { margin: 0; overflow-wrap: anywhere; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn:disabled { opacity: .4; cursor: default; border-color: var(--rule); }
+  .said { margin: 12px 0 0; padding: 0 0 0 18px; font-size: 14.5px; }
+  .said li { margin: 0 0 6px; }
+  .say { margin: 12px 0 0; min-height: 1.55em; font-size: 15px; }
+  .say.bad { color: var(--holly); }
+  progress { width: 100%; height: 6px; margin: 12px 0 0; accent-color: var(--holly); }
+  progress[hidden], [hidden] { display: none; }
+  .how { padding: 20px 16px 24px; max-width: 86ch; }
+  .how summary { cursor: pointer; font-weight: 600; font-size: 18px; }
+  .how pre { font: 13px/1.55 var(--mono); padding: 14px; border: 1px solid var(--rule); overflow: auto; }
+  .how table { border-collapse: collapse; font-size: 14.5px; margin: 0 0 14px; }
+  .how td, .how th { text-align: left; vertical-align: top; padding: 5px 16px 5px 0; border-bottom: 1px solid var(--rule); }
+  .how code { font: 13px var(--mono); }
+  footer { padding: 18px 16px 22px; font-size: 13.5px; color: var(--mute); border-top: 1px solid var(--rule); }
+  footer p { margin: 0 0 6px; max-width: 80ch; }
+  @media (max-width: 859px) { .work { grid-template-columns: minmax(0, 1fr); } .side { border-left: 0; border-top: 1px solid var(--rule); } #text { min-height: 360px; } }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="bar">
+    <a class="word" href="../"><img class="mark" src="../mark.svg" alt="">lo-fm</a>
+    <span class="model">record maker</span>
+    <nav aria-label="Lo-FM">
+      <button type="button" id="theme">theme</button>
+      <a href="./">record store</a>
+      <a href="../install/">install</a>
+      <a href="https://aisling.stephen8n.com/">aisling</a>
+    </nav>
+  </header>
+  <main>
+    <div class="head">
+      <span class="label">record maker</span>
+      <h1>Make a record</h1>
+      <p>A Lo-FM record is a short piece of text: a beat, some chords and a tune. Write one here, or start from the beat of a Yamaha style file, and put it on your FM-1.</p>
+    </div>
+
+    <div class="work">
+      <div class="write">
+        <label for="text">The record, as text</label>
+        <textarea id="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="verdict"></textarea>
+        <p class="verdict" id="verdict" role="status"></p>
+      </div>
+      <div class="side">
+        <section aria-labelledby="h-rec">
+          <h2 id="h-rec">This record</h2>
+          <dl id="facts"></dl>
+          <div class="acts">
+            <button type="button" class="btn go" id="put">Put it on the FM-1</button>
+            <button type="button" class="btn" id="save">Save its file</button>
+          </div>
+          <progress id="bar" max="1" value="0" hidden></progress>
+          <p class="say" id="say" role="status"></p>
+        </section>
+        <section aria-labelledby="h-sty">
+          <h2 id="h-sty">Start from a style file</h2>
+          <p>Choose a Yamaha arranger style (<code>.sty</code>), or drop one on the text. Its beat becomes the record's: the drums, the bass line and where the chords fall. The chords and the tune are yours to write.</p>
+          <div class="acts">
+            <button type="button" class="btn" id="open">Choose a style file</button>
+            <button type="button" class="btn" id="undo" hidden>Put my text back</button>
+          </div>
+          <input type="file" id="file" accept=".sty,.STY,.mid,.prs,.bcs,.sst,.pcs,.pst" hidden>
+          <ul class="said" id="said"></ul>
+          <p style="color: var(--mute); font-size: 13.5px; margin-top: 12px">The file is read in this browser and goes nowhere else. Use a style you made or have the right to use.</p>
+        </section>
+      </div>
+    </div>
+
+    <details class="how">
+      <summary>How a track is written</summary>
+      <p>Settings first, one a line. Then the beats, then the sections. A <code>#</code> starts a note to yourself.</p>
+      <table>
+        <tr><th><code>name</code></th><td>the record's name: capitals, 26 letters at most</td></tr>
+        <tr><th><code>credit</code></th><td>who wrote it</td></tr>
+        <tr><th><code>bar</code></th><td><code>16</code> (4/4, four steps a beat) or <code>12</code> (6/8, six steps a beat)</td></tr>
+        <tr><th><code>tempo</code></th><td>beats a minute, 40 to 200</td></tr>
+        <tr><th><code>swing</code></th><td>50 straight to 66 a triplet; <code>swing 66 eighths</code> swings the eighths instead</td></tr>
+        <tr><th><code>kit</code></th><td><code>sticks</code> or <code>brushes</code></td></tr>
+        <tr><th><code>keys</code></th><td><code>piano</code>, <code>ep</code>, <code>organ</code>, <code>guitar</code>, <code>vibes</code>, <code>strings</code> (on tape) or <code>celesta</code></td></tr>
+        <tr><th><code>lead</code></th><td>who plays the tune: <code>keys</code>, <code>trumpet</code> or <code>vibes</code></td></tr>
+        <tr><th><code>bass</code></th><td><code>pluck</code> or <code>upright</code></td></tr>
+        <tr><th><code>loop</code></th><td>the section played after the last one</td></tr>
+      </table>
+      <p>A <b>beat</b> is one bar, a character a step, <code>.</code> for nothing:</p>
+      <table>
+        <tr><th><code>kick</code>, <code>foot</code>, <code>shaker</code>, <code>sleigh</code></th><td><code>1</code> to <code>9</code>, how hard</td></tr>
+        <tr><th><code>snare</code></th><td><code>1</code> to <code>9</code>; <code>r</code> a rim click; <code>s</code> a brush stir</td></tr>
+        <tr><th><code>hat</code></th><td><code>1</code> to <code>9</code> closed; <code>o</code> open; <code>R</code> the ride</td></tr>
+        <tr><th><code>comp</code></th><td><code>1</code> to <code>9</code> the keys play the chord; <code>n</code> only where the chord is new</td></tr>
+        <tr><th><code>bass</code></th><td><code>R</code> the root; <code>5</code> its fifth; <code>o</code> the root an octave up; <code>a</code> a step below the next chord; <code>n</code> the root where the chord is new</td></tr>
+      </table>
+      <p>A <b>section</b> is some bars of chords, with a tune over them if it has one:</p>
+<pre>section head beat main parts keys tune bass drums
+  chords Fmaj9 | Dm9 | Gm9 C13 | C7sus4 C9
+  tune   A4:6 Bb4:2 C5:4 A4:4 | G4:8 F4:8 | G4:6 A4:2 G4:4 D4:4 | G4:12 -:4</pre>
+      <p>Bars are divided by <code>|</code>. One chord fills a bar and two share it; <code>%</code> repeats the last. A tune's note is <code>NOTE:STEPS</code>, middle C is <code>C4</code>, <code>-:4</code> is a rest, and every bar must come to the bar's length. <code>parts</code> says who plays: <code>keys</code>, <code>tune</code>, <code>bass</code>, <code>drums</code>, <code>bells</code>, <code>arp</code> or <code>all</code>. A record holds 12 sections and 6 beats.</p>
+    </details>
+  </main>
+  <footer>
+    <p>A record made here has a plain sleeve: covers are not made on this page yet. There is no listening here either: the FM-1 plays it.</p>
+    <p>Not made by or connected with M-VAVE or Yamaha.</p>
+  </footer>
+</div>
+<script src="crate.js"></script>
+<script src="track.js"></script>
+<script src="sty.js"></script>
+<script>
+(function () {
+  "use strict";
+  var C = LofmCrate, T = LofmTrack, Y = LofmSty, $ = function (s) { return document.querySelector(s); }, R = document.documentElement;
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function keep(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var t = get("lofm:theme"); if (t) R.dataset.theme = t;
+  $("#theme").addEventListener("click", function () {
+    var dark = R.dataset.theme ? R.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    R.dataset.theme = dark ? "light" : "dark"; keep("lofm:theme", R.dataset.theme);
+  });
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+
+  var START = [
+    "name    MY FIRST RECORD",
+    "credit  Me",
+    "bar     16",
+    "tempo   78",
+    "swing   58",
+    "kit     sticks",
+    "keys    ep",
+    "loop    head",
+    "",
+    "beat main",
+    "  kick   5.......4.3.....",
+    "  snare  ....r.......r...",
+    "  hat    2.1.2.1.2.1.2.1.",
+    "  comp   5.....3...4.....",
+    "  bass   R.......5.....a.",
+    "",
+    "section head beat main parts keys bass drums tune",
+    "  chords Dm9 | G13 | Cmaj9 | A7b9",
+    "  tune   -:4 F5:4 E5:4 C5:4 | D5:6 B4:2 A4:8 | -:4 E5:4 D5:4 B4:4 | C#5:12 -:4",
+    ""].join("\n");
+
+  var S = { made: null, fm: null, busy: false, before: null }, text = $("#text");
+  function long(s) { s = Math.round(s); return s < 60 ? s + " s" : Math.floor(s / 60) + " min " + String(s % 60).padStart(2, "0"); }
+  function say(msg, bad) { $("#say").textContent = msg; $("#say").classList.toggle("bad", !!bad); }
+
+  function read() {
+    keep("lofm:maker:text", text.value);
+    var v = $("#verdict");
+    try {
+      S.made = T.make(text.value);
+      var m = S.made;
+      v.textContent = "It adds up: this is a record." + (m.new_sounds ? " It uses the vibraphone, strings, celesta, upright bass or trumpet, which need the newest Lo-FM on the FM-1." : "");
+      v.classList.remove("bad");
+      $("#facts").innerHTML = "<dt>name</dt><dd>" + esc(m.name) + "</dd><dt>length</dt><dd>" + m.bars + (m.bars === 1 ? " bar" : " bars") + ", " + long(m.secs) + " once through</dd>" +
+        "<dt>then</dt><dd>round again from " + esc(m.loop) + "</dd><dt>size</dt><dd>" + (m.rec.length / 1024).toFixed(1) + " KB of 8</dd>";
+    } catch (e) {
+      if (!(e instanceof T.Bad)) throw e;
+      S.made = null;
+      v.textContent = "Not a record yet: " + e.message + ".";
+      v.classList.add("bad");
+      $("#facts").innerHTML = "<dt>name</dt><dd>—</dd>";
+    }
+    buttons();
+  }
+  function buttons() {
+    $("#save").disabled = !S.made;
+    $("#put").disabled = !S.made || S.busy || !navigator.requestMIDIAccess;
+  }
+  var timer = null;
+  text.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(read, 250); });
+  text.addEventListener("keydown", function (e) {           // Tab indents: a beat's lines and a section's are indented
+    if (e.key !== "Tab" || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    var a = text.selectionStart; text.setRangeText("  ", a, text.selectionEnd, "end");
+    clearTimeout(timer); timer = setTimeout(read, 250);
+  });
+
+  // ---------- a style file ----------
+  function style(file) {
+    file.arrayBuffer().then(function (buf) {
+      var r = Y.read(new Uint8Array(buf), file.name);
+      S.before = text.value;
+      text.value = r.text + "\n";
+      $("#undo").hidden = false;
+      $("#said").innerHTML = r.said.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("");
+      read();
+      text.scrollTop = 0;
+    }).catch(function (e) {
+      $("#said").innerHTML = '<li style="color: var(--holly)">' + esc(e instanceof Y.Bad ? e.message : "That file could not be read: " + e.message) + "</li>";
+    });
+  }
+  $("#open").onclick = function () { $("#file").click(); };
+  $("#file").addEventListener("change", function () { if (this.files[0]) style(this.files[0]); this.value = ""; });
+  $("#undo").onclick = function () { if (S.before !== null) { text.value = S.before; S.before = null; this.hidden = true; $("#said").innerHTML = ""; read(); } };
+  ["dragenter", "dragover"].forEach(function (k) { text.addEventListener(k, function (e) { if (e.dataTransfer && Array.from(e.dataTransfer.types).indexOf("Files") >= 0) { e.preventDefault(); text.classList.add("over"); } }); });
+  ["dragleave", "drop"].forEach(function (k) { text.addEventListener(k, function () { text.classList.remove("over"); }); });
+  text.addEventListener("drop", function (e) { var f = e.dataTransfer && e.dataTransfer.files[0]; if (f) { e.preventDefault(); style(f); } });
+
+  // ---------- the file, and the FM-1 ----------
+  $("#save").onclick = function () {
+    if (!S.made) return;
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([S.made.rec], { type: "application/octet-stream" }));
+    a.download = (S.made.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "record") + ".lfr";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    say("Saved as " + a.download + ".");
+  };
+  async function connect() {
+    var acc;
+    try { acc = await navigator.requestMIDIAccess({ sysex: true }); }
+    catch (e) { throw new C.StoreError("refused", "The browser was not allowed to use MIDI. Allow it for this page and try again."); }
+    var outs = Array.from(acc.outputs.values()), ins = Array.from(acc.inputs.values());
+    var pick = function (re) {
+      var o = outs.find(function (p) { return re.test(p.name || ""); });
+      var i = o && (ins.find(function (p) { return p.name === o.name; }) || ins.find(function (p) { return re.test(p.name || ""); }));
+      return o && i ? C.midiLink(i, o) : null;
+    };
+    var link = pick(/lofm/i) || pick(/fm-?1/i);
+    if (!link) throw new C.StoreError("none", "No FM-1 found. Plug it in by USB with Lo-FM running, then try again.");
+    acc.onstatechange = function (e) { if (e.port && e.port.state === "disconnected" && !S.busy) S.fm = null; };
+    S.fm = link;
+  }
+  $("#put").onclick = async function () {
+    if (S.busy || !S.made) return;
+    S.busy = true; buttons();
+    var rec = S.made.rec, name = S.made.name;
+    try {
+      if (!S.fm) { say("Looking for the FM-1…"); await connect(); }
+      $("#bar").hidden = false; $("#bar").value = 0;
+      say("Putting it on. Leave the FM-1 plugged in…");
+      var r = await C.add(S.fm, rec, function (p) { $("#bar").value = p.sent / p.total; });
+      say(name + " is in slot " + (r.slot + 1) + (r.replaced ? ", in place of the one of that name" : "") + ". Turn PRESET to it. The record store does not know this record: putting a list on from there takes it off.");
+    } catch (e) {
+      say(e instanceof C.StoreError ? e.message : "Something went wrong: " + e.message, true);
+      if (e.why === "quiet" || e.why === "send") S.fm = null;
+    }
+    $("#bar").hidden = true;
+    S.busy = false; buttons();
+  };
+
+  // ---------- start ----------
+  text.value = get("lofm:maker:text") || START;
+  read();
+  if (!navigator.requestMIDIAccess) say("You can write a record and save its file here. To put it on an FM-1, open this page in Chrome or Edge on a computer.");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+{
+ "slots": 32,
+ "packs": [
+  {
+   "name": "SNOW GNOMES",
+   "about": "Ten records for the snow: carols, bells, an upright piano and a nylon guitar.",
+   "records": [
+    {
+     "id": "01-midwinter",
+     "name": "IN THE BLEAK MIDWINTER",
+     "credit": "Gustav Holst, 1906 (the tune \"Cranham\")",
+     "bpm": 72,
+     "time": "4/4",
+     "keys": "piano",
+     "kit": "brushes",
+     "bass": "pluck",
+     "lead": "keys",
+     "secs": 133,
+     "size": 4582,
+     "crc": 3093182156,
+     "sharp": true
+    },
+    {
+     "id": "02-snowflake-lucy",
+     "name": "SNOWFLAKE LUCY",
+     "credit": "Stephen Cummins",
+     "bpm": 84,
+     "time": "4/4",
+     "keys": "ep",
+     "kit": "sticks",
+     "bass": "pluck",
+     "lead": "keys",
+     "secs": 57,
+     "size": 4744,
+     "crc": 1175857055,
+     "sharp": true
+    },
+    {
+     "id": "03-snow-mans-sky",
+     "name": "SNOW MAN'S SKY",
+     "credit": "LoFM-1, after a sketch by Stephen Cummins",
+     "bpm": 83,
+     "time": "4/4",
+     "keys": "piano",
+     "kit": "sticks",
+     "bass": "pluck",
+     "lead": "keys",
+     "secs": 58,
+     "size": 4740,
+     "crc": 3427382023,
+     "sharp": true
+    },
+    {
+     "id": "04-xmas-mince-pie",
+     "name": "XMAS MINCE PIE",
+     "credit": "LoFM-1, after a sketch by Stephen Cummins",
+     "bpm": 71,
+     "time": "4/4",
+     "keys": "ep",
+     "kit": "sticks",
+     "bass": "pluck",
+     "lead": "keys",
+     "secs": 68,
+     "size": 4472,
+     "crc": 1340650160,
+     "sharp": true
+    },
+    {
+     "id": "05-slow-bells",
+     "name": "SLOW BELLS",
+     "credit": "LoFM-1, after a sketch by Stephen Cummins",
+     "bpm": 90,
+     "time": "4/4",
+     "keys": "piano",
+     "kit": "sticks",
+     "bass": "pluck",
+     "lead": "keys",
+     "secs": 32,
+     "size": 4220,
+     "crc": 3058350644,
+     "sharp": true
+    },
+    {
+     "id": "06-silvery-bells",
+     "name": "SILVERY BELLS",
+     "credit": "LoFM-1, after a sketch by Stephen Cummins",
+     "bpm": 89,
+     "time": "4/4",
+     "keys": "ep",
+     "kit": "sticks",
+     "bass": "pluck",
+     "lead": "keys",
+     "secs": 32,
+     "size": 4058,
+     "crc": 1839382627,
+     "sharp": true
+    },
+    {
+     "id": "07-o-come",
+     "name": "O COME ALL YE FAITHFUL",
+     "credit": "J. F. Wade, c.1743",
+     "bpm": 144,
+     "time": "4/4",
+     "keys": "organ",
+     "kit": "sticks",
+     "bass": "pluck",
+     "lead": "keys",
+     "secs": 73,
+     "size": 4310,
+     "crc": 455166882,
+     "sharp": true
+    },
+    {
+     "id": "08-o-holy-night",
+     "name": "O HOLY NIGHT",
+     "credit": "Adolphe Adam, 1847",
+     "bpm": 56,
+     "time": "6/8",
+     "keys": "guitar",
+     "kit": "brushes",
+     "bass": "pluck",
+     "lead": "keys",
+     "secs": 116,
+     "size": 6526,
+     "crc": 2950759798,
+     "sharp": true
+    },
+    {
+     "id": "90-ice-jazz",
+     "name": "ICE JAZZ",
+     "credit": "LoFM-1",
+     "bpm": 78,
+     "time": "4/4",
+     "keys": "ep",
+     "kit": "sticks",
+     "bass": "pluck",
+     "lead": "keys",
+     "secs": 25,
+     "size": 3630,
+     "crc": 1160309221,
+     "sharp": true
+    },
+    {
+     "id": "91-tree-twinkle",
+     "name": "TREE TWINKLE",
+     "credit": "LoFM-1",
+     "bpm": 54,
+     "time": "6/8",
+     "keys": "piano",
+     "kit": "brushes",
+     "bass": "pluck",
+     "lead": "keys",
+     "secs": 18,
+     "size": 3624,
+     "crc": 3160179809,
+     "sharp": true
+    }
+   ]
+  },
+  {
+   "name": "LO-FM",
+   "about": "The record every Lo-FM comes with. Here so it can sit among the others on your list.",
+   "records": [
+    {
+     "id": "00-first-pressing",
+     "name": "FIRST PRESSING",
+     "credit": "Lo-FM",
+     "bpm": 78,
+     "time": "4/4",
+     "keys": "ep",
+     "kit": "sticks",
+     "bass": "pluck",
+     "lead": "keys",
+     "secs": 62,
+     "size": 4364,
+     "crc": 191591150,
+     "sharp": true
+    }
+   ]
+  }
+ ]
+}

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Dresses the web installer's page in LoFM-1's look, as Zodiac's tools/site.py does for Zodiac.
+"""Dresses the web installer's page in Lo-FM's look, as Zodiac's tools/site.py does for Zodiac.
 
 fm1-base's tools/make_site.py makes install/ and firmware/ from a release package; copy both into site/ and run this
 on the copy:
 
-    python3 tools/dress_install.py site/install/index.html 0.1.0
+    python3 tools/dress_install.py site/install/index.html 0.2.0
 
 Nothing in base/ is changed: only the copy named."""
 import re
@@ -18,7 +18,7 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
 
 DARK = "--bg: #0f0d16; --fg: #f3f1ee; --dim: #9a94a6; --accent: #ff5a5f; --on-accent: #1a0406; --bad: #ff8a73;"
 CSS = """<style>
-  /* LoFM-1's look over the installer's own (tools/dress_install.py) */
+  /* Lo-FM's look over the installer's own (tools/dress_install.py) */
   :root, :root[data-theme="light"] { --bg: #ffffff; --fg: #111110; --dim: #6e6a64; --accent: #b8232b; --on-accent: #fff; --bad: #a3271b; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { %(dark)s } }
   :root[data-theme="dark"] { %(dark)s }
@@ -45,11 +45,11 @@ def main(path, version):
         raise SystemExit("already dressed: run it on a fresh copy of make_site.py's install/index.html")
     if h.count("</head>") != 1 or h.count("<body>") != 1:
         raise SystemExit("the installer's page has changed shape: tools/dress_install.py no longer fits it")
-    # the base writes the build's name ("lofm") into its sentences: there it is the firmware's, LoFM-1
-    h = re.sub(r'(?<![\w/.\-=>])lofm(?![\w.\-/:"])', "LoFM-1", h)
+    # the base writes the build's name ("lofm") into its sentences: there it is the firmware's, Lo-FM
+    h = re.sub(r'(?<![\w/.\-=>])lofm(?![\w.\-/:"])', "Lo-FM", h)
     row = "".join(f'<img src="../img/{n}.png" alt="">' for n in SHOTS)
     h = h.replace("</head>", f'<link rel="icon" type="image/svg+xml" href="../mark.svg">\n{FONTS}\n{CSS}\n</head>')
-    h = h.replace("<body>", f'<body>\n<div class="lbar"><a href="../"><img src="../mark.svg" alt="">lofm-1</a>'
+    h = h.replace("<body>", f'<body>\n<div class="lbar"><a href="../"><img src="../mark.svg" alt="">lo-fm</a>'
                             f'<span>install · {version}</span></div>\n<div class="lrow" aria-hidden="true">{row}</div>')
     p.write_text(h, encoding="utf-8")
     print(f"dressed {p}")
