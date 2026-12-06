@@ -59,16 +59,25 @@
       }
       at = stop;
     }
-    /* CASM: for each channel the root its pattern is written on (C if the file does not say) */
-    const casm = (from, to) => {
+    /* CASM: for each group of sections, which recorded channel plays as which part of the band (a style keeps its bass
+       on any channel it likes, and says here that it is the bass), the root it is written on (C if the file does not
+       say), and whether it sounds under a major chord: a style often holds a part twice, once for major and once for
+       minor chords, and only one of them is its beat */
+    m.segs = [];
+    const casm = (from, to, seg) => {
       for (let q = from; q + 8 <= to;) {
         const id = str(q, 4), n = u32(q + 4), body = q + 8;
-        if (id === "CASM" || id === "CSEG") casm(body, Math.min(to, body + n));
-        else if (id === "Ctab" && n >= 20 && b[body] < 16 && b[body + 18] < 12) m.roots[b[body]] = b[body + 18];
+        if (id === "CASM") casm(body, Math.min(to, body + n), null);
+        else if (id === "CSEG") { const g = { secs: null, tabs: [] }; m.segs.push(g); casm(body, Math.min(to, body + n), g); }
+        else if (id === "Sdec" && seg) seg.secs = str(body, n).split(",").map(x => x.trim().toLowerCase());
+        else if ((id === "Ctab" || id === "Ctb2") && seg && n >= 20 && b[body] < 16 && b[body + 9] < 16) {
+          const mute = [13, 14, 15, 16, 17].map(i => b[body + i]);
+          seg.tabs.push({ src: b[body], dest: b[body + 9], root: b[body + 18] < 12 ? b[body + 18] : 0, major: !mute.some(x => x) || !!(mute[4] & 1) });
+        }
         q = body + n;
       }
     };
-    casm(at, b.length);
+    casm(at, b.length, null);
     return m;
   }
 
@@ -100,8 +109,20 @@
     if (tempo < 40 || tempo > 200) { said.push("Its tempo is outside what Lo-FM plays, so it is set to the nearest it can."); tempo = Math.max(40, Math.min(200, tempo)); }
     if (time === "3/4") said.push("It is in 3/4: Lo-FM counts that bar as 6/8, so the accents fall as two, not three.");
 
-    const band = n => n.ch === 8 || n.ch === 9 ? "drums" : n.ch === 10 ? "bass" : n.ch === 11 || n.ch === 12 ? "keys" : "";
     const inMain = n => mains.some(k => n.tick >= k.from && n.tick < k.to);
+    /* each Main's notes onto the band's own channels, as the file's table says (a file without one is on them already) */
+    { const prog = {};
+      for (const k of mains) {
+        const seg = m.segs.find(g => g.tabs.length && (!g.secs || g.secs.includes(k.name.toLowerCase())));
+        if (!seg) { for (const c in m.prog) if (!(c in prog)) prog[c] = m.prog[c]; continue; }
+        const by = {};
+        for (const t of seg.tabs) { by[t.src] = t; if (t.major) { m.roots[t.dest] = t.root; if (!(t.dest in prog) && t.src in m.prog) prog[t.dest] = m.prog[t.src]; } }
+        for (const n of m.notes) if (n.tick >= k.from && n.tick < k.to) { const t = by[n.ch]; n.ch = t && t.major ? t.dest : -1; }
+      }
+      m.prog = prog; }
+    /* the chords are the two chord parts; a style without them (a piano alone, say) plays them on its pad and phrases */
+    const chordCh = m.notes.some(n => (n.ch === 11 || n.ch === 12) && inMain(n)) ? [11, 12] : [13, 14, 15];
+    const band = n => n.ch === 8 || n.ch === 9 ? "drums" : n.ch === 10 ? "bass" : chordCh.includes(n.ch) ? "keys" : "";
     const used = m.notes.filter(n => band(n) && inMain(n));
     if (!used.length) throw new Bad("That style's Main sections have no rhythm, bass or chords in them.");
 
@@ -193,7 +214,7 @@
     const any = l => beats.some(b => b.p[l].some(c => c !== "."));
     const drums = ["kick", "snare", "hat", "foot", "shaker", "sleigh"].some(any);
     if (!any("comp")) { beats.forEach(b => { b.p.comp[0] = "n"; }); said.push("It has no chord part of its own, so the keys play each new chord once."); }
-    const prog = m.prog[11] !== undefined ? m.prog[11] : m.prog[12];
+    const prog = chordCh.map(c => m.prog[c]).find(v => v !== undefined);
     const keys = prog === undefined ? "piano" : prog <= 3 ? "piano" : prog <= 7 ? "ep" : prog === 11 ? "vibes" : prog >= 16 && prog <= 23 ? "organ"
       : prog >= 24 && prog <= 31 ? "guitar" : prog >= 48 && prog <= 51 ? "strings" : "piano";
     const bass = m.prog[10] === 32 ? "upright" : "pluck";

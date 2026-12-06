@@ -5,9 +5,12 @@ LoFM-1 is by Stephen Cummins, under GPL-3.0-only (LICENSE).
 - **fm1-base** by Charles Vestal (MPL-2.0), in `base/`, and **felucca-bsp** in `base/bsp`, which come from
   Felucca by Leo Kuroshita, Hügelton Instruments. `app/app.c` and `app/app.h` were begun from fm1-base's template
   and stay under MPL-2.0.
-- **The drums** are recordings from **Big Rusty Drums** by Karoryfer Samples, released under CC0 1.0:
-  <https://github.com/sfzinstruments/karoryfer.big-rusty-drums>. `tools/samples/drums.txt` names each recording and
-  pins the commit; `tools/samples/fetch.sh` stops unless the library's LICENSE is the CC0 1.0 text.
+- **The drums** are recordings from **Virtuosity Drums** by Versilian Studios and Karoryfer Samples, a jazz kit
+  played by Austin McMahon and recorded at Virtuosity Musical Instruments in Boston, released under CC0 1.0:
+  <https://github.com/sfzinstruments/virtuosity_drums>. **The brushes** are from **Big Rusty Drums** by Karoryfer
+  Samples, released under CC0 1.0: <https://github.com/sfzinstruments/karoryfer.big-rusty-drums>.
+  `tools/samples/drums.txt` and `brushes.txt` name each recording and pin the commit; `tools/samples/fetch.sh` stops
+  unless each library's LICENSE is the CC0 1.0 text.
 - **The piano, the glockenspiel, the sleigh bells and the shaker** are recordings from **VCSL** (Versilian Community Sample
   Library) by Versilian Studios, released under CC0 1.0: <https://github.com/sgossner/VCSL>. The piano is the
   Knight upright, sampled by Simon Dalzell of Ivy Audio. `tools/samples/vcsl.txt` names each recording.

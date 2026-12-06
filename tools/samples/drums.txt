@@ -1,18 +1,16 @@
-# LoFM-1's drum samples: which recordings of Karoryfer Samples' Big Rusty Drums (CC0 1.0) become which piece.
-# https://github.com/sfzinstruments/karoryfer.big-rusty-drums at f07ce00df34a46b6b08375be56fe116cf15782bc
-# name      rate   secs  close-mic file                                      overhead file (mixed in at the level given)   oh
-kick        22050  0.40  Samples/kick_24/kick/kick/k_vl9_rr1.flac            Samples/kick_24/kick/oh/k_vl9_rr1.flac            0.35
-kick_soft   22050  0.40  Samples/kick_24/kick/kick/k_vl5_rr2.flac            Samples/kick_24/kick/oh/k_vl5_rr2.flac            0.35
-snare       22050  0.40  Samples/snare_14/center/top/sn_center_vl6_rr1.flac  Samples/snare_14/center/oh/sn_center_vl6_rr1.flac 0.5
-snare_soft  22050  0.30  Samples/snare_14/center/top/sn_center_vl2_rr2.flac  Samples/snare_14/center/oh/sn_center_vl2_rr2.flac 0.5
-rim         22050  0.18  Samples/snare_14/sidestick/top/sn_ss_vl3_rr1.flac   Samples/snare_14/sidestick/oh/sn_ss_vl3_rr1.flac  0.5
-hat         22050  0.14  Samples/hihat_14/cl/cl/ht_cl_vl4_rr1.flac           Samples/hihat_14/cl/oh/ht_cl_vl4_rr1.flac         0.4
-hat_soft    22050  0.12  Samples/hihat_14/cl/cl/ht_cl_vl2_rr2.flac           Samples/hihat_14/cl/oh/ht_cl_vl2_rr2.flac         0.4
-hat_open    22050  0.45  Samples/hihat_14/open/cl/ht_open_vl3_rr1.flac       Samples/hihat_14/open/oh/ht_open_vl3_rr1.flac     0.4
-ride        16000  1.10  Samples/ride_22/rd/cl/rd_vl4_rr1.flac               Samples/ride_22/rd/oh/rd_vl4_rr1.flac             0.5
-brush       22050  0.40  Samples/snare_14/brush/top/sn_b_vl5_rr1.flac        Samples/snare_14/brush/oh/sn_b_vl5_rr1.flac       0.5
-brush_soft  22050  0.35  Samples/snare_14/brush/top/sn_b_vl2_rr2.flac        Samples/snare_14/brush/oh/sn_b_vl2_rr2.flac       0.5
-stir        16000  0.70  Samples/snare_14/bstir/top/sn_stir_dl2_rr1.wav      Samples/snare_14/bstir/oh/sn_stir_dl2_rr1.wav     0.5
-hat_brush   22050  0.16  Samples/hihat_14/cl_brush/cl/ht_cl_b_vl3_rr1.flac   Samples/hihat_14/cl_brush/oh/ht_cl_b_vl3_rr1.flac 0.4
-ride_brush  16000  0.90  Samples/ride_22/brush/cl/rd_b_vl3_rr1.flac          Samples/ride_22/brush/oh/rd_b_vl3_rr1.flac        0.5
-hat_foot    22050  0.10  Samples/hihat_14/chik/cl/ht_chik_vl3_rr1.flac       Samples/hihat_14/chik/oh/ht_chik_vl3_rr1.flac     0.4
+# Lo-FM's drums: which recordings of Virtuosity Drums by Versilian Studios and Karoryfer Samples (CC0 1.0), a jazz kit
+# recorded in a room, become which piece. The near microphone and the room's are mixed, and each piece is then put
+# through a tape: slowed (so lower, and longer), pushed until it rounds, and dulled.
+# https://github.com/sfzinstruments/virtuosity_drums at 9f04cf9a734527edfbb0a4eee1f674e45bbf71bc
+# name, rate, seconds, the near microphone's file, the far one's (mixed in at the level given), then the tape: semitones
+# slowed, nothing kept above so many Hz, how hard it is pushed into the tape, and dB more under 110 Hz
+kick        22050  0.45  Samples/kickmic/kick/kickmic_kick_snoff_vl3_rr1.flac       Samples/room/kick/room_kick_snoff_vl3_rr1.flac     0.7  2  2600  1.6  4
+kick_soft   22050  0.45  Samples/kickmic/kick/kickmic_kick_snoff_vl2_rr2.flac       Samples/room/kick/room_kick_snoff_vl2_rr2.flac     0.7  2  2400  1.4  4
+snare       22050  0.40  Samples/snaremic/snare/snaremic_snare_center_vl22.flac     Samples/room/snare/room_snare_center_vl22.flac     0.8  2  4200  1.8  0
+snare_soft  22050  0.30  Samples/snaremic/snare/snaremic_snare_center_vl8.flac      Samples/room/snare/room_snare_center_vl8.flac      0.8  2  3800  1.5  0
+rim         22050  0.18  Samples/snaremic/snare/snaremic_snare_crossstick_vl6.flac  Samples/room/snare/room_snare_crossstick_vl6.flac  0.8  2  4200  1.6  0
+hat         22050  0.14  Samples/mid/hh/mid_hh_closed_vl3_rr1.flac                  Samples/oh/hh/oh_hh_closed_vl3_rr1.flac            0.6  1  5200  1.3  0
+hat_soft    22050  0.12  Samples/mid/hh/mid_hh_closed_vl1_rr2.flac                  Samples/oh/hh/oh_hh_closed_vl1_rr2.flac            0.6  1  4800  1.2  0
+hat_open    22050  0.45  Samples/mid/hh/mid_hh_open_vl2_rr1.flac                    Samples/oh/hh/oh_hh_open_vl2_rr1.flac              0.6  1  5000  1.3  0
+ride        16000  1.10  Samples/mid/ride/mid_ride_ride_vl2_rr1.flac                Samples/oh/ride/oh_ride_ride_vl2_rr1.flac          0.6  1  4800  1.2  0
+hat_foot    22050  0.10  Samples/mid/hh/mid_hh_pedal_vl2_rr1.flac                   Samples/oh/hh/oh_hh_pedal_vl2_rr1.flac             0.6  1  4600  1.2  0

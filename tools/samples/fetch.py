@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Fetches the recordings tools/samples/drums.txt, vcsl.txt, bass.txt and vsco.txt name into build/samples-src/ (never committed), each
+"""Fetches the recordings tools/samples/drums.txt, brushes.txt, vcsl.txt, bass.txt and vsco.txt name into build/samples-src/ (never committed), each
 library at the commit its file's header pins, and stops unless the library's LICENSE is the CC0 1.0 text."""
 import hashlib, os, re, subprocess, sys, urllib.parse
 
@@ -40,7 +40,8 @@ def library(manifest, sub):
     print(f"{repo}: {len(files)} files in build/samples-src/{sub} (CC0 1.0 checked)")
 
 
-library("drums.txt", "rusty")
+library("drums.txt", "virt")
+library("brushes.txt", "rusty")
 library("vcsl.txt", "vcsl")
 library("bass.txt", "smolken")
 library("vsco.txt", "vsco")

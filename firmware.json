@@ -16,5 +16,5 @@
     "flash": ["856014", "B36014"],
     "features": ["usb-audio-in", "usb-audio-out", "screen-reader"]
   },
-  "credits": "Lo-FM is built on fm1-base by Charles Vestal and felucca-bsp, which come from Felucca by Leo Kuroshita, Hügelton Instruments. Its drums are Karoryfer Samples' Big Rusty Drums; its piano, bells and vibraphone are from Versilian Studios' VCSL; its upright bass is D. Smolken's double bass; its trumpet and strings are from Versilian Studios' VSCO 2 Community Edition (all CC0 1.0)."
+  "credits": "Lo-FM is built on fm1-base by Charles Vestal and felucca-bsp, which come from Felucca by Leo Kuroshita, Hügelton Instruments. Its drums are Virtuosity Drums by Versilian Studios and Karoryfer Samples, its brushes Karoryfer Samples' Big Rusty Drums; its piano, bells and vibraphone are from Versilian Studios' VCSL; its upright bass is D. Smolken's double bass; its trumpet and strings are from Versilian Studios' VSCO 2 Community Edition (all CC0 1.0)."
 }

@@ -30,7 +30,7 @@ function style(sections, opt = {}) {
   let now = 0;
   for (const [tick, , d] of ev) { trk.push(...vlq(tick - now), ...d); now = tick; }
   const ctab = ch => chunk("Ctab", [ch, ...Buffer.from("Part    "), ch, 0, 0x0F, 0xFF, 7, 255, 255, 255, 255, ch === 10 ? opt.bassRoot || 0 : 0, 2, 0, 2, 6, 0, 127, 3, 0]);
-  const casm = chunk("CASM", chunk("CSEG", [...chunk("Sdec", [...Buffer.from(sections.map(s => s[0]).join(","))]), ...ctab(9), ...ctab(10), ...ctab(11)]));
+  const casm = chunk("CASM", chunk("CSEG", [...chunk("Sdec", [...Buffer.from(sections.map(s => s[0]).join(","))]), ...[8, 9, 10, 11, 12, 13, 14, 15].flatMap(ctab)]));
   return Uint8Array.from([...chunk("MThd", [0, 0, 0, 1, TPQ >> 8, TPQ & 255]), ...chunk("MTrk", trk), ...casm]);
 }
 const S = TPQ / 4;                                        /* a sixteenth */
@@ -83,8 +83,26 @@ const refuses = (bytes, re, what) => { try { Y.read(bytes, "x.sty"); check(false
 refuses(Uint8Array.from(Buffer.from("\\ProvidesPackage{mystyle}[2020/01/01]\n")), /not a style file/, "a LaTeX .sty");
 refuses(style([["Intro A", 1, rock]]), /No Main section/, "a file with no Main");
 refuses(style([["Main A", 1, rock]], { sig: [5, 2] }), /5\/4/, "five in a bar");
-refuses(style([["Main A", 1, [[0, 14, 60, 90]]]]), /no rhythm, bass or chords/, "a Main with only a phrase part");
+refuses(style([["Main A", 1, [[0, 2, 60, 90]]]]), /no rhythm, bass or chords/, "a Main with nothing on the style's parts");
+{ /* a piano alone: no chord parts, so its phrase part is the keys (Yamaha's Serenade is such a style) */
+  const r = Y.read(style([["Main A", 1, [[0, 14, 60, 90]]]]), "x.sty");
+  check(/^\s+comp\s+\S*[1-9a-z]/m.test(r.text) && !/no chord part/.test(r.said.join(" ")), "a Main with only a phrase part: its phrase is not the keys");
+}
 refuses(style([["Main A", 1, rock]]).subarray(0, 60), /cut short|No Main/, "a file cut short");
+
+{ /* as real styles are: the parts on channels of the file's choosing, named by its table, and a part held twice
+     (once for major chords, once for minor) of which only the major one is the beat */
+  const chunk = (id, body) => [...Buffer.from(id), body.length >>> 24, body.length >>> 16 & 255, body.length >>> 8 & 255, body.length & 255, ...body];
+  const tab = (src, dest, mute) => chunk("Ctb2", [src, ...Buffer.from("Part    "), dest, 0, 0x0F, 0xFF, ...mute, 0, 2, ...new Array(27).fill(0)]);
+  const MAJ = [3, 255, 248, 0, 255], MIN = [0, 0, 7, 255, 0], ALL = [7, 255, 255, 255, 255];
+  const plain = style([["Main A", 1, [[0, 9, 36, 100], [0, 12, 36, 90], [2 * TPQ, 12, 43, 90], [0, 0, 60, 80], [TPQ, 1, 60, 80]]]]);
+  const cut = Buffer.from(plain).indexOf("CASM");
+  const real = Uint8Array.from([...plain.subarray(0, cut), ...chunk("CASM", chunk("CSEG", [...chunk("Sdec", [...Buffer.from("Main A")]),
+    ...tab(9, 9, ALL), ...tab(12, 10, MAJ), ...tab(0, 11, MAJ), ...tab(1, 11, MIN)]))]);
+  const r = Y.read(real, "x.sty"), line = l => (r.text.match(new RegExp("^\\s+" + l + "\\s+(\\S+)", "m")) || [])[1] || "";
+  check(/^R.......5/.test(line("bass")), `a bass on another channel is the bass: '${line("bass")}'`);
+  check(/^[1-9a-z]\.{15}$/.test(line("comp")), `the minor twin of the chords is left out: '${line("comp")}'`);
+}
 
 if (bad) { console.log(`sty_test: ${bad} failed`); process.exit(1); }
 console.log("sty_test: a style's beat, swing and tempo are read, and its text is a record");

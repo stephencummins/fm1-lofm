@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Packs the recordings tools/samples/drums.txt, vcsl.txt, bass.txt and vsco.txt name (fetched by fetch.sh) into core/lf_samples.c: each
+"""Packs the recordings tools/samples/drums.txt, brushes.txt, vcsl.txt, bass.txt and vsco.txt name (fetched by fetch.sh) into core/lf_samples.c: each
 piece mono (a drum's close and overhead microphones mixed), cut from its first sound to the length given, faded out, brought to one
 peak, and stored as 4-bit IMA ADPCM (two samples a byte, the earlier in the low nibble; core/lf_smp.c plays it).
 Needs ffmpeg (to read FLAC and change the rate) and numpy. Usage: python3 tools/samples/pack.py"""
@@ -71,6 +71,18 @@ def lowpass(x, rate, hz):
     return np.fft.irfft(X, len(x))
 
 
+def tape(x, rate, down, hz, drive, shelf):
+    """a drum as an old tape gives it back: run slow (so lower, and longer), more under 110 Hz, pushed until its
+    peaks round, and little left above hz. This is where the drums' warmth is made."""
+    x = np.interp(np.arange(0, len(x) - 1, 2 ** (-down / 12.0)), np.arange(len(x)), x)
+    if shelf:
+        X = np.fft.rfft(x)
+        X *= 1.0 + (10 ** (shelf / 20.0) - 1.0) / (1.0 + (np.fft.rfftfreq(len(x), 1.0 / rate) / 110.0) ** 4)
+        x = np.fft.irfft(X, len(x))
+    x = x / np.max(np.abs(x))
+    return lowpass(np.tanh(drive * x) / np.tanh(drive), rate, hz)
+
+
 def prepare(x, rate, secs, fade):
     peak = np.max(np.abs(x))
     start = max(0, int(np.argmax(np.abs(x) > peak * 0.02)) - rate // 1000)   # 1 ms before the first sound
@@ -111,14 +123,15 @@ def main():
             note = f"  sounds {got:6.2f}, root {root}" + ("" if min((got - root) % 12, (root - got) % 12) < 0.5 else "  <-- DISAGREES")
         pieces.append((name, rate, len(x), best, data, root, loop))
         print(f"  {name:11} {rate:6} Hz {len(x) / rate:5.2f} s {len(data):6} B  start index {best:2}  {snr:4.1f} dB{note}")
-    for line in open(os.path.join(ROOT, "tools", "samples", "drums.txt")):
-        if line.startswith("#") or not line.strip(): continue
-        name, rate, secs, close, oh, ohl = line.split()
-        rate, secs, ohl = int(rate), float(secs), float(ohl)
-        a = read(os.path.join(SRC, "rusty", close.replace("/", "_")), rate)
-        b = read(os.path.join(SRC, "rusty", oh.replace("/", "_")), rate)
-        n = min(len(a), len(b))
-        add(name, rate, prepare(a[:n] + ohl * b[:n], rate, secs, 0.2), 0)
+    for manifest, sub in (("drums.txt", "virt"), ("brushes.txt", "rusty")):
+        for line in open(os.path.join(ROOT, "tools", "samples", manifest)):
+            if line.startswith("#") or not line.strip(): continue
+            name, rate, secs, close, oh, ohl, down, hz, drive, shelf = line.split()
+            rate, secs, ohl = int(rate), float(secs), float(ohl)
+            a = read(os.path.join(SRC, sub, close.replace("/", "_")), rate)
+            b = read(os.path.join(SRC, sub, oh.replace("/", "_")), rate)
+            n = min(len(a), len(b))
+            add(name, rate, prepare(tape(a[:n] + ohl * b[:n], rate, float(down), float(hz), float(drive), float(shelf)), rate, secs, 0.2), 0)
     for manifest, sub in (("vcsl.txt", "vcsl"), ("bass.txt", "smolken"), ("vsco.txt", "vsco")):
         for line in open(os.path.join(ROOT, "tools", "samples", manifest)):
             if line.startswith("#") or not line.strip(): continue
@@ -134,7 +147,7 @@ def main():
             add(name, rate, prepare(x, rate, secs, 0.45 if root else 0.2), root)
     with open(os.path.join(ROOT, "core", "lf_samples.c"), "w") as f:
         f.write("/* SPDX-License-Identifier: GPL-3.0-only */\n/* Made by tools/samples/pack.py from tools/samples/"
-                "drums.txt, vcsl.txt, bass.txt and vsco.txt: do not edit. The drums are Karoryfer\n   Samples' Big Rusty Drums; the piano, "
+                "drums.txt, brushes.txt, vcsl.txt, bass.txt and vsco.txt: do not edit. The drums are Virtuosity Drums\n   (Versilian Studios and Karoryfer Samples), the brushes Karoryfer Samples' Big Rusty Drums; the piano, "
                 "the bells and the vibraphone are from Versilian Studios' VCSL; the upright bass is\n   D. Smolken's "
                 "double bass; the trumpet, the cellos and the violas are from Versilian Studios' VSCO 2 Community Edition. All CC0 1.0. */\n"
                 '#include "lf_smp.h"\n\n')
