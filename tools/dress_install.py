@@ -5,7 +5,7 @@
 fm1-base's tools/make_site.py makes install/ and firmware/ from a release package; copy both into site/ and run this
 on the copy:
 
-    python3 tools/dress_install.py site/install/index.html 0.2.0
+    python3 tools/dress_install.py site/install/index.html 0.3.0
 
 Nothing in base/ is changed: only the copy named."""
 import re

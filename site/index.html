@@ -46,22 +46,19 @@
   .emu p { margin: 0 0 14px; max-width: 60ch; }
   .emu img { flex: none; image-rendering: pixelated; border: 1px solid var(--rule); }
   @media (max-width: 560px) { .emu img { display: none; } }
-  .packhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; padding: 22px 16px 14px; border-bottom: 1px solid var(--rule); }
-  .packhead h2 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
-  .packhead h2 svg { width: 34px; height: auto; }
-  .packhead p { margin: 0; flex: 1 1 320px; color: var(--mute); }
-  .recs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--rule); border-bottom: 1px solid var(--rule); margin: 0; padding: 0; list-style: none; }
-  @media (max-width: 760px) { .recs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .recs li { background: var(--paper); }
-  .recs button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 12px; color: inherit; font: inherit; cursor: pointer; }
-  .recs button:hover { background: var(--panel); }
-  .recs img { display: block; width: 100%; height: auto; aspect-ratio: 1; image-rendering: pixelated; border: 1px solid var(--rule); }
-  .recs h3 { font: 500 13px/1.4 var(--mono); letter-spacing: .08em; margin: 10px 0 2px; display: flex; gap: 6px; }
-  .recs h3 .n { color: var(--mute); }
-  .recs .on h3::after { content: "▶"; color: var(--holly); margin-left: auto; }
-  .recs .on img { border-color: var(--holly); outline: 2px solid var(--holly); outline-offset: -1px; }
-  .recs p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--mute); }
-  .recs .meta { font: 12px/1.5 var(--mono); letter-spacing: .045em; margin-top: 4px; }
+  /* what's new: the packs, the newest first, then the firmware */
+  .feed > h2 { margin: 0; padding: 22px 16px 14px; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; border-bottom: 1px solid var(--rule); }
+  .item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 14px 28px; padding: 22px 16px 24px; border-bottom: 1px solid var(--rule); align-items: start; }
+  .item:nth-of-type(even) { background: var(--panel); }
+  @media (max-width: 760px) { .item { grid-template-columns: minmax(0, 1fr); } }
+  .item h3 { margin: 6px 0 8px; font-size: clamp(24px, 4.4vw, 34px); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em; }
+  .item p { margin: 0 0 16px; max-width: 52ch; }
+  .item .news { margin-bottom: 0; }
+  .covers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .covers a { display: block; border: 1px solid var(--rule); }
+  .covers a:hover, .covers a:focus-visible { border-color: var(--holly); outline: 2px solid var(--holly); outline-offset: -1px; }
+  .covers img { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+  .covers img.sharp { image-rendering: pixelated; }
 
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--rule); border-bottom: 1px solid var(--rule); }
   @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
@@ -114,8 +111,8 @@
       <div class="words">
         <h1>Put the needle down.</h1>
         <p>Lo-FM is a lofi record player for the M-VAVE FM-1. A small band plays a tune onto a worn record: it wobbles, it crackles, it dips on every kick, with soft drums and a bass behind. Leave it playing and the records follow one another, or cut one up under your fingers.</p>
-        <p>The FM-1 holds a crate of thirty-two records. It comes with one; the rest you put on from <a href="store/">the record store</a>, over USB, or write yourself in <a href="store/make.html">the record maker</a>. The first record pack is a Christmas one, <strong>SNOW GNOMES</strong>: carols and winter tunes, each with its own cover. More packs are on the way. What you hear below are recordings of the firmware playing, made in the simulator.</p>
-        <span class="soon">it's here: Lo-FM 0.2.0</span>
+        <p>The FM-1 holds a crate of thirty-two records. It comes with one; the rest you put on from <a href="store/">the record store</a>, over USB, or write yourself in <a href="store/make.html">the record maker</a>. Records come in packs, and <a href="#new">the newest are just below</a>. What you hear here is SNOW GNOMES, the Christmas pack: recordings of the firmware playing, made in the simulator.</p>
+        <span class="soon">it's here: Lo-FM 0.3.0</span>
         <p><a class="btn go" href="install/">Connect your FM-1 and install it</a></p>
       </div>
       <div class="player" aria-label="Record player">
@@ -138,28 +135,42 @@
       </div>
     </div>
 
-    <div class="emu" id="new">
-      <div>
-        <h2>What's new in 0.2.0</h2>
+    <section class="feed" id="new" aria-labelledby="newh">
+      <h2 id="newh">What's new</h2>
+      <article class="item">
+        <div>
+          <span class="label">7 December 2026 · firmware</span>
+          <h3>Lo-FM 0.3.0</h3>
+          <p>A saxophone joins the band, and four records of electroswing come with it. <a href="install/">Install it</a> from Chrome or Edge.</p>
+          <p class="label" style="margin:0">Your records stay on the FM-1 through the update.</p>
+        </div>
+        <ul class="news">
+          <li><b>A saxophone.</b> A soprano sax joins the band, to play a record's tune. <a href="store/make.html">The record maker</a> knows it too: <code>lead sax</code>.</li>
+          <li><b>Electroswing.</b> Four new records in <a href="store/#70-gin-fizz">the record store</a>, quick and swung, each with the saxophone out front: GIN FIZZ, SPATS, PENNY ARCADE and SHOESHINE. They need 0.3.0 on the FM-1.</li>
+          <li><b>ELECTROJAZZ.</b> They join <a href="store/#pack-electrojazz">a pack of ten records</a> for late at night: an electric piano, a vibraphone, a muted trumpet and an upright bass over a quiet beat.</li>
+          <li><b>A softer ride cymbal.</b> A drummer can now touch the ride as well as strike it.</li>
+        </ul>
+      </article>
+      <div id="packs"></div>
+      <article class="item">
+        <div>
+          <span class="label">6 December 2026 · firmware</span>
+          <h3>Lo-FM 0.2.0</h3>
+          <p>A crate of records in place of eight built in. <a href="install/">Install it</a> from Chrome or Edge.</p>
+          <p class="label" style="margin:0">Coming from LoFM-1 0.1.0? Its eight winter records are no longer built in: after installing, put SNOW GNOMES on from <a href="store/#pack-snow-gnomes">the record store</a>.</p>
+        </div>
         <ul class="news">
           <li><b>A crate of records.</b> The FM-1 now holds up to thirty-two records, put on and taken off over USB. New records no longer need a new firmware.</li>
-          <li><b>The record store.</b> <a href="store/">A page of sleeves</a>: listen, pick, and put them on your FM-1. Its first pack is the Christmas one, SNOW GNOMES, with more to come.</li>
+          <li><b>The record store.</b> <a href="store/">A page of sleeves</a>: listen, pick, and put them on your FM-1.</li>
           <li><b>The record maker.</b> <a href="store/make.html">Write a record of your own</a> as a few lines of text, or start one from the beat of a Yamaha style file.</li>
           <li><b>More players in the band.</b> An upright bass, a vibraphone, a muted trumpet, tape strings and a celesta.</li>
           <li><b>Warmer drums.</b> A jazz kit recorded in a room and run through tape, in place of the old kit.</li>
           <li><b>Covers.</b> Each record's cover is its picture on the screen, and FIRST PRESSING, a new record, comes with the firmware.</li>
         </ul>
-        <p class="label" style="margin:0">Coming from LoFM-1 0.1.0? Its eight winter records are no longer built in: after installing, put SNOW GNOMES on from <a href="store/">the record store</a>.</p>
-      </div>
-    </div>
+      </article>
+    </section>
 
-    <div class="packhead" id="records">
-      <h2><svg viewBox="0 0 100 70" aria-hidden="true"><use href="#holly"/></svg><span class="label">record pack 1 · for Christmas</span>SNOW GNOMES</h2>
-      <p>The first pack is for Christmas; more packs will follow. Press a record to hear it; when one ends the next goes on, round and round, as it does on an FM-1 left alone. To put them on your FM-1, go to <a href="store/">the record store</a>.</p>
-    </div>
-    <ul class="recs" id="recs"></ul>
-
-    <div class="emu" id="store">
+    <div class="emu" id="store" style="border-top:0">
       <div>
         <h2>The record store, and your own records</h2>
         <p>The record store shows every record's sleeve, reads what is in your FM-1's crate, and puts records on and takes them off, over USB from Chrome or Edge. The record maker is a page where a tune written as a few lines of text becomes a record: put it on the FM-1, or save its file. It can start a record from the beat of a Yamaha style file too.</p>
@@ -198,7 +209,7 @@
       </section>
       <section>
         <h2>to install</h2>
-        <p style="margin:0 0 12px">Lo-FM 0.2.0 is here. <a href="install/">The install page</a> writes it to an FM-1 over USB, from Chrome or Edge.</p>
+        <p style="margin:0 0 12px">Lo-FM 0.3.0 is here. <a href="install/">The install page</a> writes it to an FM-1 over USB, from Chrome or Edge.</p>
         <ol>
           <li>Connect the FM-1 to a computer by USB.</li>
           <li>Open <a href="install/">the install page</a> in Chrome or Edge.</li>
@@ -242,13 +253,24 @@
     ["O COME ALL YE FAITHFUL", "J. F. Wade, about 1743", "walk", "144 bpm · a small organ", "Carol singers with a lantern, walking past the houses."],
     ["O HOLY NIGHT", "Adolphe Adam, 1847", "night", "56 bpm · guitar · brushes", "A sky that fills with stars, one great star over the chapel on the hill, and three who come out to look."]
   ];
-  var ul = document.getElementById("recs");
-  RECS.forEach(function (r, i) {
-    var li = document.createElement("li");
-    li.innerHTML = '<button type="button"><img src="img/' + r[2] + '.png" alt="" loading="lazy" width="240" height="240">' +
-      '<h3><span class="n">' + (i + 1) + '</span>' + r[0] + '</h3><p>' + r[4] + '</p><p class="meta">' + r[1] + ' · ' + r[3] + '</p></button>';
-    li.querySelector("button").addEventListener("click", function () { load(i); start(); });
-    ul.appendChild(li);
+  /* what's new: the store's packs that have a day, the newest first; each cover goes to its record in the store */
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  fetch("store/records.json").then(function (r) { return r.json(); }).then(function (j) {
+    var packs = j.packs.map(function (p, n) { p.n = n; return p; }).filter(function (p) { return p.added; })
+      .sort(function (a, b) { return a.added < b.added ? 1 : a.added > b.added ? -1 : b.n - a.n; });
+    document.getElementById("packs").innerHTML = packs.map(function (p) {
+      var d = p.added.split("-"), slug = p.slug || p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      return '<article class="item"><div><span class="label">' + +d[2] + " " + MONTHS[d[1] - 1] + " " + d[0] + ' · record pack · ' + p.records.length + ' records</span>' +
+        '<h3>' + esc(p.name) + '</h3><p>' + esc(p.about) + '</p>' +
+        '<a class="btn go" href="store/#pack-' + slug + '">Open ' + esc(p.name) + ' in the store</a></div>' +
+        '<ul class="covers">' + p.records.map(function (r) {
+          return '<li><a href="store/#' + r.id + '" title="' + esc(r.name) + '"><img' + (r.sharp ? ' class="sharp"' : "") + ' src="store/cover/' + r.id + '.png" width="120" height="120" loading="lazy" alt="' + esc(r.name) + '"></a></li>';
+        }).join("") + '</ul></article>';
+    }).join("");
+    if (location.hash === "#new") document.getElementById("new").scrollIntoView();
+  }).catch(function () {
+    document.getElementById("packs").innerHTML = '<article class="item"><div><h3>Record packs</h3><p>The packs are in <a href="store/">the record store</a>.</p></div></article>';
   });
 
   var A = document.getElementById("audio"), pic = document.getElementById("pic"), hint = document.getElementById("hint"),
@@ -262,7 +284,6 @@
     document.getElementById("credit").textContent = r[1];
     document.getElementById("num").textContent = (cur + 1) + " / " + RECS.length;
     pic.src = "img/" + r[2] + ".png";
-    [].forEach.call(ul.children, function (li, j) { li.classList.toggle("on", j === cur); });
     put("lofm:rec", cur);
   }
   function start() { var p = A.play(); if (p && p.catch) p.catch(function () { waiting(); }); }
@@ -270,7 +291,7 @@
     hint.hidden = false;
     function go(e) {
       removeEventListener("pointerdown", go, true); removeEventListener("keydown", go, true);
-      if (e.target.closest && e.target.closest("#play, .recs button, #prev, #next")) return; /* those start it themselves */
+      if (e.target.closest && e.target.closest("#play, #prev, #next")) return; /* those start it themselves */
       start();
     }
     addEventListener("pointerdown", go, true); addEventListener("keydown", go, true);

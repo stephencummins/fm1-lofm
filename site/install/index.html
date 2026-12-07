@@ -80,7 +80,7 @@
 <script>try { var t = localStorage.getItem("lofm:theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
-<div class="lbar"><a href="../"><img src="../mark.svg" alt="">lo-fm</a><span>install · 0.2.0</span></div>
+<div class="lbar"><a href="../"><img src="../mark.svg" alt="">lo-fm</a><span>install · 0.3.0</span></div>
 <div class="lrow" aria-hidden="true"><img src="../img/bleak.png" alt=""><img src="../img/flakes.png" alt=""><img src="../img/snowman.png" alt=""><img src="../img/window.png" alt=""><img src="../img/pond.png" alt=""><img src="../img/sleigh.png" alt=""><img src="../img/walk.png" alt=""><img src="../img/night.png" alt=""></div>
 <main>
   <button type="button" class="lang" id="lang" lang="ja">日本語</button>
@@ -148,7 +148,7 @@
   </form>
 </dialog>
 <footer>
-  <p class="small">lofm is built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (@kurogedelic), <a href="https://hugelton.com" target="_blank" rel="noopener">Hügelton Instruments<span class="sr" data-t="newtab"> (opens in a new tab)</span></a>. Lo-FM is built on fm1-base by Charles Vestal and felucca-bsp, which come from Felucca by Leo Kuroshita, Hügelton Instruments. Its drums are Virtuosity Drums by Versilian Studios and Karoryfer Samples, its brushes Karoryfer Samples' Big Rusty Drums; its piano, bells and vibraphone are from Versilian Studios' VCSL; its upright bass is D. Smolken's double bass; its trumpet and strings are from Versilian Studios' VSCO 2 Community Edition (all CC0 1.0).<br>
+  <p class="small">lofm is built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (@kurogedelic), <a href="https://hugelton.com" target="_blank" rel="noopener">Hügelton Instruments<span class="sr" data-t="newtab"> (opens in a new tab)</span></a>. Lo-FM is built on fm1-base by Charles Vestal and felucca-bsp, which come from Felucca by Leo Kuroshita, Hügelton Instruments. Its drums are Virtuosity Drums by Versilian Studios and Karoryfer Samples, its brushes Karoryfer Samples' Big Rusty Drums; its piano, bells, vibraphone and saxophone are from Versilian Studios' VCSL; its upright bass is D. Smolken's double bass; its trumpet and strings are from Versilian Studios' VSCO 2 Community Edition (all CC0 1.0).<br>
     Fonts: Barlow Semi Condensed (SIL OFL 1.1). M-VAVE and FM-1 are trademarks of their respective owners.<br>
     <span data-t="license"></span> <a href="https://github.com/stephencummins/fm1-lofm" target="_blank" rel="noopener">github.com/stephencummins/fm1-lofm<span class="sr" data-t="newtab"> (opens in a new tab)</span></a></p>
 </footer>
@@ -1141,7 +1141,7 @@ const log = (t) => {
   if (atEnd) el.scrollTop = el.scrollHeight;
 };
 let image = null, boot = null, res = null;
-const meta = {"version": "0.2.0", "product": "FM-1_357000200", "pkg": "../firmware/lofm-0.2.0.fwsc", "backup": false, "res": null, "boot": {"pkg": "../firmware/m-bootloader-2.4.fwsc", "version": "2.4", "sha256": "28fb1336dbff22882f545169d57afbb5a732eeb6268331aaa444f1c657b286d3"}};
+const meta = {"version": "0.3.0", "product": "FM-1_357000300", "pkg": "../firmware/lofm-0.3.0.fwsc", "backup": false, "res": null, "boot": {"pkg": "../firmware/m-bootloader-2.4.fwsc", "version": "2.4", "sha256": "28fb1336dbff22882f545169d57afbb5a732eeb6268331aaa444f1c657b286d3"}};
 /* the firmware's own steps around an install (its site's install_app script, or none): before(midi, ui) runs before
    anything is written, may ask (ui.ask) and returns its state, or false to stop there; after(midi, ui, state) once
    the new firmware has started (it waits for it itself). A failure in after is said, the install stays done */

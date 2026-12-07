@@ -108,7 +108,7 @@
         <tr><th><code>swing</code></th><td>50 straight to 66 a triplet; <code>swing 66 eighths</code> swings the eighths instead</td></tr>
         <tr><th><code>kit</code></th><td><code>sticks</code> or <code>brushes</code></td></tr>
         <tr><th><code>keys</code></th><td><code>piano</code>, <code>ep</code>, <code>organ</code>, <code>guitar</code>, <code>vibes</code>, <code>strings</code> (on tape) or <code>celesta</code></td></tr>
-        <tr><th><code>lead</code></th><td>who plays the tune: <code>keys</code>, <code>trumpet</code> or <code>vibes</code></td></tr>
+        <tr><th><code>lead</code></th><td>who plays the tune: <code>keys</code>, <code>trumpet</code>, <code>vibes</code> or <code>sax</code></td></tr>
         <tr><th><code>bass</code></th><td><code>pluck</code> or <code>upright</code></td></tr>
         <tr><th><code>loop</code></th><td>the section played after the last one</td></tr>
       </table>
@@ -181,7 +181,7 @@
     try {
       S.made = T.make(text.value);
       var m = S.made;
-      v.textContent = "It adds up: this is a record." + (m.new_sounds ? " It uses the vibraphone, strings, celesta, upright bass or trumpet, which need the newest Lo-FM on the FM-1." : "");
+      v.textContent = "It adds up: this is a record." + (m.new_sounds ? " It uses the vibraphone, strings, celesta, upright bass, trumpet or saxophone, which need the newest Lo-FM on the FM-1." : "");
       v.classList.remove("bad");
       $("#facts").innerHTML = "<dt>name</dt><dd>" + esc(m.name) + "</dd><dt>length</dt><dd>" + m.bars + (m.bars === 1 ? " bar" : " bars") + ", " + long(m.secs) + " once through</dd>" +
         "<dt>then</dt><dd>round again from " + esc(m.loop) + "</dd><dt>size</dt><dd>" + (m.rec.length / 1024).toFixed(1) + " KB of 8</dd>";

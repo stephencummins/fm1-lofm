@@ -3,6 +3,7 @@
  "packs": [
   {
    "name": "SNOW GNOMES",
+   "slug": "snow-gnomes",
    "about": "Ten records for the snow: carols, bells, an upright piano and a nylon guitar.",
    "records": [
     {
@@ -155,10 +156,12 @@
      "crc": 3160179809,
      "sharp": true
     }
-   ]
+   ],
+   "added": "2026-12-06"
   },
   {
    "name": "KEY OF KEYS",
+   "slug": "key-of-keys",
    "about": "Thirteen records for the piano: Debussy, Satie, Chopin, Beethoven, Bach and Pachelbel, each tune played with, softly, over lofi drums.",
    "records": [
     {
@@ -356,11 +359,13 @@
      "crc": 3916220774,
      "sharp": true
     }
-   ]
+   ],
+   "added": "2026-12-07"
   },
   {
    "name": "ELECTROJAZZ",
-   "about": "Ten records for late at night: an electric piano, a vibraphone, a muted trumpet and an upright bass, over a quiet beat. All Lo-FM's own tunes.",
+   "slug": "electrojazz",
+   "about": "Ten records for late at night: an electric piano, a vibraphone, a muted trumpet and an upright bass, over a quiet beat. Then four of electroswing to wake the room up: four on the floor, a striding piano and a saxophone. All Lo-FM's own tunes.",
    "records": [
     {
      "id": "60-night-bus",
@@ -511,11 +516,73 @@
      "size": 4132,
      "crc": 3054072556,
      "sharp": true
+    },
+    {
+     "id": "70-gin-fizz",
+     "name": "GIN FIZZ",
+     "credit": "Lo-FM",
+     "bpm": 136,
+     "time": "4/4",
+     "keys": "piano",
+     "kit": "sticks",
+     "bass": "upright",
+     "lead": "sax",
+     "secs": 42,
+     "size": 4476,
+     "crc": 2265254665,
+     "sharp": true
+    },
+    {
+     "id": "71-spats",
+     "name": "SPATS",
+     "credit": "Lo-FM",
+     "bpm": 140,
+     "time": "4/4",
+     "keys": "piano",
+     "kit": "sticks",
+     "bass": "upright",
+     "lead": "sax",
+     "secs": 41,
+     "size": 4876,
+     "crc": 690505655,
+     "sharp": true
+    },
+    {
+     "id": "72-penny-arcade",
+     "name": "PENNY ARCADE",
+     "credit": "Lo-FM",
+     "bpm": 132,
+     "time": "4/4",
+     "keys": "guitar",
+     "kit": "sticks",
+     "bass": "upright",
+     "lead": "sax",
+     "secs": 44,
+     "size": 4600,
+     "crc": 1551066803,
+     "sharp": true
+    },
+    {
+     "id": "73-shoeshine",
+     "name": "SHOESHINE",
+     "credit": "Lo-FM",
+     "bpm": 144,
+     "time": "4/4",
+     "keys": "piano",
+     "kit": "sticks",
+     "bass": "upright",
+     "lead": "sax",
+     "secs": 40,
+     "size": 4514,
+     "crc": 4177709160,
+     "sharp": true
     }
-   ]
+   ],
+   "added": "2026-12-07"
   },
   {
    "name": "LO-FM",
+   "slug": "lo-fm",
    "about": "The record every Lo-FM comes with. Here so it can sit among the others on your list.",
    "records": [
     {

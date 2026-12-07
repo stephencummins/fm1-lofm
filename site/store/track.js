@@ -16,9 +16,9 @@
   const KITS = ["sticks", "brushes"];
   const KEYS = ["piano", "ep", "organ", "guitar", "vibes", "strings", "celesta"];
   const BASS = ["pluck", "upright"];
-  const LEAD = ["keys", "trumpet", "vibes"];
+  const LEAD = ["keys", "trumpet", "vibes", "sax"];
   const PARTS = { keys: 1, bass: 2, drums: 4, tune: 8, bells: 16, arp: 32, all: 63, none: 0 };
-  const PATTERN = { kick: "123456789", snare: "123456789rs", hat: "123456789oR", foot: "123456789",
+  const PATTERN = { kick: "123456789", snare: "123456789rs", hat: "123456789oRr", foot: "123456789",
                     shaker: "123456789", sleigh: "123456789", comp: "123456789n", bass: "R5oan" };
   const LINES = ["kick", "snare", "hat", "foot", "shaker", "sleigh", "comp", "bass"];
   const MAX = 8192, SECS = 12, BEATS = 6, NAME = 26, COVER = 3232;
