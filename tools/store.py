@@ -6,11 +6,12 @@ From store/shelves.txt (the packs and their records), build/records (tools/track
   index.html, crate.js   the page (store/)
   make.html, track.js, sty.js   the record maker's page
   gnome.js               the site's look on both pages: the wall of pictures and the holly
-  records.json           the packs: each record's name, credit, tempo, length, size and sum
+  records.json           the packs (name, slug for the page's #pack-SLUG, the day it came out) and each record's
+                         name, credit, tempo, length, size and sum
   rec/NAME.lfr           the record's file, as it goes onto an FM-1
   cover/NAME.png         its cover, 480 across (a 240 master doubled pixel for pixel; a larger one brought down)
   audio/NAME.mp3         forty seconds of it, as the FM-1 plays it (build/lfwav; needs ffmpeg)"""
-import json, os, shutil, struct, subprocess, sys
+import json, os, re, shutil, struct, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import track
 from PIL import Image
@@ -27,7 +28,11 @@ def shelves():
             continue
         key, _, rest = line.partition(" ")
         if key == "pack":
-            packs.append({"name": rest.strip(), "about": "", "records": []})
+            packs.append({"name": rest.strip(), "slug": re.sub(r"[^a-z0-9]+", "-", rest.strip().lower()).strip("-"), "about": "", "records": []})
+        elif key == "added":
+            if not re.fullmatch(r"\d{4}-\d\d-\d\d", rest.strip()):
+                sys.exit(f"store.py: added {rest.strip()}: a day is written 2026-12-07")
+            packs[-1]["added"] = rest.strip()
         elif key == "about":
             packs[-1]["about"] = rest.strip()
         else:
