@@ -227,7 +227,7 @@
   // ---------- the crate ----------
   function build() {
     $("#sleeves").innerHTML = S.items.map(function (it, i) {
-      if (it.pack) return '<div class="sleeve card" data-i="' + i + '" data-tab="' + esc(it.pack.name) + '"><div class="of" aria-hidden="true">' + it.pack.records.slice(0, 10).map(function (r) { return '<img' + (r.sharp ? ' class="sharp"' : "") + ' src="cover/' + r.id + '.png" width="96" height="96" alt="" loading="lazy" draggable="false">'; }).join("") + '</div><span class="label">record pack ' + (it.n + 1) + ' \u00b7 ' + it.pack.records.length + ' records</span><h2>' + esc(it.pack.name) + '</h2><p>' + esc(it.pack.about) + '</p></div>';
+      if (it.pack) return '<div class="sleeve card" data-i="' + i + '" data-tab="' + esc(it.pack.name) + '"><div class="of" aria-hidden="true">' + it.pack.records.slice(0, 10).map(function (r) { return '<img' + (r.sharp ? ' class="sharp"' : "") + ' data-src="cover/' + r.id + '.png" width="96" height="96" alt="" draggable="false">'; }).join("") + '</div><span class="label">record pack ' + (it.n + 1) + ' \u00b7 ' + it.pack.records.length + ' records</span><h2>' + esc(it.pack.name) + '</h2><p>' + esc(it.pack.about) + '</p></div>';
       return '<figure class="sleeve" data-i="' + i + '"><img' + (it.rec.sharp ? ' class="sharp"' : "") + ' src="cover/' + it.rec.id + '.png" width="480" height="480" alt="' + esc(it.rec.name) + ', the cover" draggable="false"' + (i > 3 ? ' loading="lazy"' : "") + '><span class="tick" hidden></span></figure>';
     }).join("");
   }
@@ -242,6 +242,7 @@
       el.style.zIndex = k < 0 ? 2000 + i : 1000 - 2 * k;
       el.style.transform = "";
       el.setAttribute("aria-hidden", k === 0 ? "false" : "true");
+      if (k > -2 && k < 7) el.querySelectorAll("img[data-src]").forEach(function (im) { im.src = im.dataset.src; im.removeAttribute("data-src"); });   // a card's covers, fetched as it comes near the front
       var tick = el.querySelector(".tick");
       if (tick) { var n = S.list.indexOf(S.items[i].rec.id); tick.hidden = n < 0; tick.textContent = n < 0 ? "" : "slot " + (n + 1); }
     }

@@ -30,12 +30,14 @@ const fake = `
     await page.goto(url, { waitUntil: "networkidle" });
     return page;
   };
-  const front = page => page.$eval(".sleeve.front", el => el.querySelector("img") ? el.querySelector("img").alt : el.dataset.tab);
+  const front = page => page.$eval(".sleeve.front", el => el.dataset.tab || el.querySelector("img").alt);
   const said = page => page.$eval("#say", el => el.textContent);
 
   /* a computer */
   const page = await open({ viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 2 }, true);
-  check(await page.$$eval(".sleeve", a => a.length) === 13, "eleven sleeves and two packs' cards");
+  const shelves = await page.evaluate(async () => (await (await fetch("records.json")).json()).packs);        /* what the store holds today */
+  const all = shelves.reduce((n, p) => n + 1 + p.records.length, 0);
+  check(shelves.length >= 2 && await page.$$eval(".sleeve", a => a.length) === all, `a sleeve for every record and a card for every pack (${all})`);
   check((await front(page)).startsWith("IN THE BLEAK MIDWINTER"), "the first record is in front");
   const size = await page.$eval(".sleeve.front", el => el.getBoundingClientRect().width);
   check(size === 480, `the front sleeve is 480 across (${size})`);
@@ -81,11 +83,22 @@ const fake = `
   await page.waitForTimeout(500);
   await page.mouse.click(box.x, box.y);
   check(await front(page) === "SNOW GNOMES", "a click on the last comes round to the first: " + await front(page));
+  /* the packs' tabs: one a pack, the one in front lit; a press goes to its card, and an address can name a pack */
+  const lit = () => page.$eval('#packs button[aria-current="true"] b', el => el.textContent);
+  check(await page.$$eval("#packs button", a => a.length) === shelves.length && await lit() === shelves[0].name, "a tab for every pack, the first one lit");
+  await page.click("#packs button >> nth=1");
+  await page.waitForTimeout(500);
+  check(await front(page) === shelves[1].name && await lit() === shelves[1].name && page.url().endsWith("#pack-" + shelves[1].slug), "a tab goes to its pack's card, and the address names it: " + page.url());
+  await page.keyboard.press("ArrowRight");
+  check(await lit() === shelves[1].name && (await page.$eval("#where", el => el.textContent)).endsWith(" · 1 of " + shelves[1].records.length), "its first record: the tab stays lit, the lip counts within the pack: " + await page.$eval("#where", el => el.textContent));
+  await page.evaluate(n => { location.hash = "#pack-" + n; }, shelves[0].slug);
+  await page.waitForTimeout(500);
+  check(await front(page) === shelves[0].name, "a pack's address brings its card to the front");
   await page.focus("#crate");
   await page.keyboard.press("End");
 
   /* the list */
-  const add = async name => { await page.focus("#crate"); for (let i = 0; i < 14 && !(await front(page)).startsWith(name); i++) await page.keyboard.press("ArrowLeft"); await page.click("#notes [data-do=add]"); };
+  const add = async name => { await page.focus("#crate"); for (let i = 0; i < all && !(await front(page)).startsWith(name); i++) await page.keyboard.press("ArrowLeft"); await page.click("#notes [data-do=add]"); };
   await add("O HOLY NIGHT"); await add("SLOW BELLS"); await add("IN THE BLEAK");
   check(await page.$eval("#count", el => el.textContent) === "3 of 32", "three on the list");
   check(await page.$$eval("#slots li", a => a.length) === 32, "32 slots");
