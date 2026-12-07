@@ -184,7 +184,7 @@
           say({ slot, sent: next, total: rec.length });
         }
         const e = await ask(link, frames.end(slot), 0x45);
-        if (e[1]) throw new StoreError("refused", `The FM-1 refused the record (${e[1]}). If it uses the vibraphone, strings, celesta, upright bass or trumpet, the FM-1 needs a newer Lo-FM.`);
+        if (e[1]) throw new StoreError("refused", `The FM-1 refused the record (${e[1]}). If it uses the vibraphone, strings, celesta, upright bass, trumpet or saxophone, the FM-1 needs a newer Lo-FM.`);
       }
     } catch (e) { failed = e; }
     let n = -1;

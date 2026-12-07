@@ -67,7 +67,7 @@ static int notes_ok(const uint8_t *p, uint32_t n, uint32_t o, uint32_t count, ui
 
 int lf_rec_open(const uint8_t *p, uint32_t room, LfRec *r)
 {
-    static const char *const SET[8] = { "123456789", "123456789rs", "123456789oR", "123456789", "123456789", "123456789",
+    static const char *const SET[8] = { "123456789", "123456789rs", "123456789oRr", "123456789", "123456789", "123456789",
                                         "123456789n", "R5oan" };
     uint32_t n = 0;
     int e = lf_rec_check(p, room, &n);

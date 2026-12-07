@@ -148,7 +148,7 @@ def main():
     with open(os.path.join(ROOT, "core", "lf_samples.c"), "w") as f:
         f.write("/* SPDX-License-Identifier: GPL-3.0-only */\n/* Made by tools/samples/pack.py from tools/samples/"
                 "drums.txt, brushes.txt, vcsl.txt, bass.txt and vsco.txt: do not edit. The drums are Virtuosity Drums\n   (Versilian Studios and Karoryfer Samples), the brushes Karoryfer Samples' Big Rusty Drums; the piano, "
-                "the bells and the vibraphone are from Versilian Studios' VCSL; the upright bass is\n   D. Smolken's "
+                "the bells, the vibraphone and the saxophone are from Versilian Studios' VCSL; the upright bass is\n   D. Smolken's "
                 "double bass; the trumpet, the cellos and the violas are from Versilian Studios' VSCO 2 Community Edition. All CC0 1.0. */\n"
                 '#include "lf_smp.h"\n\n')
         for name, rate, n, idx0, data, root, loop in pieces:

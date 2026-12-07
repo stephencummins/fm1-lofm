@@ -30,7 +30,7 @@ about  Thirteen records for the piano: Debussy, Satie, Chopin, Beethoven, Bach a
 52-nocturne
 
 pack   ELECTROJAZZ
-about  Ten records for late at night: an electric piano, a vibraphone, a muted trumpet and an upright bass, over a quiet beat. All Lo-FM's own tunes.
+about  Ten records for late at night: an electric piano, a vibraphone, a muted trumpet and an upright bass, over a quiet beat. Then four of electroswing to wake the room up: four on the floor, a striding piano and a saxophone. All Lo-FM's own tunes.
 60-night-bus
 61-acid-rain
 62-blue-circuit
@@ -41,6 +41,10 @@ about  Ten records for late at night: an electric piano, a vibraphone, a muted t
 67-tape-head
 68-after-hours
 69-last-orders
+70-gin-fizz
+71-spats
+72-penny-arcade
+73-shoeshine
 
 pack   LO-FM
 about  The record every Lo-FM comes with. Here so it can sit among the others on your list.

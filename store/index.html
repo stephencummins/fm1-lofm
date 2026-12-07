@@ -348,6 +348,7 @@
     var keys = { piano: "piano", ep: "electric piano", organ: "organ", guitar: "nylon guitar", vibes: "vibraphone", strings: "tape strings", celesta: "celesta" }[r.keys] || r.keys;
     var out = [keys];
     if (r.lead === "trumpet") out.push("muted trumpet");
+    if (r.lead === "sax") out.push("saxophone");
     if (r.lead === "vibes") out.push("vibraphone");
     if (r.bass === "upright") out.push("upright bass");
     out.push(r.kit);

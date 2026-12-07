@@ -16,7 +16,7 @@
  *   06 slot                empty the slot           -> 46 slot 0
  *   07                     close the store: the records are counted again   -> 47 how many
  *   08                     which firmware is this? Asked at any time: the store stays as it is, the needle too
- *                                                    -> 48 version slots build*5 name (CRATE_WHO: "LO-FM 0.2.0", "LO-FM DEV")
+ *                                                    -> 48 version slots build*5 name (CRATE_WHO: "LO-FM 0.3.0", "LO-FM DEV")
  *                          build is the build's own number (FM1B_BUILD: base/tools/build.py prints it as "build"), so two
  *                          builds of one version can be told apart. A firmware from before this command says nothing.
  * A number in two bytes is its high seven bits, then its low seven; in five, the same from the top.

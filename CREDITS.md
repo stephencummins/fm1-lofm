@@ -14,7 +14,7 @@ LoFM-1 is by Stephen Cummins, under GPL-3.0-only (LICENSE).
 - **The piano, the glockenspiel, the sleigh bells and the shaker** are recordings from **VCSL** (Versilian Community Sample
   Library) by Versilian Studios, released under CC0 1.0: <https://github.com/sgossner/VCSL>. The piano is the
   Knight upright, sampled by Simon Dalzell of Ivy Audio. `tools/samples/vcsl.txt` names each recording.
-- **The vibraphone** (soft mallets) and **the cowbell** are also from **VCSL**.
+- **The vibraphone** (soft mallets), **the cowbell** and **the saxophone** (a saxello, a curved soprano) are also from **VCSL**.
 - **The upright bass** is recordings from **D. Smolken's double bass**, played by Drogomir Smolken, released under
   CC0 1.0: <https://github.com/sfzinstruments/dsmolken.double-bass>. `tools/samples/bass.txt` names each recording.
 - **The trumpet** (a Harmon mute in it) and **the strings** (sections of cellos and violas, played as a tape keyboard plays
@@ -61,9 +61,10 @@ public domain. The tunes are written out in `tracks/40-*.txt` to `tracks/52-*.tx
 In each, what follows the composer's bars (the section called `play`) is Lo-FM's own. The covers are drawn by
 `tools/keys_covers.py`.
 
-## ELECTROJAZZ (records 60 to 69)
+## ELECTROJAZZ (records 60 to 73)
 
-Ten records from the store: **Night Bus**, **Acid Rain**, **Blue Circuit**, **Late Train Home**, **Rooftop Aerials**,
+Fourteen records from the store: four of electroswing, **Gin Fizz**, **Spats**, **Penny Arcade** and **Shoeshine**
+(`tracks/70-*.txt` to `tracks/73-*.txt`, which need Lo-FM 0.3.0 for their saxophone), and ten for late at night: **Night Bus**, **Acid Rain**, **Blue Circuit**, **Late Train Home**, **Rooftop Aerials**,
 **Slow Dial**, **Corner Table**, **Tape Head**, **After Hours** and **Last Orders** (`tracks/60-*.txt` to
 `tracks/69-*.txt`). Every tune, and its chords, is Lo-FM's own: nothing in them is taken from another piece. The
 covers are drawn by `tools/jazz_covers.py`.

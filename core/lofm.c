@@ -280,13 +280,17 @@ static inline float vibes_tick(void)
 static LfVoice tpt[2];
 static float tpt_hold[2], tpt_inc[2], tpt_age[2], tpt_ph;
 static int tpt_i, tpt_any;
-static void trumpet_on(float midi, float secs, float vel)
+/* (the saxophone is the same player with another horn: a saxello, more of it let through, and a wider shake) */
+static float tpt_wide;
+static void trumpet_on(float midi, float secs, float vel, int sax)
 {
     static const uint8_t ZONE[] = { LF_TRUMPET_60, LF_TRUMPET_68, LF_TRUMPET_74, LF_TRUMPET_81 };
-    int smp = zone_of(ZONE, (int)sizeof ZONE, midi);
+    static const uint8_t SAX[] = { LF_SAX_58, LF_SAX_66, LF_SAX_74, LF_SAX_82 };
+    int smp = sax ? zone_of(SAX, (int)sizeof SAX, midi) : zone_of(ZONE, (int)sizeof ZONE, midi);
+    tpt_wide = sax ? 0.009f : 0.005f;
     lf_voice_off(&tpt[tpt_i], K.tpt_cut);                        /* the note before it stops as this one speaks */
     tpt_i ^= 1;
-    lf_voice_on(&tpt[tpt_i], smp, SR3, bend(smp, midi + 0.04f * rnds()), 0.3f + 0.7f * vel, 0.5f, pole3(1800.0f + 4500.0f * vel));
+    lf_voice_on(&tpt[tpt_i], smp, SR3, bend(smp, midi + 0.04f * rnds()), (0.3f + 0.7f * vel) * (sax ? 0.5f : 1.0f), 0.5f, pole3(sax ? 2600.0f + 5000.0f * vel : 1800.0f + 4500.0f * vel));
     tpt_hold[tpt_i] = (secs < 0.12f ? 0.12f : secs) * SR3; tpt_inc[tpt_i] = tpt[tpt_i].inc; tpt_age[tpt_i] = -1.0f;
     tpt_any = 1;
 }
@@ -300,7 +304,7 @@ static inline float trumpet_tick(void)
         if (!tpt[i].s) continue;
         if (tpt_hold[i] > 0.0f && (tpt_hold[i] -= 1.0f) <= 0.0f) lf_voice_off(&tpt[i], K.tpt_rel);
         tpt_age[i] += K.tpt_age; if (tpt_age[i] > 1.0f) tpt_age[i] = 1.0f;          /* 0 for the first third of a second, then up to 1 */
-        tpt[i].inc = tpt_inc[i] * (1.0f + 0.005f * (tpt_age[i] > 0.0f ? tpt_age[i] : 0.0f) * fm_sin_turns(tpt_ph));
+        tpt[i].inc = tpt_inc[i] * (1.0f + tpt_wide * (tpt_age[i] > 0.0f ? tpt_age[i] : 0.0f) * fm_sin_turns(tpt_ph));
         out += lf_voice(&tpt[i]);
         any = 1;
     }
@@ -714,9 +718,9 @@ static void fire(void)
             note_out(LF_CH_DRUMS, drum_note(e->a), e->vel, 0.06f); break;
         case EV_HAT: drum_hit(e->a, e->vel, e->pitch, e->pan, 1); note_out(LF_CH_DRUMS, drum_note(e->a), e->vel, 0.06f); break;
         case EV_TUNE:                                           /* the tune: on its own instrument if the record names one, else on the keys */
-            if (trk->lead == LF_LEAD_TRUMPET || trk->lead == LF_LEAD_VIBES || (trk->lead == LF_LEAD_KEYS && trk->keys == LF_KEYS_VIBES)) {
+            if (trk->lead == LF_LEAD_TRUMPET || trk->lead == LF_LEAD_SAX || trk->lead == LF_LEAD_VIBES || (trk->lead == LF_LEAD_KEYS && trk->keys == LF_KEYS_VIBES)) {
                 note_out(LF_CH_KEYS, e->a, e->vel * 1.8f, e->secs);
-                if (trk->lead == LF_LEAD_TRUMPET) trumpet_on((float)e->a, e->secs, e->vel);
+                if (trk->lead == LF_LEAD_TRUMPET || trk->lead == LF_LEAD_SAX) trumpet_on((float)e->a, e->secs, e->vel, trk->lead == LF_LEAD_SAX);
                 else vibes_on((float)e->a, e->secs, e->vel * 0.72f);   /* (the mallets a little lighter than on the chords: a tune is single notes, and louder for it) */
                 break;
             }
@@ -818,6 +822,7 @@ static void do_step(void)
             post(9.0f + 6.0f * rnds(), EV_DRUM, brushes ? LF_BRUSH_SOFT : LF_SNARE_SOFT, 0.28f + 0.1f * rnd(), 0, 0.94f, 0.46f);
         c = B->hat[s];
         if (c == 'R') post(-4.0f + 5.0f * rnds(), EV_DRUM, brushes ? LF_RIDE_BRUSH : LF_RIDE, 0.36f + 0.08f * rnds(), 0, 1.0f, 0.36f);
+        else if (c == 'r') post(-4.0f + 5.0f * rnds(), EV_DRUM, brushes ? LF_RIDE_BRUSH : LF_RIDE, 0.19f + 0.05f * rnds(), 0, 1.0f, 0.36f);   /* the ride, touched */
         else if (c == 'o') post(-5.0f + 5.0f * rnds(), EV_HAT, LF_HAT_OPEN, 0.3f + 0.06f * rnds(), 0, 1.0f, 0.62f);
         else if (c != '.' && rnd() > 0.06f) { v = (float)(c - '0') / 9.0f * (1.0f + 0.12f * rnds());
             post(-6.0f + 6.0f * rnds(), EV_HAT, brushes ? LF_HAT_BRUSH : (v < 0.5f ? LF_HAT_SOFT : LF_HAT), v, 0, 1.0f, 0.62f); }

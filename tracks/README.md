@@ -16,7 +16,8 @@ sets the order on PRESET). It refuses a track that does not add up, and says whi
                         # vibes (a vibraphone, soft mallets), strings (cellos and violas on tape, as a Mellotron plays
                         # them), celesta (steel bars and felt hammers; `voice 60` or so sits its chords well)
     lead    trumpet     # optional: who plays the tune. trumpet (a Harmon mute in it; one note at a time, and a note
-                        # lasts about a second and a half at most), vibes, or keys (the keys, if left out)
+                        # lasts about a second and a half at most), sax (a soprano saxophone, played the same
+                        # way), vibes, or keys (the keys, if left out)
     bass    upright     # optional: a double bass, recorded. pluck (the plucked string the engine makes) if left out
     voice   52          # optional: the lowest note of the keys' chords (MIDI; 52 is the E below middle C)
     loop    head        # the section played after the last one
@@ -27,7 +28,7 @@ A **beat** is one bar of patterns, a character a step, `.` for nothing:
 |---|---|
 | `kick` | `1`–`9` how hard |
 | `snare` | `1`–`9` the snare (the brush, in the brushes kit), `r` a rim click, `s` a brush stir |
-| `hat` | `1`–`9` closed, `o` open, `R` the ride |
+| `hat` | `1`–`9` closed, `o` open, `R` the ride, `r` the ride played softly |
 | `foot` | `1`–`9` the hi-hat closed with the foot |
 | `shaker` | `1`–`9` a shaker |
 | `sleigh` | `1`–`9` sleigh bells |

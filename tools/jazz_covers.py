@@ -256,10 +256,85 @@ def last_orders():
     return im
 
 
+def gin_fizz():
+    """Gin Fizz: a tall glass on the bar, bubbles going up, a slice on its rim, the room's lamps behind."""
+    im, d, rng = new(70)
+    bands(d, [(0x2A, 0x10, 0x30), (0x3C, 0x16, 0x3A), (0x52, 0x1E, 0x40)], 0, 60)
+    for x, y in ((10, 12), (26, 7), (58, 10), (70, 18), (16, 26)):
+        disc(d, x, y, 2, LAMP); d.point((x, y), fill=CREAM)
+    d.rectangle([0, 60, 79, 79], fill=(0x1C, 0x0C, 0x14)); d.rectangle([0, 60, 79, 61], fill=(0xC8, 0x8A, 0x4A))   # the bar
+    d.rectangle([31, 22, 49, 60], fill=(0xB8, 0xE0, 0xD0)); d.rectangle([33, 30, 47, 58], fill=(0x7A, 0xC8, 0xB0))   # the glass, the drink
+    d.rectangle([31, 22, 32, 60], fill=CREAM); d.rectangle([48, 22, 49, 60], fill=CREAM)
+    for _ in range(14):
+        d.point((rng.randrange(34, 47), rng.randrange(31, 57)), fill=CREAM)
+    d.pieslice([44, 14, 58, 28], 180, 360, fill=(0xF2, 0xD0, 0x4A)); d.line([44, 21, 58, 21], fill=CREAM)   # the slice of lemon
+    d.line([38, 10, 42, 40], fill=(0xE8, 0x4A, 0x5A)); d.line([39, 10, 43, 40], fill=(0xE8, 0x4A, 0x5A))    # the straw
+    return im
+
+
+def spats():
+    """Spats: a pair of two-tone shoes on a dance floor of black and white squares, mid step."""
+    im, d, rng = new(71)
+    d.rectangle([0, 0, 79, 79], fill=(0x5A, 0x12, 0x22))                               # the curtain
+    for x in range(0, 80, 8):
+        d.line([x, 0, x, 40], fill=(0x42, 0x0C, 0x18))
+    for j in range(5):                                                                  # the floor
+        for i in range(-1, 11):
+            if (i + j) % 2:
+                d.rectangle([i * 8 + j * 2, 40 + j * 8, i * 8 + j * 2 + 7, 47 + j * 8], fill=CREAM)
+            else:
+                d.rectangle([i * 8 + j * 2, 40 + j * 8, i * 8 + j * 2 + 7, 47 + j * 8], fill=INK)
+    for x, y in ((18, 50), (44, 42)):                                                   # the shoes
+        d.rectangle([x, y - 14, x + 7, y], fill=(0x2A, 0x2A, 0x3A))                     # a trouser leg
+        d.rectangle([x - 1, y, x + 9, y + 6], fill=CREAM)                               # the spat
+        d.point((x + 7, y + 2), fill=INK); d.point((x + 7, y + 4), fill=INK)
+        d.rectangle([x - 1, y + 6, x + 18, y + 10], fill=INK); d.rectangle([x + 12, y + 5, x + 18, y + 6], fill=INK)
+        d.rectangle([x + 13, y + 7, x + 18, y + 8], fill=CREAM)
+        d.rectangle([x - 1, y + 11, x + 3, y + 12], fill=(0x8A, 0x5A, 0x3A))
+    return im
+
+
+def penny_arcade():
+    """Penny Arcade: the arcade's front at night, its arch all bulbs, a machine glowing inside."""
+    im, d, rng = new(72)
+    bands(d, [(0x0C, 0x10, 0x30), (0x14, 0x1A, 0x44), (0x20, 0x24, 0x58)], 0, 80)
+    stars(d, rng, 14, CREAM, 14)
+    d.rectangle([8, 18, 71, 79], fill=(0x8A, 0x1E, 0x2E)); d.rectangle([16, 34, 63, 79], fill=(0x1A, 0x0C, 0x1C))   # the front, the way in
+    d.pieslice([16, 20, 63, 48], 180, 360, fill=(0x1A, 0x0C, 0x1C))
+    for k in range(13):                                                                 # the bulbs round the arch
+        a = math.pi * (1 + k / 12)
+        x, y = 39.5 + 27 * math.cos(a), 34 + 17 * math.sin(a)
+        d.rectangle([x - 1, y - 1, x, y], fill=LAMP if k % 2 else (0xFF, 0x7A, 0x5A))
+    for y in range(38, 72, 6):
+        d.rectangle([11, y, 12, y + 1], fill=LAMP); d.rectangle([67, y, 68, y + 1], fill=LAMP)
+    d.rectangle([32, 46, 47, 72], fill=(0x2E, 0x8A, 0x8A)); d.rectangle([34, 49, 45, 58], fill=(0xB8, 0xF0, 0xE0))  # the machine
+    d.rectangle([37, 52, 42, 55], fill=(0xFF, 0x7A, 0x5A)); d.rectangle([38, 62, 41, 63], fill=INK)
+    d.rectangle([48, 54, 49, 60], fill=CREAM); disc(d, 49, 53, 1, (0xFF, 0x7A, 0x5A))                                # its handle
+    return im
+
+
+def shoeshine():
+    """Shoeshine: the stand on the corner under a street lamp, the chair up on its box, brushes waiting."""
+    im, d, rng = new(73)
+    bands(d, [(0x10, 0x14, 0x34), (0x1E, 0x1C, 0x46), (0x3A, 0x22, 0x50)], 0, 58)
+    skyline(d, rng, 58, (0x0C, 0x0C, 0x20), (0xE8, 0xC8, 0x5A), 10, 30)
+    d.rectangle([0, 58, 79, 79], fill=(0x2A, 0x24, 0x34)); d.line([0, 58, 79, 58], fill=(0x52, 0x4A, 0x62))          # the pavement
+    d.rectangle([12, 14, 13, 58], fill=INK); d.rectangle([8, 10, 17, 13], fill=INK); d.rectangle([10, 14, 15, 17], fill=LAMP)   # the lamp
+    d.polygon([(10, 18), (15, 18), (24, 58), (2, 58)], fill=(0x52, 0x40, 0x5A))                                       # its light
+    d.rectangle([12, 14, 13, 58], fill=INK)
+    d.rectangle([36, 50, 66, 64], fill=(0x8A, 0x3A, 0x2A)); d.rectangle([36, 50, 66, 51], fill=(0xD8, 0x6C, 0x4A))    # the box
+    d.rectangle([44, 30, 62, 50], fill=(0x2E, 0x8A, 0x8A)); d.rectangle([44, 30, 46, 50], fill=(0x1E, 0x5A, 0x62))    # the chair
+    d.rectangle([42, 42, 64, 44], fill=(0xC8, 0x8A, 0x4A))
+    d.rectangle([68, 58, 76, 64], fill=(0xC8, 0x8A, 0x4A)); d.rectangle([69, 55, 75, 57], fill=INK)                   # the foot rest, a brush
+    d.rectangle([26, 60, 32, 64], fill=CREAM); d.rectangle([27, 58, 31, 59], fill=INK)                               # the tin of polish
+    return im
+
+
 COVERS = (("60-night-bus", night_bus), ("61-acid-rain", acid_rain), ("62-blue-circuit", blue_circuit),
           ("63-late-train-home", late_train), ("64-rooftop-aerials", rooftop_aerials), ("65-slow-dial", slow_dial),
           ("66-corner-table", corner_table), ("67-tape-head", tape_head), ("68-after-hours", after_hours),
-          ("69-last-orders", last_orders))
+          ("69-last-orders", last_orders),
+          ("70-gin-fizz", gin_fizz), ("71-spats", spats), ("72-penny-arcade", penny_arcade), ("73-shoeshine", shoeshine))
 
 
 def main():

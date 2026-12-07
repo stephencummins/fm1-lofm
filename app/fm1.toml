@@ -1,6 +1,6 @@
 # Lo-FM's build settings (base/tools/build.py)
 name = "lofm"                  # APP_NAME is in app.h; this names the build's files
-id_prefix = "FM-1_357"         # Lo-FM's number, as LoFM-1 0.1.0 had it and the hub was told: 0.2.0 is FM-1_357000200
+id_prefix = "FM-1_357"         # Lo-FM's number, as LoFM-1 0.1.0 had it and the hub was told: 0.3.0 is FM-1_357000300
 usb_manufacturer = "lofm"
 title = "Lo-FM"                 # the name people see
 usb_product = "LOFM FM-1"
@@ -19,7 +19,7 @@ install = "https://lofm.stephen8n.com/install/"   # the page that installs it
 site = "https://lofm.stephen8n.com/"
 screenshot = "docs/card.png"   # for the hubs' cards: a square PNG, at least 240 x 240, in the repository
 licence = "GPL-3.0-only"
-credits = "Lo-FM is built on fm1-base by Charles Vestal and felucca-bsp, which come from Felucca by Leo Kuroshita, Hügelton Instruments. Its drums are Virtuosity Drums by Versilian Studios and Karoryfer Samples, its brushes Karoryfer Samples' Big Rusty Drums; its piano, bells and vibraphone are from Versilian Studios' VCSL; its upright bass is D. Smolken's double bass; its trumpet and strings are from Versilian Studios' VSCO 2 Community Edition (all CC0 1.0)."
+credits = "Lo-FM is built on fm1-base by Charles Vestal and felucca-bsp, which come from Felucca by Leo Kuroshita, Hügelton Instruments. Its drums are Virtuosity Drums by Versilian Studios and Karoryfer Samples, its brushes Karoryfer Samples' Big Rusty Drums; its piano, bells, vibraphone and saxophone are from Versilian Studios' VCSL; its upright bass is D. Smolken's double bass; its trumpet and strings are from Versilian Studios' VSCO 2 Community Edition (all CC0 1.0)."
 author = "Stephen Cummins"
 description = "A lofi record player for the FM-1. A small band plays a tune onto a worn record, with quiet drums and a bass behind it; the knobs are the filter, the wobble and the dust."
 tags = ["generative", "sampler"]

@@ -19,9 +19,9 @@ QUALITY = {
 SHOTS = ["tree", "pond", "lot", "walk", "flakes", "window", "snowman", "sleigh", "night", "bleak", "cover"]                       # the picture: core/lf_scene.h
 KEYS = ["piano", "ep", "organ", "guitar", "vibes", "strings", "celesta"]    # core/lofm.h: LF_KEYS_*, in its order
 BASS = ["pluck", "upright"]                                      # LF_BASS_*
-LEAD = ["keys", "trumpet", "vibes"]                              # LF_LEAD_*
+LEAD = ["keys", "trumpet", "vibes", "sax"]                              # LF_LEAD_*
 PARTS = {"keys": 1, "bass": 2, "drums": 4, "tune": 8, "bells": 16, "arp": 32, "all": 63, "none": 0}
-PATTERN = {"kick": "123456789", "snare": "123456789rs", "hat": "123456789oR", "foot": "123456789",
+PATTERN = {"kick": "123456789", "snare": "123456789rs", "hat": "123456789oRr", "foot": "123456789",
            "shaker": "123456789", "sleigh": "123456789", "comp": "123456789n", "bass": "R5oan"}
 
 

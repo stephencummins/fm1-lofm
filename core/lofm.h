@@ -49,7 +49,7 @@ enum { LF_KIT_STICKS, LF_KIT_BRUSHES };
 enum { LF_KEYS_PIANO, LF_KEYS_EP, LF_KEYS_ORGAN, LF_KEYS_GUITAR,     /* the upright piano; an electric piano; a small organ, for a hymn; a guitar with nylon strings */
        LF_KEYS_VIBES, LF_KEYS_STRINGS, LF_KEYS_CELESTA, LF_KEYS_N }; /* a vibraphone, soft mallets; strings on tape, as a tape keyboard plays them; a celesta */
 enum { LF_BASS_PLUCK, LF_BASS_UPRIGHT, LF_BASS_N };                  /* the plucked string the engine makes; a double bass, recorded */
-enum { LF_LEAD_KEYS, LF_LEAD_TRUMPET, LF_LEAD_VIBES, LF_LEAD_N };    /* the tune on the keys; on a trumpet with a Harmon mute; on the vibraphone */
+enum { LF_LEAD_KEYS, LF_LEAD_TRUMPET, LF_LEAD_VIBES, LF_LEAD_SAX, LF_LEAD_N };    /* the tune on the keys; on a trumpet with a Harmon mute; on the vibraphone; on a saxophone */
 
 enum { LF_FILTER, LF_WOBBLE, LF_DUST, LF_CHOP, LF_KNOBS };   /* FILTER -1 low pass .. 0 off .. 1 high pass; the rest 0..1 */
 enum { LF_P_KEYS = 1, LF_P_BASS = 2, LF_P_DRUMS = 4, LF_P_TUNE = 8, LF_P_BELLS = 16, LF_P_ARP = 32, LF_P_ALL = 63 };   /* (a recording, LfTrack.rec, is no part: it always plays) */
