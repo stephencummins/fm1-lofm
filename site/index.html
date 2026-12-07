@@ -6,54 +6,84 @@
 <title>Lo-FM for the FM-1</title>
 <meta name="description" content="A lofi record player for the M-VAVE FM-1: a small band plays onto a worn record, and you wear it down and chop it up. It holds thirty-two records: get them from the record store, or write your own.">
 <meta property="og:title" content="Lo-FM: lofi from a worn record">
-<meta property="og:image" content="https://lofm.stephen8n.com/img/tree.png">
+<meta property="og:image" content="https://lofm.stephen8n.com/store/cover/00-first-pressing.png">
 <link rel="icon" type="image/svg+xml" href="mark.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="brand.css">
 <style>
-  .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 28px; padding: 36px 16px 30px; border-bottom: 1px solid var(--rule); overflow: hidden; }
-  @media (max-width: 760px) { .hero { grid-template-columns: minmax(0, 1fr); padding-top: 28px; } }
-  .hero h1 { font-size: clamp(34px, 7vw, 58px); line-height: 1.02; font-weight: 600; letter-spacing: -0.03em; margin: 0 0 14px; max-width: 12ch; }
-  .hero p { max-width: 50ch; margin: 0 0 18px; font-size: 17px; }
-  .hero .sprig { position: absolute; top: -6px; left: -10px; width: 92px; transform: rotate(-18deg); opacity: .95; pointer-events: none; }
-  .hero .words { position: relative; padding-top: 22px; }
-  .soon { display: inline-block; font: 500 12.5px/1.4 var(--mono); letter-spacing: .045em; border: 1px solid var(--leaf); color: var(--leaf); padding: 6px 10px; margin-bottom: 18px; }
+  /* The front page, set as AISLING's is: one bar with the switch between the firmwares, a hairline bench with a header
+     strip, a cover, then bands under a great outlined word. In Lo-FM's own colours: the night of a record sleeve and
+     the red of its label. */
+  :root { --display: "Barlow Semi Condensed", "Helvetica Neue", Helvetica, Arial, sans-serif; --label: #b8232b; }
+  .sheet { max-width: 1000px; }
+  .sitebar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding: 8px 16px; border-bottom: 1px solid var(--rule); }
+  .sitebar a { color: var(--ink); }
+  .sitebar .home { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+  .sitebar .home img { width: 30px; height: 30px; image-rendering: pixelated; border: 1px solid var(--rule); }
+  .sitebar .name { font: 600 21px/1 var(--display); letter-spacing: .14em; }
+  .sitebar .by { font: 12.5px/1 var(--mono); color: var(--holly); white-space: nowrap; }
+  .kit { display: flex; border: 1px solid var(--rule); font: 600 15px/1 var(--display); letter-spacing: .06em; }
+  .kit a { padding: 7px 11px 6px; text-decoration: none; white-space: nowrap; }
+  .kit a + a { border-left: 1px solid var(--rule); }
+  .kit a:hover { background: var(--panel); color: var(--holly); }
+  .kit a[aria-current] { background: var(--holly); color: var(--on-holly); }
+  .sitebar nav.pages { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; font: 12.5px/1 var(--mono); }
+  .sitebar nav.pages a, .sitebar nav.pages button { padding: 8px 0; color: var(--ink); background: none; border: 0; font: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; white-space: nowrap; }
+  .sitebar nav.pages a:hover, .sitebar nav.pages button:hover { color: var(--holly); }
+  .sitebar nav.pages a.shop { padding: 6px 11px 5px; background: var(--holly); color: var(--on-holly); font: 600 15px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
+  .strip { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 8px 16px; background: var(--panel); border-bottom: 1px solid var(--rule); font: 12.5px/1.5 var(--mono); letter-spacing: .045em; color: var(--mute); }
+  .strip a { color: inherit; }
 
-  /* the player */
-  .player { border: 1px solid var(--rule); background: var(--panel); }
-  .screen { position: relative; display: block; width: 100%; aspect-ratio: 1; background: var(--night); }
-  .screen img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  /* the cover: the name on the sleeve's night, and the record player on the label's red */
+  .cover { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); border-bottom: 1px solid var(--rule); }
+  @media (max-width: 760px) { .cover { grid-template-columns: minmax(0, 1fr); } }
+  .cover .words { background: #171027; color: #f4f0e8; padding: 26px 22px 24px; display: flex; flex-direction: column; }
+  .cover h1 { margin: 0; font: 600 clamp(84px, 17vw, 168px)/.86 var(--display); letter-spacing: .01em; text-transform: uppercase; }
+  .cover .gloss { margin: 12px 0 0; font: 12.5px/1.5 var(--mono); letter-spacing: .045em; color: #b5abc9; }
+  .cover .deck { margin: auto 0 0; padding-top: 34px; max-width: 22ch; font: 600 clamp(21px, 2.6vw, 26px)/1.22 var(--display); }
+  .cover .go { margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .cover .go .btn { border-color: #f4f0e8; color: #f4f0e8; }
+  .cover .go .btn.go { background: #ff5a5f; border-color: #ff5a5f; color: #1a0406; }
+  .cover .go .soon { font: 500 12.5px/1.4 var(--mono); letter-spacing: .045em; color: #b5abc9; }
+  .btn { font: 600 16px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; }
+  .player { background: var(--label); color: #fff; padding: 22px; display: flex; flex-direction: column; justify-content: center; }
+  .screen { position: relative; display: block; width: min(100%, 336px); margin: 0 auto; aspect-ratio: 1; background: #0c0915; box-shadow: 0 0 0 1px rgba(255, 255, 255, .25); }
+  .screen img { display: block; width: 100%; height: 100%; }
+  .screen img.sharp { image-rendering: pixelated; }
   .screen .hint { position: absolute; inset: auto 0 0 0; margin: 0; padding: 10px 12px; font: 500 12.5px/1.4 var(--mono); letter-spacing: .045em; color: #fff; background: rgba(20, 14, 34, .78); text-align: center; }
   .screen .hint[hidden] { display: none; }
-  .deck { padding: 12px 14px 14px; }
-  .deck .now { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
-  .deck h2 { font: 500 14px/1.35 var(--mono); letter-spacing: .08em; margin: 0; }
-  .deck .credit { margin: 2px 0 10px; }
+  .deckp { width: min(100%, 336px); margin: 12px auto 0; }
+  .deckp .now { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .deckp h2 { font: 500 14px/1.35 var(--mono); letter-spacing: .08em; margin: 0; }
+  .deckp .label { color: rgba(255, 255, 255, .8); }
+  .deckp .credit { margin: 2px 0 10px; }
+  .deckp .credit a { color: inherit; text-decoration-color: rgba(255, 255, 255, .6); }
   .row { display: flex; align-items: center; gap: 8px; }
-  .row button { font: 500 13px/1 var(--mono); letter-spacing: .045em; padding: 10px 12px; border: 1px solid var(--ink); background: none; color: var(--ink); cursor: pointer; min-width: 44px; }
-  .row button:hover { border-color: var(--holly); }
-  .row button.main { background: var(--holly); border-color: var(--holly); color: var(--on-holly); min-width: 96px; }
-  .row input[type=range] { flex: 1; min-width: 0; accent-color: var(--holly); }
-  .row .time { font: 12px/1 var(--mono); color: var(--mute); min-width: 4.6em; text-align: right; }
+  .row button { font: 500 13px/1 var(--mono); letter-spacing: .045em; padding: 10px 12px; border: 1px solid #fff; background: none; color: #fff; cursor: pointer; min-width: 44px; }
+  .row button.main { background: #fff; color: var(--label); min-width: 84px; }
+  .row input[type=range] { flex: 1; min-width: 0; accent-color: #fff; }
+  .row .time { font: 12px/1 var(--mono); min-width: 3.4em; text-align: right; }
 
-  /* the pack */
-  .emu { display: flex; gap: 20px; align-items: center; padding: 22px 16px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--panel); }
-  .emu + .emu { border-top: 0; }
-  .news { margin: 0 0 14px; padding-left: 1.2rem; max-width: 70ch; } .news li { margin: 0 0 6px; }
-  .emu h2 { margin: 0 0 6px; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
-  .emu p { margin: 0 0 14px; max-width: 60ch; }
-  .emu img { flex: none; image-rendering: pixelated; border: 1px solid var(--rule); }
-  @media (max-width: 560px) { .emu img { display: none; } }
-  /* what's new: the packs, the newest first, then the firmware */
-  .feed > h2 { margin: 0; padding: 22px 16px 14px; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; border-bottom: 1px solid var(--rule); }
-  .item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 14px 28px; padding: 22px 16px 24px; border-bottom: 1px solid var(--rule); align-items: start; }
-  .item:nth-of-type(even) { background: var(--panel); }
-  @media (max-width: 760px) { .item { grid-template-columns: minmax(0, 1fr); } }
-  .item h3 { margin: 6px 0 8px; font-size: clamp(24px, 4.4vw, 34px); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em; }
-  .item p { margin: 0 0 16px; max-width: 52ch; }
-  .item .news { margin-bottom: 0; }
+  /* a band: a great outlined word, a kicker over a heading, then its matter */
+  .band { padding: 26px 22px 30px; border-bottom: 1px solid var(--rule); }
+  .band.tint { background: var(--panel); }
+  .head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 24px; margin: 0 0 20px; }
+  .num { font: 600 clamp(64px, 11vw, 112px)/.84 var(--display); letter-spacing: .01em; text-transform: uppercase; color: transparent; -webkit-text-stroke: 1.5px var(--holly); }
+  .kick { margin: 0 0 4px; font: 12.5px/1.5 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--holly); }
+  .head h2, .item h3 { margin: 0; font: 600 clamp(30px, 5vw, 50px)/1 var(--display); letter-spacing: .01em; text-transform: uppercase; max-width: 16ch; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 32px; align-items: start; }
+  @media (max-width: 760px) { .split { grid-template-columns: minmax(0, 1fr); } }
+  .stand { margin: 0 0 16px; max-width: 30ch; font: 600 clamp(19px, 2.2vw, 23px)/1.28 var(--display); }
+  .stand em { font-style: normal; color: var(--holly); }
+  .small, .news { font: 13.5px/1.6 var(--mono); }
+  .small { margin: 14px 0 0; color: var(--mute); max-width: 60ch; }
+  .news { margin: 0; padding-left: 1.2rem; } .news li { margin: 0 0 6px; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+  .item { padding: 22px 0 0; margin: 22px 0 0; border-top: 1px solid var(--rule); }
+  .item h3 { font-size: clamp(26px, 4vw, 40px); margin-bottom: 10px; }
   .covers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
   .covers a { display: block; border: 1px solid var(--rule); }
   .covers a:hover, .covers a:focus-visible { border-color: var(--holly); outline: 2px solid var(--holly); outline-offset: -1px; }
@@ -62,67 +92,53 @@
 
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--rule); border-bottom: 1px solid var(--rule); }
   @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
-  .cols section { background: var(--paper); padding: 22px 16px 26px; }
-  .cols h2 { font: 12.5px/1.55 var(--mono); letter-spacing: 0.045em; color: var(--mute); font-weight: 400; margin: 0 0 12px; }
+  .cols section { background: var(--paper); padding: 22px 22px 26px; }
+  .cols h2 { font: 12.5px/1.5 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--holly); font-weight: 400; margin: 0 0 12px; }
   table { border-collapse: collapse; width: 100%; font-size: 15px; }
   td { padding: 7px 0; border-top: 1px solid var(--soft); vertical-align: top; }
   td:first-child { font: 13.5px/1.6 var(--mono); white-space: nowrap; padding-right: 16px; }
   ol { margin: 0; padding-left: 20px; } ol li { margin-bottom: 6px; }
-  footer { padding: 18px 16px 22px; font-size: 13.5px; color: var(--mute); }
-  footer p { margin: 0 0 6px; max-width: 80ch; }
+  footer { padding: 18px 22px 22px; font: 12.5px/1.6 var(--mono); color: var(--mute); }
+  footer p { margin: 0 0 6px; max-width: 90ch; }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <g id="holly">
-      <path fill="var(--leaf)" d="M50 52 C40 44 30 46 22 38 C26 34 24 28 18 26 C22 22 20 16 14 14 C26 10 40 18 46 30 C48 36 50 44 50 52Z"/>
-      <path fill="var(--leaf)" d="M50 52 C60 44 70 46 78 38 C74 34 76 28 82 26 C78 22 80 16 86 14 C74 10 60 18 54 30 C52 36 50 44 50 52Z"/>
-      <path fill="none" stroke="var(--paper)" stroke-width="1.6" stroke-linecap="round" d="M48 48 C40 34 30 24 18 18 M52 48 C60 34 70 24 82 18"/>
-      <circle cx="44" cy="56" r="7" fill="var(--holly)"/><circle cx="56" cy="56" r="7" fill="var(--holly)"/><circle cx="50" cy="45" r="7" fill="var(--holly)"/>
-      <circle cx="42" cy="54" r="2" fill="#fff" opacity=".6"/><circle cx="54" cy="54" r="2" fill="#fff" opacity=".6"/><circle cx="48" cy="43" r="2" fill="#fff" opacity=".6"/>
-    </g>
-  </defs>
-</svg>
 <div class="wall" id="wall" aria-hidden="true"></div>
-<canvas id="snow" aria-hidden="true"></canvas>
 <div class="sheet">
-  <header class="bar">
-    <a class="word" href="./"><img class="mark" src="mark.svg" alt="">lo-fm</a>
-    <span class="model">lofi for the m-vave fm-1</span>
-    <nav aria-label="Lo-FM">
-      <button type="button" id="theme">theme</button>
-      <button type="button" id="snowbtn" aria-pressed="true">snow</button>
-      <a href="store/">record store</a>
+  <header class="sitebar">
+    <a class="home" href="./" aria-current="page"><img src="mark.svg" alt=""><span class="name">LO-FM</span><span class="by">by CU_STE</span></a>
+    <nav class="kit" aria-label="FM-1 firmwares by CU_STE">
+      <a href="https://aisling.stephen8n.com/" title="AISLING: Irish ambient for the FM-1 that plays itself">AISLING</a>
+      <a href="./" aria-current="page" title="Lo-FM: a lofi record player for the FM-1">LO-FM</a>
+      <a href="https://zodiac.stephen8n.com/" title="Zodiac: twelve signs that play themselves">ZODIAC</a>
+    </nav>
+    <nav class="pages" aria-label="Lo-FM's pages">
+      <a class="shop" href="store/">Record store</a>
       <a href="store/make.html">make a record</a>
-      <a href="#new">what's new</a>
-      <a href="#controls">controls</a>
       <a href="emu/">emulator</a>
       <a href="install/">install</a>
-      <a href="https://zodiac.stephen8n.com/">zodiac</a>
-      <a href="https://aisling.stephen8n.com/">aisling</a>
-      <a href="https://stephen8n.com">stephen8n</a>
+      <a href="#controls">controls</a>
+      <button type="button" id="theme">theme</button>
     </nav>
   </header>
+  <div class="strip"><span>lo-fm · a lofi record player for M-VAVE's FM-1</span><span>by CU_STE · <a href="https://www.stephen8n.com">www.stephen8n.com</a></span></div>
 
   <main>
-    <div class="hero">
-      <svg class="sprig" viewBox="0 0 100 70" aria-hidden="true"><use href="#holly"/></svg>
+    <div class="cover">
       <div class="words">
-        <h1>Put the needle down.</h1>
-        <p>Lo-FM is a lofi record player for the M-VAVE FM-1. A small band plays a tune onto a worn record: it wobbles, it crackles, it dips on every kick, with soft drums and a bass behind. Leave it playing and the records follow one another, or cut one up under your fingers.</p>
-        <p>The FM-1 holds a crate of thirty-two records. It comes with one; the rest you put on from <a href="store/">the record store</a>, over USB, or write yourself in <a href="store/make.html">the record maker</a>. Records come in packs, and <a href="#new">the newest are just below</a>. What you hear here is SNOW GNOMES, the Christmas pack: recordings of the firmware playing, made in the simulator.</p>
-        <span class="soon">it's here: Lo-FM 0.3.0</span>
-        <p><a class="btn go" href="install/">Connect your FM-1 and install it</a></p>
+        <h1>Lo-FM</h1>
+        <p class="gloss">Lofi, from an FM-1: a small band, played onto a worn record.</p>
+        <p class="deck">It wobbles, it crackles, it dips on every kick. Leave it playing, or cut the record up under your fingers.</p>
+        <p class="go"><a class="btn go" href="install/">Install 0.3.0</a><a class="btn" href="emu/">Try it in the browser</a></p>
       </div>
       <div class="player" aria-label="Record player">
         <div class="screen">
-          <img id="pic" src="img/bleak.png" alt="">
+          <img id="pic" src="store/cover/00-first-pressing.png" class="sharp" alt="">
           <p class="hint" id="hint" hidden>press anywhere to start the record</p>
         </div>
-        <div class="deck">
-          <div class="now"><h2 id="name">IN THE BLEAK MIDWINTER</h2><span class="label" id="num">1 / 8</span></div>
-          <p class="label credit" id="credit">Gustav Holst, 1906</p>
+        <div class="deckp">
+          <div class="now"><h2 id="name">FIRST PRESSING</h2><span class="label" id="num"></span></div>
+          <p class="label credit" id="credit">LO-FM</p>
           <div class="row">
             <button type="button" id="prev" aria-label="Previous record">⏮</button>
             <button type="button" class="main" id="play">play</button>
@@ -131,18 +147,18 @@
             <span class="time" id="time">0:00</span>
           </div>
         </div>
-        <audio id="audio" preload="auto"></audio>
+        <audio id="audio" preload="none"></audio>
       </div>
     </div>
 
-    <section class="feed" id="new" aria-labelledby="newh">
-      <h2 id="newh">What's new</h2>
-      <article class="item">
+    <section class="band" id="new" aria-labelledby="newh">
+      <div class="head"><div class="num" aria-hidden="true">0.3.0</div>
+        <div><p class="kick">What's new · Lo-FM 0.3.0 · December 2026</p><h2 id="newh">A saxophone joins the band</h2></div></div>
+      <div class="split">
         <div>
-          <span class="label">7 December 2026 · firmware</span>
-          <h3>Lo-FM 0.3.0</h3>
-          <p>A saxophone joins the band, and four records of electroswing come with it. <a href="install/">Install it</a> from Chrome or Edge.</p>
-          <p class="label" style="margin:0">Your records stay on the FM-1 through the update.</p>
+          <p class="stand">A soprano sax to play a record's tune, and <em>four records of electroswing</em> to go with it.</p>
+          <p class="acts"><a class="btn go" href="install/">Install 0.3.0</a><a class="btn" href="store/#70-gin-fizz">Hear them</a></p>
+          <p class="small">Your records stay on the FM-1 through the update.</p>
         </div>
         <ul class="news">
           <li><b>A saxophone.</b> A soprano sax joins the band, to play a record's tune. <a href="store/make.html">The record maker</a> knows it too: <code>lead sax</code>.</li>
@@ -150,43 +166,48 @@
           <li><b>ELECTROJAZZ.</b> They join <a href="store/#pack-electrojazz">a pack of ten records</a> for late at night: an electric piano, a vibraphone, a muted trumpet and an upright bass over a quiet beat.</li>
           <li><b>A softer ride cymbal.</b> A drummer can now touch the ride as well as strike it.</li>
         </ul>
-      </article>
+      </div>
       <div id="packs"></div>
-      <article class="item">
-        <div>
-          <span class="label">6 December 2026 · firmware</span>
-          <h3>Lo-FM 0.2.0</h3>
-          <p>A crate of records in place of eight built in. <a href="install/">Install it</a> from Chrome or Edge.</p>
-          <p class="label" style="margin:0">Coming from LoFM-1 0.1.0? Its eight winter records are no longer built in: after installing, put SNOW GNOMES on from <a href="store/#pack-snow-gnomes">the record store</a>.</p>
+      <div class="item">
+        <p class="kick">Firmware · 6 December 2026</p>
+        <h3>Lo-FM 0.2.0: a crate of records</h3>
+        <div class="split">
+          <p class="small" style="margin:0">Coming from LoFM-1 0.1.0? Its eight winter records are no longer built in: after installing, put SNOW GNOMES on from <a href="store/#pack-snow-gnomes">the record store</a>.</p>
+          <ul class="news">
+            <li><b>A crate of records.</b> The FM-1 now holds up to thirty-two records, put on and taken off over USB. New records no longer need a new firmware.</li>
+            <li><b>The record store.</b> <a href="store/">A page of sleeves</a>: listen, pick, and put them on your FM-1.</li>
+            <li><b>The record maker.</b> <a href="store/make.html">Write a record of your own</a> as a few lines of text, or start one from the beat of a Yamaha style file.</li>
+            <li><b>More players in the band.</b> An upright bass, a vibraphone, a muted trumpet, tape strings and a celesta.</li>
+            <li><b>Warmer drums.</b> A jazz kit recorded in a room and run through tape, in place of the old kit.</li>
+            <li><b>Covers.</b> Each record's cover is its picture on the screen, and FIRST PRESSING, a new record, comes with the firmware.</li>
+          </ul>
         </div>
-        <ul class="news">
-          <li><b>A crate of records.</b> The FM-1 now holds up to thirty-two records, put on and taken off over USB. New records no longer need a new firmware.</li>
-          <li><b>The record store.</b> <a href="store/">A page of sleeves</a>: listen, pick, and put them on your FM-1.</li>
-          <li><b>The record maker.</b> <a href="store/make.html">Write a record of your own</a> as a few lines of text, or start one from the beat of a Yamaha style file.</li>
-          <li><b>More players in the band.</b> An upright bass, a vibraphone, a muted trumpet, tape strings and a celesta.</li>
-          <li><b>Warmer drums.</b> A jazz kit recorded in a room and run through tape, in place of the old kit.</li>
-          <li><b>Covers.</b> Each record's cover is its picture on the screen, and FIRST PRESSING, a new record, comes with the firmware.</li>
-        </ul>
-      </article>
+      </div>
     </section>
 
-    <div class="emu" id="store" style="border-top:0">
-      <div>
-        <h2>The record store, and your own records</h2>
-        <p>The record store shows every record's sleeve, reads what is in your FM-1's crate, and puts records on and takes them off, over USB from Chrome or Edge. The record maker is a page where a tune written as a few lines of text becomes a record: put it on the FM-1, or save its file. It can start a record from the beat of a Yamaha style file too.</p>
-        <a class="btn go" href="store/">open the record store</a> <a class="btn" href="store/make.html">make a record</a>
+    <section class="band tint" id="store" aria-labelledby="storeh">
+      <div class="head"><div class="num" aria-hidden="true">Store</div>
+        <div><p class="kick">The record store · the record maker</p><h2 id="storeh">Thirty-two records in the crate</h2></div></div>
+      <div class="split">
+        <div>
+          <p class="stand">The FM-1 comes with one record. The rest you <em>put on over USB</em>, or write yourself.</p>
+          <p class="acts"><a class="btn go" href="store/">Open the record store</a><a class="btn" href="store/make.html">Make a record</a></p>
+        </div>
+        <p class="small" style="margin:0">The record store shows every record's sleeve, reads what is in your FM-1's crate, and puts records on and takes them off, from Chrome or Edge. The record maker is a page where a tune written as a few lines of text becomes a record: put it on the FM-1, or save its file. It can start a record from the beat of a Yamaha style file too.</p>
       </div>
-      <img src="img/lot.png" alt="" width="120" height="120">
-    </div>
+    </section>
 
-    <div class="emu" id="emulator">
-      <div>
-        <h2>Try it before you flash it</h2>
-        <p>The emulator runs Lo-FM itself in your browser, on a drawn FM-1: the same firmware, the same knobs, and the record it comes with. Press <b>Switch on</b>, then PLAY, and turn the knobs to wear the record down or cut it up. Your keyboard plays it too.</p>
-        <a class="btn go" href="emu/">open the emulator</a>
+    <section class="band" id="emulator" aria-labelledby="emuh">
+      <div class="head"><div class="num" aria-hidden="true">Try</div>
+        <div><p class="kick">The emulator</p><h2 id="emuh">Try it before you flash it</h2></div></div>
+      <div class="split">
+        <div>
+          <p class="stand">Lo-FM itself in your browser, on a drawn FM-1: <em>the same firmware</em>, the same knobs.</p>
+          <p class="acts"><a class="btn go" href="emu/">Open the emulator</a></p>
+        </div>
+        <p class="small" style="margin:0">Press <b>Switch on</b>, then PLAY, and turn the knobs to wear the record down or cut it up. Your keyboard plays it too. It comes with the record every Lo-FM comes with.</p>
       </div>
-      <img src="img/tree.png" alt="" width="120" height="120">
-    </div>
+    </section>
 
     <div class="cols" id="controls">
       <section>
@@ -231,73 +252,43 @@
 </div>
 <script>
 (function () {
-  var R = document.documentElement;
+  var R = document.documentElement, $ = function (id) { return document.getElementById(id); };
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
   /* theme */
   var t = get("lofm:theme"); if (t) R.dataset.theme = t;
-  document.getElementById("theme").addEventListener("click", function () {
+  $("theme").addEventListener("click", function () {
     var dark = R.dataset.theme ? R.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
     R.dataset.theme = dark ? "light" : "dark"; put("lofm:theme", R.dataset.theme);
   });
 
-  /* the records */
-  var RECS = [
-    ["IN THE BLEAK MIDWINTER", "Gustav Holst, 1906", "bleak", "72 bpm · piano · brushes", "A cold dusk over open fields: the band walk home into the wind, one with a lantern, and the cottage windows light as the tune comes round."],
-    ["SNOWFLAKE LUCY", "Stephen Cummins", "flakes", "84 bpm · electric piano", "Stephen Cummins's own riff; a big red hat tipped back to catch the snow."],
-    ["SNOW MAN'S SKY", "after a sketch by Stephen Cummins", "snowman", "83 bpm · piano", "The snowman, built up as the track goes on."],
-    ["XMAS MINCE PIE", "after a sketch by Stephen Cummins", "window", "71 bpm · electric piano", "Indoors at the window, the record player on the sill and a plate of mince pies."],
-    ["SLOW BELLS", "after a sketch by Stephen Cummins", "pond", "90 bpm · piano and glockenspiel", "Skaters going round the pond, which is the record."],
-    ["SILVERY BELLS", "after a sketch by Stephen Cummins", "sleigh", "89 bpm · electric piano, sleigh bells", "The only one with sleigh bells: a sleigh under the moon."],
-    ["O COME ALL YE FAITHFUL", "J. F. Wade, about 1743", "walk", "144 bpm · a small organ", "Carol singers with a lantern, walking past the houses."],
-    ["O HOLY NIGHT", "Adolphe Adam, 1847", "night", "56 bpm · guitar · brushes", "A sky that fills with stars, one great star over the chapel on the hill, and three who come out to look."]
-  ];
-  /* what's new: the store's packs that have a day, the newest first; each cover goes to its record in the store */
-  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  fetch("store/records.json").then(function (r) { return r.json(); }).then(function (j) {
-    var packs = j.packs.map(function (p, n) { p.n = n; return p; }).filter(function (p) { return p.added; })
-      .sort(function (a, b) { return a.added < b.added ? 1 : a.added > b.added ? -1 : b.n - a.n; });
-    document.getElementById("packs").innerHTML = packs.map(function (p) {
-      var d = p.added.split("-"), slug = p.slug || p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-      return '<article class="item"><div><span class="label">' + +d[2] + " " + MONTHS[d[1] - 1] + " " + d[0] + ' · record pack · ' + p.records.length + ' records</span>' +
-        '<h3>' + esc(p.name) + '</h3><p>' + esc(p.about) + '</p>' +
-        '<a class="btn go" href="store/#pack-' + slug + '">Open ' + esc(p.name) + ' in the store</a></div>' +
-        '<ul class="covers">' + p.records.map(function (r) {
-          return '<li><a href="store/#' + r.id + '" title="' + esc(r.name) + '"><img' + (r.sharp ? ' class="sharp"' : "") + ' src="store/cover/' + r.id + '.png" width="120" height="120" loading="lazy" alt="' + esc(r.name) + '"></a></li>';
-        }).join("") + '</ul></article>';
-    }).join("");
-    if (location.hash === "#new") document.getElementById("new").scrollIntoView();
-  }).catch(function () {
-    document.getElementById("packs").innerHTML = '<article class="item"><div><h3>Record packs</h3><p>The packs are in <a href="store/">the record store</a>.</p></div></article>';
-  });
-
-  var A = document.getElementById("audio"), pic = document.getElementById("pic"), hint = document.getElementById("hint"),
-      playB = document.getElementById("play"), seek = document.getElementById("seek"), time = document.getElementById("time");
-  var cur = 0, seeking = false;
+  /* the player: the store's own forty seconds of every record, the one Lo-FM comes with first, then the packs, newest first */
+  var A = $("audio"), pic = $("pic"), hint = $("hint"), playB = $("play"), seek = $("seek"), time = $("time");
+  var RECS = [], cur = 0, seeking = false;
   function fmt(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
   function load(i) {
+    if (!RECS.length) return;
     cur = (i + RECS.length) % RECS.length; var r = RECS[cur];
-    A.src = "audio/" + ("0" + (cur + 1)).slice(-2) + ".mp3";
-    document.getElementById("name").textContent = r[0];
-    document.getElementById("credit").textContent = r[1];
-    document.getElementById("num").textContent = (cur + 1) + " / " + RECS.length;
-    pic.src = "img/" + r[2] + ".png";
-    put("lofm:rec", cur);
+    A.src = "store/audio/" + r.id + ".mp3";
+    $("name").textContent = r.name;
+    $("credit").innerHTML = '<a href="store/#' + r.id + '">' + esc(r.pack) + '</a>' + (r.credit && r.credit.toUpperCase() !== r.pack ? " · " + esc(r.credit) : "");
+    $("num").textContent = (cur + 1) + " / " + RECS.length;
+    pic.src = "store/cover/" + r.id + ".png"; pic.className = r.sharp ? "sharp" : "";
   }
-  function start() { var p = A.play(); if (p && p.catch) p.catch(function () { waiting(); }); }
+  function start() { if (!RECS.length) return; var p = A.play(); if (p && p.catch) p.catch(function () { waiting(); }); }
   function waiting() {
     hint.hidden = false;
     function go(e) {
       removeEventListener("pointerdown", go, true); removeEventListener("keydown", go, true);
-      if (e.target.closest && e.target.closest("#play, #prev, #next")) return; /* those start it themselves */
+      if (e.target.closest && e.target.closest("#play, #prev, #next, a")) return; /* those start it themselves, or leave */
       start();
     }
     addEventListener("pointerdown", go, true); addEventListener("keydown", go, true);
   }
-  A.addEventListener("play", function () { hint.hidden = true; playB.textContent = "pause"; pic.src = "img/" + RECS[cur][2] + ".gif"; put("lofm:off", ""); });
-  A.addEventListener("pause", function () { playB.textContent = "play"; pic.src = "img/" + RECS[cur][2] + ".png"; });
+  A.addEventListener("play", function () { hint.hidden = true; playB.textContent = "pause"; put("lofm:off", ""); });
+  A.addEventListener("pause", function () { playB.textContent = "play"; });
   A.addEventListener("ended", function () { load(cur + 1); start(); });
   A.addEventListener("timeupdate", function () {
     if (!seeking && A.duration) seek.value = Math.round(1000 * A.currentTime / A.duration);
@@ -306,65 +297,62 @@
   seek.addEventListener("input", function () { seeking = true; if (A.duration) time.textContent = fmt(seek.value / 1000 * A.duration); });
   seek.addEventListener("change", function () { if (A.duration) A.currentTime = seek.value / 1000 * A.duration; seeking = false; });
   playB.addEventListener("click", function () { if (A.paused) start(); else { A.pause(); put("lofm:off", "1"); } });
-  document.getElementById("prev").addEventListener("click", function () { load(A.currentTime > 3 ? cur : cur - 1); start(); });
-  document.getElementById("next").addEventListener("click", function () { load(cur + 1); start(); });
-
-  load(+get("lofm:rec") || 0);
+  $("prev").addEventListener("click", function () { load(A.currentTime > 3 ? cur : cur - 1); start(); });
+  $("next").addEventListener("click", function () { load(cur + 1); start(); });
   A.volume = 0.8;
-  if (get("lofm:off") !== "1") start(); /* plays by default; a browser that blocks it waits for the first press */
 
-  /* snow, in three sizes like the pictures' */
-  var cv = document.getElementById("snow"), cx = cv.getContext("2d"), flakes = [], on = true, W = 0, H = 0, dpr = 1;
+  /* the wall down the sides: every record's cover, twinkling like lights and now and then changing */
+  var wall = $("wall"), PICS = [], GLOW = ["#ff4d4d", "#ffd36b", "#5fd16a", "#6fb6ff", "#ff9adf"], tiles = [], side = [];
   var still = matchMedia("(prefers-reduced-motion: reduce)");
-  var sb = document.getElementById("snowbtn");
-  if (get("lofm:snow") === "0" || still.matches) on = false;
-  sb.setAttribute("aria-pressed", on);
-  function size() { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; }
-  function flake(top) { var s = [2, 3, 5][Math.random() * 3 | 0]; return { x: Math.random() * W, y: top ? -10 : Math.random() * H, s: s, v: 12 + s * 9 + Math.random() * 10, d: Math.random() * 6.28 }; }
-  size(); addEventListener("resize", size);
-  var N = Math.min(140, Math.round(W * H / 9000)); for (var i = 0; i < N; i++) flakes.push(flake(false));
-  var last = 0;
-  function tick(ts) {
-    var dt = Math.min(0.05, (ts - last) / 1000 || 0); last = ts;
-    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
-    if (on) {
-      cx.fillStyle = getComputedStyle(R).getPropertyValue("--snow");
-      flakes.forEach(function (f, i) {
-        f.y += f.v * dt; f.d += dt * 0.8; f.x += Math.sin(f.d) * 8 * dt;
-        if (f.y > H + 6) flakes[i] = flake(true);
-        cx.fillRect(Math.round(f.x), Math.round(f.y), f.s, f.s);
-      });
-      requestAnimationFrame(tick);
-    }
-  }
-  if (on) requestAnimationFrame(tick);
-  sb.addEventListener("click", function () {
-    on = !on; sb.setAttribute("aria-pressed", on); put("lofm:snow", on ? "1" : "0");
-    if (on) { last = performance.now(); requestAnimationFrame(tick); } else cx.clearRect(0, 0, W, H);
-  });
-  /* the mosaic: tiles of the eight shots down the sides, twinkling like lights, now and then changing */
-  var wall = document.getElementById("wall"), SHOTS = RECS.map(function (r) { return r[2]; }),
-      GLOW = ["#ff4d4d", "#ffd36b", "#5fd16a", "#6fb6ff", "#ff9adf"], tiles = [], side = [];
+  function one() { return "url(" + PICS[Math.random() * PICS.length | 0] + ")"; }
   function fill() {
-    var t = 96, cols = Math.ceil(innerWidth / t) + 3, rows = Math.ceil(innerHeight / t) + 1, n = cols * rows;
-    while (tiles.length < n) { var e = document.createElement("i"); e.style.backgroundImage = "url(img/" + SHOTS[Math.random() * 8 | 0] + ".png)"; wall.appendChild(e); tiles.push(e); }
+    if (!PICS.length) return;
+    var s = 96, n = (Math.ceil(innerWidth / s) + 3) * (Math.ceil(innerHeight / s) + 1);
+    while (tiles.length < n) { var e = document.createElement("i"); e.style.backgroundImage = one(); wall.appendChild(e); tiles.push(e); }
     while (tiles.length > n) wall.removeChild(tiles.pop());
     var mid = innerWidth / 2;  /* only the tiles out beside the sheet are worth lighting */
-    side = tiles.filter(function (e) { var r = e.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - mid) > 470; });
+    side = tiles.filter(function (e) { var r = e.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - mid) > 490; });
   }
-  fill(); addEventListener("resize", fill);
+  addEventListener("resize", fill);
   if (!still.matches) setInterval(function () {
     if (!side.length || document.hidden) return;
     var e = side[Math.random() * side.length | 0];
     if (Math.random() < 0.22) {        /* change the picture: fade out, swap, fade in */
       e.classList.add("swap");
-      setTimeout(function () { e.style.backgroundImage = "url(img/" + SHOTS[Math.random() * 8 | 0] + ".png)"; e.classList.remove("swap"); }, 1600);
+      setTimeout(function () { e.style.backgroundImage = one(); e.classList.remove("swap"); }, 1600);
     } else {                           /* a bulb comes on for a moment */
       e.style.setProperty("--glow", GLOW[Math.random() * GLOW.length | 0]);
       e.classList.add("lit");
       setTimeout(function () { e.classList.remove("lit"); }, 1400 + Math.random() * 2200);
     }
   }, 260);
+
+  /* the store's shelves: the player's records, the wall's pictures, and the packs that have a day, the newest first */
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  fetch("store/records.json").then(function (r) { return r.json(); }).then(function (j) {
+    var all = j.packs.map(function (p, n) { p.n = n; return p; });
+    var packs = all.filter(function (p) { return p.added; }).sort(function (a, b) { return a.added < b.added ? 1 : a.added > b.added ? -1 : b.n - a.n; });
+    all.filter(function (p) { return !p.added; }).concat(packs).forEach(function (p) {
+      p.records.forEach(function (r) { RECS.push({ id: r.id, name: r.name, credit: r.credit, sharp: r.sharp, pack: p.name }); PICS.push("store/cover/" + r.id + ".png"); });
+    });
+    fill();
+    var was = get("lofm:at"), i = RECS.findIndex(function (r) { return r.id === was; });
+    load(i < 0 ? 0 : i);
+    A.addEventListener("play", function () { put("lofm:at", RECS[cur].id); });
+    if (get("lofm:off") !== "1") start(); /* plays by default; a browser that blocks it waits for the first press */
+    $("packs").innerHTML = packs.map(function (p) {
+      var d = p.added.split("-"), slug = p.slug || p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      return '<article class="item"><p class="kick">Record pack · ' + +d[2] + " " + MONTHS[d[1] - 1] + " " + d[0] + ' · ' + p.records.length + ' records</p>' +
+        '<h3>' + esc(p.name) + '</h3><div class="split"><div><p class="stand">' + esc(p.about) + '</p>' +
+        '<p class="acts"><a class="btn go" href="store/#pack-' + slug + '">Open ' + esc(p.name) + ' in the store</a></p></div>' +
+        '<ul class="covers">' + p.records.map(function (r) {
+          return '<li><a href="store/#' + r.id + '" title="' + esc(r.name) + '"><img' + (r.sharp ? ' class="sharp"' : "") + ' src="store/cover/' + r.id + '.png" width="120" height="120" loading="lazy" alt="' + esc(r.name) + '"></a></li>';
+        }).join("") + '</ul></div></article>';
+    }).join("");
+    if (location.hash === "#new") $("new").scrollIntoView();
+  }).catch(function () {
+    $("packs").innerHTML = '<div class="item"><h3>Record packs</h3><p class="small">The packs are in <a href="store/">the record store</a>.</p></div>';
+  });
 })();
 </script>
 </body>
