@@ -60,3 +60,10 @@ public domain. The tunes are written out in `tracks/40-*.txt` to `tracks/52-*.tx
 
 In each, what follows the composer's bars (the section called `play`) is Lo-FM's own. The covers are drawn by
 `tools/keys_covers.py`.
+
+## ELECTROJAZZ (records 60 to 69)
+
+Ten records from the store: **Night Bus**, **Acid Rain**, **Blue Circuit**, **Late Train Home**, **Rooftop Aerials**,
+**Slow Dial**, **Corner Table**, **Tape Head**, **After Hours** and **Last Orders** (`tracks/60-*.txt` to
+`tracks/69-*.txt`). Every tune, and its chords, is Lo-FM's own: nothing in them is taken from another piece. The
+covers are drawn by `tools/jazz_covers.py`.

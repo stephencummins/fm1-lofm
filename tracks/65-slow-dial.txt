@@ -1,0 +1,38 @@
+# Slow Dial: a tune of Lo-FM's own, and the slow one. Cellos and violas on tape hold the chords, a muted trumpet
+# says a little, and second time round an upright piano takes the tune from it. B flat major.
+name    SLOW DIAL
+credit  Lo-FM
+shot    cover
+bar     16
+tempo   66
+swing   58
+kit     sticks
+drums   -8
+keys    strings
+lead    trumpet
+bass    upright
+loop    head
+
+beat alone
+  comp   5.......n.......
+
+beat main
+  kick   5.........3.....
+  snare  ....r.......r...
+  hat    2...2...2...2...
+  shaker ..1...1...1...1.
+  comp   5.......n.......
+  bass   R.......5.....a.
+
+section in beat alone parts keys bass
+  chords Bbmaj9 | Dm7 | Ebmaj9 | Ebm6
+
+section head beat main parts keys bass drums tune
+  chords Bbmaj9 | Dm7 | Ebmaj9 | Ebm6 | Dm7 | G7b9 | Cm9 | F13
+  tune   D5:6 -:2 F5:4 A5:4 | F5:6 -:2 A4:4 C5:4 | D5:6 -:2 Bb4:4 G4:4 | Gb4:4 Bb4:4 C5:6 -:2
+  tune   -:4 A4:2 C5:2 F5:4 E5:4 | D5:6 -:2 B4:4 Ab4:4 | G4:4 Bb4:4 D5:6 -:2 | -:4 A4:4 D5:4 C5:4
+
+section play like head parts all
+  tune   -:16 | -:16 | -:16 | -:8 C5:4 Eb5:4 | -:16 | -:16 | -:16 | -:8 F5:4 Eb5:4
+  arp    F5:4@5 D5:4@5 A4:8@5 | -:4 A4:2@5 C5:2@5 F5:8@5 | G5:4@5 F5:4@5 D5:8@5 | Gb5:4@5 Eb5:4@5 -:8
+  arp    -:4 D5:2@5 F5:2@5 A5:8@5 | Ab5:4@5 F5:4@5 D5:4@5 B4:4@5 | -:4 Eb5:2@5 G5:2@5 Bb5:4@5 D6:4@5 | C6:8@5 -:8

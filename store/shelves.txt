@@ -29,6 +29,19 @@ about  Thirteen records for the piano: Debussy, Satie, Chopin, Beethoven, Bach a
 51-canon-in-d
 52-nocturne
 
+pack   ELECTROJAZZ
+about  Ten records for late at night: an electric piano, a vibraphone, a muted trumpet and an upright bass, over a quiet beat. All Lo-FM's own tunes.
+60-night-bus
+61-acid-rain
+62-blue-circuit
+63-late-train-home
+64-rooftop-aerials
+65-slow-dial
+66-corner-table
+67-tape-head
+68-after-hours
+69-last-orders
+
 pack   LO-FM
 about  The record every Lo-FM comes with. Here so it can sit among the others on your list.
 00-first-pressing
