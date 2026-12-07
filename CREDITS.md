@@ -36,3 +36,27 @@ follow the Mutopia Project's public-domain edition (AdamA/minuit_chretiens).
 
 **Snowflake Lucy** is Stephen Cummins's own riff. **Ice Jazz** and **Tree Twinkle**
 (`tracks/90-ice-jazz.txt`, `tracks/91-tree-twinkle.txt`) are LoFM-1's own.
+
+## KEY OF KEYS (records 40 to 52)
+
+Thirteen records from the store, each a piece for the keyboard (one, the Canon, for strings) whose composer died long enough ago for the music to be in the
+public domain. The tunes are written out in `tracks/40-*.txt` to `tracks/52-*.txt` and were compared, note by note, with these:
+
+- **Clair de Lune** (Debussy, 1905), **Gymnopedie No. 1** (Satie, 1888), **Fur Elise** and the **"Moonlight" Sonata**
+  (Beethoven, 1810 and 1801), **Prelude in E minor** (Chopin, 1839): the Mutopia Project's editions (DebussyC/L75,
+  SatieE/gymnopedie_1, BeethovenLv/WoO59, BeethovenLv/O27/moonlight, ChopinFF/O28/Chop-28-4).
+- **Gnossienne No. 1** (Satie, 1890): the notes checked against the Mutopia Project's edition (SatieE/Gnossienne/no_1,
+  whose typesetting is CC BY-SA 4.0; only the composer's notes are used here).
+- **Waltz in C sharp minor, Op. 64 No. 2** (Chopin, 1847): the Brandus first edition as encoded by the Fryderyk Chopin
+  Institute's Heritage in Open Access (pl-wnifc/humdrum-chopin-first-editions).
+- **The Girl with the Flaxen Hair** (Debussy, 1910): a CC0 transcription in the PDMX collection, and the opening bars
+  on Wikimedia Commons. The chords under it are Lo-FM's own.
+- **Gnossienne No. 3** (Satie, 1890), **Gymnopedie No. 3** (Satie, 1888), **Prelude in C, BWV 846** (Bach, 1722),
+  **Nocturne in E flat, Op. 9 No. 2** (Chopin, 1832): the Mutopia Project's editions (SatieE/Gnossienne/no_3,
+  SatieE/gymnopedie_3, BachJS/BWV846/wtk1-prelude1, ChopinFF/O9/chopin_nocturne_op9_n2; the typesetting of the
+  Gnossienne and the Nocturne is CC BY-SA, and only the composers' notes are used here).
+- **Canon in D** (Pachelbel, about 1680): written out from the piece as it is known; its long notes and its quavers
+  agree with the Mutopia Project's piano arrangement (PachelbelJ/CanonInD), octaves apart.
+
+In each, what follows the composer's bars (the section called `play`) is Lo-FM's own. The covers are drawn by
+`tools/keys_covers.py`.

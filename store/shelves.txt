@@ -13,6 +13,22 @@ about  Ten records for the snow: carols, bells, an upright piano and a nylon gui
 90-ice-jazz
 91-tree-twinkle
 
+pack   KEY OF KEYS
+about  Thirteen records for the piano: Debussy, Satie, Chopin, Beethoven, Bach and Pachelbel, each tune played with, softly, over lofi drums.
+40-clair-de-lune
+41-gymnopedie
+42-gnossienne
+43-waltz
+44-flaxen-hair
+45-moonlight
+46-fur-elise
+47-prelude-e-minor
+48-gnossienne-3
+49-gymnopedie-3
+50-prelude-in-c
+51-canon-in-d
+52-nocturne
+
 pack   LO-FM
 about  The record every Lo-FM comes with. Here so it can sit among the others on your list.
 00-first-pressing
