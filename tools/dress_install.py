@@ -12,6 +12,8 @@ import re
 import sys
 from pathlib import Path
 
+import site_bar
+
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
          '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">')
@@ -23,9 +25,7 @@ CSS = """<style>
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { %(dark)s } }
   :root[data-theme="dark"] { %(dark)s }
   body { font-family: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif; }
-  .lbar { max-width: 520px; margin: 0 auto; padding: 16px 16px 0; display: flex; align-items: center; gap: 10px; }
-  .lbar img { width: 32px; height: 32px; image-rendering: pixelated; } .lbar a { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 19px; color: var(--fg); text-decoration: none; }
-  .lbar span { font: 12.5px/1.5 "IBM Plex Mono", ui-monospace, Menlo, monospace; letter-spacing: 0.045em; color: var(--dim); }
+  body { padding: 0 !important; margin: 0; }
   .lrow { max-width: 520px; margin: 14px auto 0; padding: 0 16px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
   .lrow img { width: 100%%; height: auto; image-rendering: pixelated; display: block; }
   main { padding-top: 24px !important; }
@@ -35,22 +35,24 @@ CSS = """<style>
 </style>
 <script>try { var t = localStorage.getItem("lofm:theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>""" % {"dark": DARK}
 
-SHOTS = ["bleak", "flakes", "snowman", "window", "pond", "sleigh", "walk", "night"]
+# eight covers from across the store, under the bar
+SHOTS = ["00-first-pressing", "60-night-bus", "71-spats", "67-tape-head", "40-clair-de-lune", "46-fur-elise", "01-midwinter", "90-ice-jazz"]
+THEME = """<script>document.getElementById("ltheme").addEventListener("click", function () { var r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; r.dataset.theme = dark ? "light" : "dark"; try { localStorage.setItem("lofm:theme", r.dataset.theme); } catch (e) {} });</script>"""
 
 
 def main(path, version):
     p = Path(path)
     h = p.read_text(encoding="utf-8")
-    if "lbar" in h:
+    if "sitebar" in h:
         raise SystemExit("already dressed: run it on a fresh copy of make_site.py's install/index.html")
     if h.count("</head>") != 1 or h.count("<body>") != 1:
         raise SystemExit("the installer's page has changed shape: tools/dress_install.py no longer fits it")
     # the base writes the build's name ("lofm") into its sentences: there it is the firmware's, Lo-FM
     h = re.sub(r'(?<![\w/.\-=>])lofm(?![\w.\-/:"])', "Lo-FM", h)
-    row = "".join(f'<img src="../img/{n}.png" alt="">' for n in SHOTS)
-    h = h.replace("</head>", f'<link rel="icon" type="image/svg+xml" href="../mark.svg">\n{FONTS}\n{CSS}\n</head>')
-    h = h.replace("<body>", f'<body>\n<div class="lbar"><a href="../"><img src="../mark.svg" alt="">lo-fm</a>'
-                            f'<span>install · {version}</span></div>\n<div class="lrow" aria-hidden="true">{row}</div>')
+    row = "".join(f'<img src="../store/cover/{n}.png" alt="">' for n in SHOTS)
+    h = h.replace("</head>", f'<link rel="icon" type="image/svg+xml" href="../mark.svg">\n{site_bar.links("../")}\n{FONTS}\n{CSS}\n</head>')
+    h = h.replace("<body>", "<body>\n" + site_bar.bar("../", "install", f"lo-fm · install · {version}", theme="ltheme") + "\n" + THEME
+                  + f'\n<div class="lrow" aria-hidden="true">{row}</div>')
     p.write_text(h, encoding="utf-8")
     print(f"dressed {p}")
 

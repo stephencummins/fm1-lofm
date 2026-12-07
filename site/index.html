@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="bar.css">
 <link rel="stylesheet" href="brand.css">
 <style>
   /* The front page, set as AISLING's is: one bar with the switch between the firmwares, a hairline bench with a header
@@ -19,23 +20,6 @@
      the red of its label. */
   :root { --display: "Barlow Semi Condensed", "Helvetica Neue", Helvetica, Arial, sans-serif; --label: #b8232b; }
   .sheet { max-width: 1000px; }
-  .sitebar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding: 8px 16px; border-bottom: 1px solid var(--rule); }
-  .sitebar a { color: var(--ink); }
-  .sitebar .home { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
-  .sitebar .home img { width: 30px; height: 30px; image-rendering: pixelated; border: 1px solid var(--rule); }
-  .sitebar .name { font: 600 21px/1 var(--display); letter-spacing: .14em; }
-  .sitebar .by { font: 12.5px/1 var(--mono); color: var(--holly); white-space: nowrap; }
-  .kit { display: flex; border: 1px solid var(--rule); font: 600 15px/1 var(--display); letter-spacing: .06em; }
-  .kit a { padding: 7px 11px 6px; text-decoration: none; white-space: nowrap; }
-  .kit a + a { border-left: 1px solid var(--rule); }
-  .kit a:hover { background: var(--panel); color: var(--holly); }
-  .kit a[aria-current] { background: var(--holly); color: var(--on-holly); }
-  .sitebar nav.pages { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; font: 12.5px/1 var(--mono); }
-  .sitebar nav.pages a, .sitebar nav.pages button { padding: 8px 0; color: var(--ink); background: none; border: 0; font: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; white-space: nowrap; }
-  .sitebar nav.pages a:hover, .sitebar nav.pages button:hover { color: var(--holly); }
-  .sitebar nav.pages a.shop { padding: 6px 11px 5px; background: var(--holly); color: var(--on-holly); font: 600 15px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
-  .strip { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 8px 16px; background: var(--panel); border-bottom: 1px solid var(--rule); font: 12.5px/1.5 var(--mono); letter-spacing: .045em; color: var(--mute); }
-  .strip a { color: inherit; }
 
   /* the cover: the name on the sleeve's night, and the record player on the label's red */
   .cover { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); border-bottom: 1px solid var(--rule); }
@@ -105,23 +89,14 @@
 <body>
 <div class="wall" id="wall" aria-hidden="true"></div>
 <div class="sheet">
-  <header class="sitebar">
-    <a class="home" href="./" aria-current="page"><img src="mark.svg" alt=""><span class="name">LO-FM</span><span class="by">by CU_STE</span></a>
-    <nav class="kit" aria-label="FM-1 firmwares by CU_STE">
-      <a href="https://aisling.stephen8n.com/" title="AISLING: Irish ambient for the FM-1 that plays itself">AISLING</a>
-      <a href="./" aria-current="page" title="Lo-FM: a lofi record player for the FM-1">LO-FM</a>
-      <a href="https://zodiac.stephen8n.com/" title="Zodiac: twelve signs that play themselves">ZODIAC</a>
-    </nav>
-    <nav class="pages" aria-label="Lo-FM's pages">
-      <a class="shop" href="store/">Record store</a>
-      <a href="store/make.html">make a record</a>
-      <a href="emu/">emulator</a>
-      <a href="install/">install</a>
-      <a href="#controls">controls</a>
-      <button type="button" id="theme">theme</button>
-    </nav>
-  </header>
-  <div class="strip"><span>lo-fm · a lofi record player for M-VAVE's FM-1</span><span>by CU_STE · <a href="https://www.stephen8n.com">www.stephen8n.com</a></span></div>
+<!--LOFM-BAR-->
+<header class="sitebar">
+<a class="home" href="./" aria-current="page"><img src="mark.svg" alt=""><span class="name">LO-FM</span><span class="by">by CU_STE</span></a>
+<nav class="kit" aria-label="FM-1 firmwares by CU_STE"><a href="https://aisling.stephen8n.com/" title="AISLING: Irish ambient for the FM-1 that plays itself">AISLING</a><a href="./" title="Lo-FM: a lofi record player for the FM-1" aria-current="page">LO-FM</a><a href="https://zodiac.stephen8n.com/" title="Zodiac: twelve signs that play themselves">ZODIAC</a></nav>
+<nav class="pages" aria-label="Lo-FM's pages"><a class="shop" href="store/">Record store</a><a href="store/make.html">make a record</a><a href="emu/">emulator</a><a href="install/">install</a><a href="#controls">controls</a><button type="button" id="theme">theme</button></nav>
+</header>
+<div class="sitestrip"><span>lo-fm · a lofi record player for M-VAVE's FM-1</span><span>by CU_STE · <a href="https://www.stephen8n.com">www.stephen8n.com</a></span></div>
+<!--/LOFM-BAR-->
 
   <main>
     <div class="cover">

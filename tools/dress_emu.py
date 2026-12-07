@@ -11,6 +11,8 @@ buttons, what the controls do in words, and the footer. Nothing in base/ is chan
 import sys
 from pathlib import Path
 
+import site_bar
+
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
          '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">')
@@ -28,18 +30,10 @@ CSS = """<style>
     grid-template-columns: repeat(auto-fill, 96px); grid-auto-rows: 96px; justify-content: center;
     --m: linear-gradient(to right, #000 calc(50%% - 560px), transparent calc(50%% - 500px), transparent calc(50%% + 500px), #000 calc(50%% + 560px)); -webkit-mask-image: var(--m); mask-image: var(--m); }
   .lwall i { display: block; background: center / cover no-repeat; image-rendering: pixelated; opacity: var(--lwall); }
-  .lsheet { position: relative; max-width: 960px; margin: 24px auto; border: 1px solid var(--rule); background: var(--ground); }
-  @media (max-width: 1000px) { .lsheet { margin: 0; border-width: 0 0 1px; } }
+  .lsheet { position: relative; max-width: 1000px; margin: 24px auto; border: 1px solid var(--rule); background: var(--ground); }
+  @media (max-width: 1040px) { .lsheet { margin: 0; border-width: 0 0 1px; } }
   .lsheet main { max-width: none; padding: 16px; }
-  header.lbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px; margin: 0; max-width: none; border-bottom: 1px solid var(--rule); }
-  .lbar img { width: 32px; height: 32px; flex: none; image-rendering: pixelated; }
-  .lbar h1 { font: 600 19px/1.2 "Archivo", sans-serif; letter-spacing: -0.01em; margin: 0; }
-  .lbar h1 a { display: inline-flex; align-items: center; gap: 16px; color: var(--ink); text-decoration: none; }
-  .lbar .model, .lbar nav, .lhow .label { font: 12.5px/1.5 "IBM Plex Mono", ui-monospace, Menlo, monospace; letter-spacing: 0.045em; color: var(--muted); }
-  .lbar .model { flex: 1 1 200px; }
-  .lbar nav { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; }
-  .lbar nav a, .lbar nav button { color: var(--muted); text-decoration: none; background: none; border: 0; padding: 0; font: inherit; letter-spacing: inherit; cursor: pointer; }
-  .lbar nav a:hover, .lbar nav button:hover { color: var(--ink); }
+  .lhow .label { font: 12.5px/1.5 "IBM Plex Mono", ui-monospace, Menlo, monospace; letter-spacing: 0.045em; color: var(--muted); }
   .bar button, .speak button { border-radius: 0; border-color: var(--ink); background: none; font: 500 13px/1 "IBM Plex Mono", ui-monospace, Menlo, monospace; letter-spacing: 0.045em; padding: 9px 14px; }
   .bar button:hover, .speak button:hover { border-color: var(--accent); }
   .start button { border-radius: 0; background: var(--accent); color: var(--on-accent); font: 500 15px/1 "IBM Plex Mono", ui-monospace, Menlo, monospace; letter-spacing: 0.045em; padding: 14px 22px; }
@@ -55,13 +49,9 @@ CSS = """<style>
   .lfoot { padding: 18px 16px 22px; font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--rule); } .lfoot p { margin: 0 0 6px; max-width: 80ch; }
 </style>""" % {"dark": DARK}
 
-BAR = ('<div class="lwall" id="lwall" aria-hidden="true"></div>\n<div class="lsheet">\n'
-       '<header class="lbar"><h1><a href="../"><img src="../mark.svg" alt="">lo-fm</a></h1>'
-       '<span class="model">in the browser · the same firmware the fm-1 runs · 0.3.0</span>'
-       '<nav aria-label="Lo-FM"><button type="button" id="ltheme">theme</button><a href="../">home</a>'
-       '<a href="../store/">record store</a><a href="../#controls">controls</a><a href="../install/">install</a>'
-       '<a href="https://zodiac.stephen8n.com/">zodiac</a><a href="https://aisling.stephen8n.com/">aisling</a>'
-       '<a href="https://stephen8n.com">stephen8n</a></nav></header>')
+def bar(version):
+    return ('<div class="lwall" id="lwall" aria-hidden="true"></div>\n<div class="lsheet">\n'
+            + site_bar.bar("../", "emu", f"lo-fm · in the browser · the same firmware the FM-1 runs · {version}", theme="ltheme", h1=True))
 
 HOW = """<section class="lhow">
 <h2>what the controls do</h2>
@@ -95,18 +85,21 @@ JS = """<script>
     r.dataset.theme = dark ? "light" : "dark";
     try { localStorage.setItem(k, r.dataset.theme); } catch (e) {}
   });
-  /* the wall: tiles of the eight shots down the sides, as on the front page (still here: the panel is the thing to watch) */
-  var wall = document.getElementById("lwall"), S = ["bleak", "flakes", "snowman", "window", "pond", "sleigh", "walk", "night"], n = 0;
+  /* the wall: every record's cover down the sides, as on the front page (still here: the panel is the thing to watch) */
+  var wall = document.getElementById("lwall"), S = [], n = 0;
   function fill() {
-    var want = (Math.ceil(innerWidth / 96) + 3) * (Math.ceil(innerHeight / 96) + 1);
-    for (; n < want; n++) { var e = document.createElement("i"); e.style.backgroundImage = "url(../img/" + S[Math.random() * 8 | 0] + ".png)"; wall.appendChild(e); }
+    var want = S.length ? (Math.ceil(innerWidth / 96) + 3) * (Math.ceil(innerHeight / 96) + 1) : 0;
+    for (; n < want; n++) { var e = document.createElement("i"); e.style.backgroundImage = "url(../store/cover/" + S[Math.random() * S.length | 0] + ".png)"; wall.appendChild(e); }
   }
-  fill(); addEventListener("resize", fill);
+  fetch("../store/records.json").then(function (r) { return r.json(); }).then(function (j) {
+    j.packs.forEach(function (p) { p.records.forEach(function (r) { S.push(r.id); }); }); fill();
+  }).catch(function () {});
+  addEventListener("resize", fill);
 })();
 </script>"""
 
 
-def main(path):
+def main(path, version):
     p = Path(path)
     h = p.read_text(encoding="utf-8")
     head = "<header>\n  <h1>lofm</h1>\n</header>"
@@ -115,12 +108,12 @@ def main(path):
     if h.count("</head>") != 1 or h.count(head) != 1 or h.count("</main>") != 1:
         raise SystemExit("the emulator's page has changed shape: tools/dress_emu.py no longer fits it")
     h = h.replace("<title>lofm in the browser</title>", "<title>Lo-FM in the browser</title>")
-    h = h.replace("</head>", f'<link rel="icon" type="image/svg+xml" href="../mark.svg">\n{FONTS}\n{CSS}\n</head>')
-    h = h.replace(head, BAR)
+    h = h.replace("</head>", f'<link rel="icon" type="image/svg+xml" href="../mark.svg">\n{site_bar.links("../")}\n{FONTS}\n{CSS}\n</head>')
+    h = h.replace(head, bar(version))
     h = h.replace("</main>", "</main>\n" + HOW + JS, 1)
     p.write_text(h, encoding="utf-8")
     print(f"dressed {p}")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "site/emu/index.html")
+    main(sys.argv[1] if len(sys.argv) > 1 else "site/emu/index.html", sys.argv[2] if len(sys.argv) > 2 else "0.3.0")
