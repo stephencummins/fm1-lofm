@@ -9,7 +9,8 @@ What becomes what:
   the section before the loop      Intro A (as many bars as it has, 8 at most)
   each different beat in the loop  Main A, B, C, D (one bar, round and round), and a Fill In that is the same bar
   the first of those, struck once  Ending A
-A section with nobody in it but the tune, the bells or the other keyboard is left out.
+A section with nobody in it but the tune, the bells or the other keyboard is left out, and a record that is
+all such sections has no style.
 
 The file's layout (a MIDI file, then a CASM section that says how each channel follows the chord) is not
 published by Yamaha: this follows what JJazzLab's reader (YamJJazz, CASMDataReader.java) expects of it. Not yet
@@ -30,6 +31,10 @@ KIT = {"sticks": 0, "brushes": 40}                      # XG's Standard Kit and 
 # the drums' notes, as core/lofm.c's drum_note gives them over MIDI
 KICK, RIM, SNARE, HAT, FOOT, OPEN, RIDE, SHAKER, SLEIGH = 36, 37, 38, 42, 44, 46, 51, 70, 83
 STYLE_PARTS = track.PARTS["keys"] | track.PARTS["bass"] | track.PARTS["drums"]
+
+
+class NoStyle(track.Bad):
+    """a record with nothing a style holds: its loop has no keys' chords, no bass and no drums"""
 
 
 def vlq(n):
@@ -123,7 +128,7 @@ def plan(t, secs, loop):
         elif key not in mains and len(mains) < 4:
             mains.append(key)
     if not mains:
-        raise track.Bad("nothing in the loop for a style: no keys, bass or drums")
+        raise NoStyle("nothing in the loop for a style: no keys, bass or drums")
     for k, key in enumerate(mains):
         out.append((f"Main {'ABCD'[k]}", 1, bar_of(t, *key)))
     for k, key in enumerate(mains):
@@ -224,7 +229,11 @@ def main():
             t, _beats, secs, loop = track.build(f)
             if t["record"]:
                 continue
-            data, parts = style(t, secs, loop)
+            try:
+                data, parts = style(t, secs, loop)
+            except NoStyle as e:                            # (a tune and its other keyboard alone: Fur Elise)
+                lines.append(f"  {os.path.basename(f):26} {t['name']:26} no style: {e}")
+                continue
             made.append((os.path.splitext(os.path.basename(f))[0] + ".sty", data))
             lines.append(f"  {made[-1][0]:26} {t['name']:26} {len(data):5} bytes: {', '.join(p[0] for p in parts)}")
     except track.Bad as e:

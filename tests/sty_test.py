@@ -45,7 +45,11 @@ def read(data):
 
 def check(path):
     t, _beats, secs, loop = track.build(path)
-    data, parts = sty.style(t, secs, loop)
+    try:
+        data, parts = sty.style(t, secs, loop)
+    except sty.NoStyle:                                 # nothing in its loop that a style holds: rightly none made
+        assert not any(s["parts"] & sty.STYLE_PARTS and sty.bar_of(t, s["beat"], s["parts"] & sty.STYLE_PARTS) for s, *_ in secs[loop:])
+        return 0
     tpq, ev, casm = read(data)
     bar = t["bar"] * tpq // 4
     marks = [(tick, e[3:].decode()) for tick, e in ev if e[:2] == b"\xff\x06"]
