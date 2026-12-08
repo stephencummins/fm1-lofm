@@ -94,7 +94,7 @@ static void music_out(uint32_t t0)       /* what the music just played: into the
 }
 static const uint8_t WHITE[16] = PLAT_WHITE_KEYS, BLACK[11] = PLAT_BLACK_KEYS;
 static const char *const MOVE[LF_MOVES] = {"TAPE STOP", "HALF SPEED", "BACKWARDS", "STUTTER", "NO DRUMS", "NO BASS",
-                                           "KEYS ALONE", "COWBELL", "SKIP", "SPIN BACK", "MORE COWBELL"};
+                                           "KEYS ALONE", "COWBELL", "SKIP", "PHASER", "MORE COWBELL"};
 
 /* ------------------------------------------------------------------ music --- */
 static int32_t playing = -1;             /* the interrupt's: the record on the turntable, -1 none */

@@ -37,7 +37,7 @@ effect 6 = NO BASS, cc 35
 effect 7 = KEYS ALONE, cc 36
 effect 8 = COWBELL, cc 37
 effect 9 = SKIP, cc 38
-effect 10 = SPIN BACK, cc 39
+effect 10 = PHASER, cc 39
 
 # Notes 53-79 on this channel are Lo-FM's own 27 keys: the 16 white ones play the last two bars as 16 slices.
 # Lo-FM sends no notes, so the landscape paints nothing from it.
