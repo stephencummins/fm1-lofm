@@ -23,8 +23,9 @@ import track                                            # the tracks' own reader
 ROOT = track.ROOT
 TPQ, STEP = 480, 120                                    # ticks a quarter note; a step is a sixteenth
 CH_DRUMS, CH_BASS, CH_KEYS = 9, 10, 11                  # a style's own channels: 10 the rhythm, 11 the bass, 12 the first chord part
-VOICE = {"piano": 0, "ep": 4, "organ": 20, "guitar": 24}   # General MIDI programs: a grand, an electric piano, a reed organ, nylon strings
-BASS_VOICE = 32                                         # an upright
+# General MIDI programs: a grand, an electric piano, a reed organ, nylon strings, a vibraphone, a string ensemble, a celesta
+VOICE = {"piano": 0, "ep": 4, "organ": 20, "guitar": 24, "vibes": 11, "strings": 48, "celesta": 8}
+BASS_VOICE = {"pluck": 32, "upright": 32}               # both an upright there: lofm's plucked string is made after one
 KIT = {"sticks": 0, "brushes": 40}                      # XG's Standard Kit and its Brush Kit (bank 127)
 # the drums' notes, as core/lofm.c's drum_note gives them over MIDI
 KICK, RIM, SNARE, HAT, FOOT, OPEN, RIDE, SHAKER, SLEIGH = 36, 37, 38, 42, 44, 46, 51, 70, 83
@@ -81,6 +82,8 @@ def bar_of(t, beat, parts, struck=False):
             c = b["hat"][s]
             if c == "R":
                 hit(RIDE, 0.36)
+            elif c == "r":
+                hit(RIDE, 0.19)
             elif c == "o":
                 hit(OPEN, 0.3)
             elif c != ".":
@@ -161,7 +164,7 @@ def style(t, secs, loop):
         ev.append((0, 2 + i, e))
     # the drums' level on this record (dB) is their volume here: a controller's 40 log10(v / 127) dB
     for ch, msb, prog, vol in ((CH_DRUMS, 127, KIT[t["kit"]], min(127, int(round(100 * 10 ** (t["drums"] / 40))))),
-                               (CH_BASS, 0, BASS_VOICE, 100), (CH_KEYS, 0, VOICE[t["keys"]], 100)):
+                               (CH_BASS, 0, BASS_VOICE[t["bass"]], 100), (CH_KEYS, 0, VOICE[t["keys"]], 100)):
         ev.append((0, 20 + ch, bytes([0xB0 | ch, 0, msb, 0xB0 | ch, 32, 0, 0xC0 | ch, prog,
                                       0xB0 | ch, 7, vol, 0xB0 | ch, 10, 64, 0xB0 | ch, 91, 40])))
     at = bar                                            # the first bar is the set-up's; the sections follow, a bar line each

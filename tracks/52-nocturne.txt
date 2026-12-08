@@ -1,0 +1,41 @@
+# Nocturne in E flat (Op. 9 No. 2): Frederic Chopin, 1832. The tune of his first four bars, with its little run
+# at the end of the fourth, and the harmony under it, follow the Mutopia Project's edition (mutopiaproject.org,
+# ChopinFF/O9/chopin_nocturne_op9_n2; the typesetting is CC BY-SA 3.0, the music long out of copyright), in E flat
+# as he wrote it. His bar is twelve quavers: here a quaver is two steps, so one of his bars is two of these, the
+# bass on each beat and the chord twice after it, as his left hand has them. Then his leap up of a sixth is played
+# with, a step higher each time, the glockenspiel answering. Lofi drums under it, behind the record.
+name    NOCTURNE IN E FLAT
+credit  Frederic Chopin, 1832
+shot    cover
+bar     12
+tempo   42
+swing   50
+kit     sticks
+drums   -5
+keys    piano
+bass    upright
+voice   55
+loop    head
+
+beat night
+  kick  4.........2.
+  snare ......r.....
+  hat   2.1.1.2.1.1.
+  comp  ..3.3...3.3.
+  bass  R.....R.....
+
+section in beat night parts keys bass tune
+  chords Eb | Eb
+  tune   -:12 | -:10 Bb4:2@6
+
+section head beat night parts keys tune bass drums
+  chords Eb Bdim7/Eb | Eb Eb/D | C7 | Edim7/F Fm | Bb7 G7/B | Cm Adim7 | Bb7sus4 Bb7 | Eb
+  tune   G5:8@7 F5:2@6 G5:2@6 | F5:6@7 Eb5:4@7 Bb4:2@6 | G5:4@7 C5:2@6 C6:4@7 G5:2@6 | Bb5:6@7 Ab5:4@7 G5:2@6
+  tune   F5:6@7 G5:4@7 D5:2@6 | Eb5:6@7 C5:6@7 | Bb4:2@6 D6:2@7 C6:2@7 Bb5:1@6 Ab5:1@6 G5:1@6 Ab5:1@6 C5:1@6 D5:1@6 | Eb5:6@7 -:4 Bb4:2@6
+
+section play beat night parts keys tune bass drums bells
+  chords Eb | Cm | Fm | Bb7 | Eb | Ab | Bb7sus4 Bb7 | Eb
+  tune   G5:8@7 F5:2@6 G5:2@6 | Eb5:6@7 C5:4@6 C5:2@6 | Ab5:8@7 G5:2@6 Ab5:2@6 | F5:6@7 D5:4@6 Bb4:2@6
+  tune   G5:4@7 Bb5:2@6 Eb6:4@7 Bb5:2@6 | C6:6@7 Ab5:4@6 F5:2@6 | G5:2@6 F5:2@6 Eb5:2@6 F5:1@6 G5:1@6 F5:1@6 Eb5:1@6 D5:2@6 | Eb5:10@7 Bb4:2@6
+  bells  -:12 | -:8 G6:2@3 Eb6:2@3 | -:12 | -:8 F6:2@3 D6:2@3
+  bells  -:12 | -:6 Eb6:2@3 C6:4@4 | -:12 | -:2 Bb5:2@3 Eb6:2@3 G6:4@4 -:2

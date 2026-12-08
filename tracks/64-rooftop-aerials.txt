@@ -1,0 +1,43 @@
+# Rooftop Aerials: a tune of Lo-FM's own. Four on the floor, a small organ on the off beats, and a muted trumpet
+# with a riff it will not let go of. G minor.
+name    ROOFTOP AERIALS
+credit  Lo-FM
+shot    cover
+bar     16
+tempo   100
+swing   56
+kit     sticks
+drums   -6
+keys    organ
+lead    trumpet
+bass    upright
+loop    groove
+
+beat count
+  kick   6...6...6...6...
+  hat    ..4...4...4...4.
+  comp   ..5..5....5..5..
+
+beat main
+  kick   6...6...6...6...
+  snare  ....r.......r...
+  hat    ..4...4...4...4.
+  shaker 2.2.2.2.2.2.2.2.
+  comp   ..5..5....5..5..
+  bass   R..5..R...R..o.a
+
+section in beat count parts keys drums
+  chords Gm9 | % | Ebmaj9 | %
+
+section groove beat main parts keys bass drums
+  chords Gm9 | % | Ebmaj9 | %
+
+section head beat main parts keys bass drums tune
+  chords Gm9 | % | Ebmaj9 | % | Cm9 | D7#9 | Gm9 | %
+  tune   -:4 D5:2 F5:2 A5:4 G5:4 | -:4 D5:2 F5:2 Bb5:4 A5:4 | G5:6 F5:2 D5:8 | -:8 Bb4:2 D5:2 F5:4
+  tune   Eb5:6 D5:2 C5:4 G4:4 | F#4:4 A4:4 C5:4 F5:4 | D5:8 -:8 | -:16
+
+section play like head parts all
+  tune   G5:2 -:2 G5:2 F5:2 D5:4 -:4 | G5:2 -:2 G5:2 F5:2 A5:4 -:4 | G5:2 -:2 G5:2 F5:2 D5:4 Bb4:4 | D5:8 -:8
+  tune   C5:2 -:2 C5:2 D5:2 Eb5:4 G5:4 | F#5:4 D5:4 C5:4 A4:4 | G4:2 Bb4:2 D5:4 G5:8 | -:16
+  arp    -:16 | -:16 | -:16 | -:8 F5:2@4 G5:2@4 Bb5:4@4 | -:16 | -:16 | -:16 | D6:2@4 Bb5:2@4 A5:4@4 G5:8@4

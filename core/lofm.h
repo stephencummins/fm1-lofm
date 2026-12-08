@@ -2,7 +2,8 @@
 /* LoFM-1's sound: a band plays a track, the keys and bells go onto "the record" (wow, flutter, crackle, a narrow
    band, 8 bits at a third of the rate), and quiet drums and a bass play over it, the record dipping on each kick.
    No hardware in here: the firmware (app/) and the simulator's renderer (port/host/render.c) both call it.
-   The tracks are written in tracks/NAME.txt and made into core/lf_tracks.c by tools/track.py. */
+   The records are written in tracks/NAME.txt. tools/track.py makes each into a record's file for the record store
+   (lf_rec.h), and the few the firmware carries into core/lf_tracks.c. */
 #ifndef LOFM_H
 #define LOFM_H
 #include <stdint.h>
@@ -42,9 +43,13 @@ typedef struct {
     const LfSection *section;
     const LfSmp *rec; uint8_t rec_bars, shot;  /* a recording that is the record itself, started again every rec_bars bars (NULL: none); shot: the picture (lf_scene.h) */
     float drums;                         /* the drums' level on this record: 1 as they are, 0.355 is 9 dB down */
+    uint8_t bass, lead;                  /* LF_BASS_*: who plays the bass's line; LF_LEAD_*: who plays the tune */
 } LfTrack;
 enum { LF_KIT_STICKS, LF_KIT_BRUSHES };
-enum { LF_KEYS_PIANO, LF_KEYS_EP, LF_KEYS_ORGAN, LF_KEYS_GUITAR };   /* the upright piano; an electric piano; a small organ, for a hymn; a guitar with nylon strings */
+enum { LF_KEYS_PIANO, LF_KEYS_EP, LF_KEYS_ORGAN, LF_KEYS_GUITAR,     /* the upright piano; an electric piano; a small organ, for a hymn; a guitar with nylon strings */
+       LF_KEYS_VIBES, LF_KEYS_STRINGS, LF_KEYS_CELESTA, LF_KEYS_N }; /* a vibraphone, soft mallets; strings on tape, as a tape keyboard plays them; a celesta */
+enum { LF_BASS_PLUCK, LF_BASS_UPRIGHT, LF_BASS_N };                  /* the plucked string the engine makes; a double bass, recorded */
+enum { LF_LEAD_KEYS, LF_LEAD_TRUMPET, LF_LEAD_VIBES, LF_LEAD_SAX, LF_LEAD_N };    /* the tune on the keys; on a trumpet with a Harmon mute; on the vibraphone; on a saxophone */
 
 enum { LF_FILTER, LF_WOBBLE, LF_DUST, LF_CHOP, LF_KNOBS };   /* FILTER -1 low pass .. 0 off .. 1 high pass; the rest 0..1 */
 enum { LF_P_KEYS = 1, LF_P_BASS = 2, LF_P_DRUMS = 4, LF_P_TUNE = 8, LF_P_BELLS = 16, LF_P_ARP = 32, LF_P_ALL = 63 };   /* (a recording, LfTrack.rec, is no part: it always plays) */
@@ -61,13 +66,15 @@ void lf_render(float *lr, int n);               /* n frames, left and right in t
    A slice is a pair of steps: 16 of them in two bars of four (12 in two bars of three: keys 12..15 are 0..3 again). */
 enum { LF_M_STOP, LF_M_HALF, LF_M_REVERSE, LF_M_STUTTER,      /* held: the tape stops; half speed; backwards; the last step over and over */
        LF_M_NODRUMS, LF_M_NOBASS, LF_M_ALONE,                 /* held: the drums out; the bass out; the keys alone */
-       LF_M_SLEIGH, LF_M_SKIP, LF_M_SPINBACK,                 /* struck: sleigh bells; the needle skips; a spin back */
+       LF_M_COWBELL, LF_M_SKIP, LF_M_SPINBACK,                /* struck: a cowbell; the needle skips; a spin back */
+       LF_M_MORE,                                             /* struck: more cowbell, a good deal louder */
        LF_MOVES };
 void lf_slice(int k, int down);                 /* a white key, 0..15: its slice, for as long as it is held; several, in turn */
 void lf_move(int move, int down);
 int lf_bar(void);                               /* bars played since lf_play (-1 before the first) */
 int lf_section(void);                           /* the section playing */
 int lf_slot(void);                              /* the slice heard: 0 .. steps-1 over two bars (-1 before the first) */
+int lf_chops(int *at);                          /* how often CHOP has put something else in a slice's place since lf_play; at: the last such place */
 float lf_kick(void);                            /* 1 at a kick, falling */
 float lf_beat(void);                            /* where the music HEARD is, in beats from the start: it goes back with a slice
                                                    played again, backwards with the record, and stops with the tape */
@@ -89,6 +96,7 @@ int lf_midi(LfMidi *m);                         /* the next message; 0: no more 
 void lf_quiet(void);                            /* the needle lifts: every note off, the clock stopped; nothing more till lf_play */
 int lf_sounding(void);                          /* the notes on and not yet off */
 
-extern const LfTrack *const lf_tracks[];        /* lf_tracks.c */
+extern const LfTrack *const lf_tracks[];        /* lf_tracks.c: the records the firmware carries (tracks/builtin.list) */
+extern const uint8_t *const lf_covers[];        /* and each one's cover, as a record's file keeps it (lf_rec.h): 0, none */
 extern const int lf_ntracks;
 #endif

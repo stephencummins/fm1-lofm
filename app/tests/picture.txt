@@ -1,9 +1,35 @@
-# the picture: each record's shot, at rest and playing, saved to look at (app/build/host/*.png)
+# the picture: the record's cover on the television, at rest and playing, saved to look at (app/build/host/*.png)
+# first the record the firmware comes with, an FM-1 with nothing from the store
+wait 600
+expect records 0
+expect tracks 1
+expect cover 1
+shot picture-welcome.png
+wait 13000
+expect tip -1
+shot picture-starter.png
+tap PLAY
+wait 6000
+expect playing 1
+shot picture-starter-playing.png
+tap PLAY
+# the crate filled as the record store fills it: SNOW GNOMES' ten records, a slot each (build/records, tools/track.py)
+data build/records/01-midwinter.lfr 0x97000
+data build/records/02-snowflake-lucy.lfr 0x99000
+data build/records/03-snow-mans-sky.lfr 0x9B000
+data build/records/04-xmas-mince-pie.lfr 0x9D000
+data build/records/05-slow-bells.lfr 0x9F000
+data build/records/06-silvery-bells.lfr 0xA1000
+data build/records/07-o-come.lfr 0xA3000
+data build/records/08-o-holy-night.lfr 0xA5000
+data build/records/90-ice-jazz.lfr 0xA7000
+data build/records/91-tree-twinkle.lfr 0xA9000
+reboot
 wait 600
 shot picture-welcome.png
 wait 13000
 expect tip -1
-expect shot 9
+expect cover 1
 shot picture-rest.png
 tap PLAY
 wait 9000
@@ -16,34 +42,34 @@ wait 1200
 shot picture-bleak-worn.png
 turn K2 -12
 turn K3 -12
-# every record has its own shot: flakes, snowman, window, pond, sleigh, walk, lot
+# every record has its own cover
 turn PRESET 1
 wait 5000
-expect shot 4
+expect cover 1
 shot picture-flakes.png
 turn PRESET 1
 wait 5000
-expect shot 6
+expect cover 1
 shot picture-snowman.png
 turn PRESET 1
 wait 5000
-expect shot 5
+expect cover 1
 shot picture-window.png
 turn PRESET 1
 wait 5000
-expect shot 1
+expect cover 1
 shot picture-pond.png
 turn ALGO 3
 wait 300
 shot picture-pond-tip.png
 turn PRESET 1
 wait 5000
-expect shot 7
+expect cover 1
 shot picture-sleigh.png
 # FILTER right of the middle: frost; a key held and the drums out
 turn PRESET 1
 wait 5000
-expect shot 3
+expect cover 1
 turn K1 12
 key w3 down
 key b4 down
@@ -54,21 +80,36 @@ key b4 up
 turn K1 -12
 turn PRESET 1
 wait 5000
-expect shot 8
+expect cover 1
 shot picture-night.png
-# FILTER left of the middle: fog (Ice Jazz keeps the tree lot)
+# FILTER left of the middle: fog
 turn PRESET 1
 wait 5000
-expect shot 2
+expect cover 1
 shot picture-lot.png
 turn K1 -14
 wait 600
 shot picture-lot-fog.png
 turn K1 14
-# and the last record has the little tree
+# and the last record
 turn PRESET 1
 wait 5000
-expect shot 0
+expect cover 1
 shot picture-tree.png
+# a record that has no cover: the plain sleeve, the record showing in its window
+midi FC
+data build/records-test/no-cover.lfr 0x97000
+reboot
+wait 13000
+expect records 10
+midi C0 00
+wait 300
+expect track 0
+expect cover 0
+shot picture-plain-sleeve.png
+midi FA
+wait 3000
+expect playing 1
+shot picture-plain-sleeve-playing.png
 # no strip was drawn over while the FM-1 would still have been sending it (nor a tip's)
 expect torn 0

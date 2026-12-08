@@ -1,0 +1,11 @@
+# Lo-FM's upright bass: which recordings of D. Smolken's double bass (CC0 1.0) become which note. A double bass
+# played with the fingers by Drogomir Smolken, at a middling loudness (the "m" files; "a" is the first of four takes).
+# https://github.com/sfzinstruments/dsmolken.double-bass at c2985eb647109d2a8f30a70071e3e163339d7396
+# Its file names are the notes sounded (d2 is MIDI 38; measured).
+# name | rate | secs | root | file
+upright_27 | 8000 | 1.4 | 27 | pizz/pizz_eb1_ma.wav
+upright_31 | 8000 | 1.4 | 31 | pizz/pizz_g1_ma.wav
+upright_34 | 8000 | 1.3 | 34 | pizz/pizz_bb1_ma.wav
+upright_38 | 8000 | 1.3 | 38 | pizz/pizz_d2_ma.wav
+upright_41 | 8000 | 1.2 | 41 | pizz/pizz_f2_ma.wav
+upright_48 | 8000 | 1.1 | 48 | pizz/pizz_c3_ma.wav

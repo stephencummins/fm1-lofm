@@ -14,3 +14,17 @@ piano_81 | 12000 | 1.1 | 81 | Chordophones/Zithers/Upright Piano, Knight/Sustain
 glock    | 16000 | 1.0 | 96 | Idiophones/Struck Idiophones/Glockenspiel/glock_soft_C6_01.wav
 sleigh   | 22050 | 0.35 | 0 | Idiophones/Struck Idiophones/Sleigh Bells/Sleighbells_Hit_rr1_Mid.wav
 shaker   | 22050 | 0.16 | 0 | Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerLowFaster_Down_rr1.wav
+cowbell  | 22050 | 0.30 | 0 | Idiophones/Struck Idiophones/Cowbells/Cowbell1_Muted_v3_rr1_Mid.wav
+# The vibraphone, soft mallets: its file names also run an octave low (A2 sounds MIDI 57).
+vibes_57 | 11025 | 1.8 | 57 | Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_A2_v2_rr1_Main.wav
+vibes_64 | 11025 | 1.8 | 64 | Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_E3_v2_rr1_Main.wav
+vibes_71 | 11025 | 1.8 | 71 | Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_B3_v2_rr1_Main.wav
+vibes_77 | 11025 | 1.7 | 77 | Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_F4_v2_rr1_Main.wav
+vibes_84 | 11025 | 1.5 | 84 | Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_C5_v2_rr1_Main.wav
+# The saxophone: a saxello (a curved soprano), held without vibrato (the player's own is put on in lofm.c), by Brett
+# for that library. Its file names run an octave low too (A#2 sounds MIDI 58). Reedy, so it is treated as the
+# trumpet is: 16 kHz, little kept above 4.2 kHz.
+sax_58 | 16000 | 1.4 | 58 | Aerophones/Reed Aerophones/Saxello/Non-Vibrato/BrettSaxello_SusNV_MainSpirit_A#2_vl3_rr1.wav | 4200
+sax_66 | 16000 | 1.4 | 66 | Aerophones/Reed Aerophones/Saxello/Non-Vibrato/BrettSaxello_SusNV_MainSpirit_F#3_vl3_rr1.wav | 4200
+sax_74 | 16000 | 1.4 | 74 | Aerophones/Reed Aerophones/Saxello/Non-Vibrato/BrettSaxello_SusNV_MainSpirit_D4_vl3_rr1.wav | 4200
+sax_82 | 16000 | 1.3 | 82 | Aerophones/Reed Aerophones/Saxello/Non-Vibrato/BrettSaxello_SusNV_MainSpirit_A#4_vl3_rr1.wav | 4200

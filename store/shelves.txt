@@ -1,0 +1,51 @@
+# The record store's shelves: a pack, a line about it, then its records (tracks/NAME.txt) in the order they stand
+# in the crate. tools/store.py makes the store's files from this.
+pack   SNOW GNOMES
+about  Ten records for the snow: carols, bells, an upright piano and a nylon guitar.
+01-midwinter
+02-snowflake-lucy
+03-snow-mans-sky
+04-xmas-mince-pie
+05-slow-bells
+06-silvery-bells
+07-o-come
+08-o-holy-night
+90-ice-jazz
+91-tree-twinkle
+
+pack   KEY OF KEYS
+about  Thirteen records for the piano: Debussy, Satie, Chopin, Beethoven, Bach and Pachelbel, each tune played with, softly, over lofi drums.
+40-clair-de-lune
+41-gymnopedie
+42-gnossienne
+43-waltz
+44-flaxen-hair
+45-moonlight
+46-fur-elise
+47-prelude-e-minor
+48-gnossienne-3
+49-gymnopedie-3
+50-prelude-in-c
+51-canon-in-d
+52-nocturne
+
+pack   ELECTROJAZZ
+about  Ten records for late at night: an electric piano, a vibraphone, a muted trumpet and an upright bass, over a quiet beat. Then four of electroswing to wake the room up: four on the floor, a striding piano and a saxophone. All Lo-FM's own tunes.
+60-night-bus
+61-acid-rain
+62-blue-circuit
+63-late-train-home
+64-rooftop-aerials
+65-slow-dial
+66-corner-table
+67-tape-head
+68-after-hours
+69-last-orders
+70-gin-fizz
+71-spats
+72-penny-arcade
+73-shoeshine
+
+pack   LO-FM
+about  The record every Lo-FM comes with. Here so it can sit among the others on your list.
+00-first-pressing

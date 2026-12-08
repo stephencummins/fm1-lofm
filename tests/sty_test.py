@@ -83,6 +83,7 @@ def check(path):
         chans.append(c[0])
         body = body[35:]
     assert chans == [9, 10, 11]
+    assert set(track.KEYS) == set(sty.VOICE) and set(track.BASS) == set(sty.BASS_VOICE), "a voice the tracks may ask for has no program"
     return len(marks)
 
 

@@ -1,0 +1,62 @@
+# Shoeshine: a tune of Lo-FM's own. The quickest of the electroswing four, in F. The saxophone plays the Charleston
+# (a note on one, another just before three) and leaves the rest of the bar to an electric piano, which answers.
+name    SHOESHINE
+credit  Lo-FM
+shot    cover
+bar     16
+tempo   144
+swing   66 eighths
+kit     sticks
+drums   -2
+keys    piano
+lead    sax
+bass    upright
+loop    head
+
+beat count
+  kick   8.....7.........
+  hat    2.6.2.6.2.6.2.6.
+  comp   6.....6.........
+
+beat main
+  kick   8.....7...5.....
+  snare  ....6.......6..3
+  hat    2.6.2.6.2.6.2.6.
+  comp   6.....6.........
+  bass   R...5...o...a...
+
+beat stop
+  kick   8.....8.........
+  foot   ....5.......5...
+  comp   8.....8.........
+  bass   R.....R.........
+
+beat lift
+  kick   8.....7...5...6.
+  snare  ....6.......6.66
+  hat    2.6.2.o.2.6.2.o.
+  shaker 4.2.4.2.4.2.4.2.
+  comp   6.....6...5...5.
+  bass   R...5...o...a...
+
+section in beat count parts keys drums
+  chords F6 | % | D7 | %
+
+section head beat main parts all
+  chords F6 | % | D7 | % | Gm7 | C7 | F6 D7 | Gm7 C7
+  tune   A5:2 -:4 F5:4 -:6 | C5:2 -:4 D5:4 -:2 F5:2 A5:2 | A5:2 -:4 F#5:4 -:6 | C5:2 -:4 D5:4 -:2 F#5:2 A5:2
+  tune   Bb5:2 -:4 G5:4 -:2 F5:2 D5:2 | Bb5:2 -:4 G5:4 -:2 E5:2 C5:2 | A5:2 -:4 F5:2 F#5:2 -:4 D5:2 | G5:2 -:4 Bb5:2 C6:4 -:4
+  arp    -:10 C6:2@5 A5:2@5 F5:2@5 | -:16 | -:10 C6:2@5 A5:2@5 F#5:2@5 | -:16 | -:16 | -:16 | -:16 | -:16
+
+section stop beat stop parts keys bass drums tune bells
+  chords F6 | D7 | Gm7 | C7
+  tune   -:6 C5:2 D5:2 F5:2 A5:4 | -:6 C5:2 D5:2 F#5:2 A5:4 | -:6 D5:2 F5:2 G5:2 Bb5:4 | C6:2 -:4 Bb5:2 G5:2 E5:2 C5:4
+  bells  F6:2 C6:2 -:12 | F#6:2 D6:2 -:12 | G6:2 D6:2 -:12 | -:16
+
+
+section play beat lift parts all
+  chords F6 | % | D7 | % | Gm7 | C7 | F6 D7 | Gm7 C7
+  tune   F5:2 -:4 F5:2 A5:2 -:4 F5:2 | D5:2 -:4 D5:2 F5:2 A5:2 C6:4 | F#5:2 -:4 F#5:2 A5:2 -:4 F#5:2 | D5:2 -:4 D5:2 F#5:2 A5:2 C6:4
+  tune   Bb5:2 -:4 G5:2 F5:2 D5:2 Bb4:4 | Bb5:2 -:4 G5:2 E5:2 C5:2 Bb4:4 | A4:2 C5:2 F5:2 A5:2 F#5:2 D5:2 C5:2 A4:2 | Bb4:2 -:4 D5:2 C5:2 -:6
+  arp    -:10 C6:2@5 -:4 | -:16 | -:10 D6:2@5 -:4 | -:16 | -:16 | -:16 | -:16 | -:16
+

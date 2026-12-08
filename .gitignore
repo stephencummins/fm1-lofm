@@ -2,6 +2,10 @@ build/
 app/build/
 app/web/words/
 core/lf_tracks.c
+app/core_sum.h
 __pycache__/
 .DS_Store
 tracks/private/
+# made by the tests (tools/crate.py, store/test/sync_test.js)
+app/tests/store.txt
+app/tests/store-js.txt

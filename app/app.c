@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* LoFM-1 on the FM-1: a band on a worn record, with clean drums and bass over it (the core, ../core).
+/* Lo-FM on the FM-1: a band on a worn record, with clean drums and bass over it (the core, ../core).
  * PLAY puts the needle down and lifts it; PRESET chooses the record (left alone, the records follow one another); K1 is FILTER (left of the middle a low pass,
  * right a high pass), K2 WOBBLE, K3 DUST, K4 CHOP (the record cut up by itself, more and more); SELECT is the tempo; SAVE keeps the knobs for this record.
  * The sixteen white keys are the last two bars in sixteen slices: one held plays its slice over, several held play in
@@ -30,8 +30,9 @@ static settings_t set;                   /* SAVE: the knobs kept, a record each 
 static int8_t kn[LF_KNOBS];              /* the knobs as they stand */
 static uint8_t set_dirty;                /* turned since they were kept or brought back */
 
-#define TRACK lf_tracks
-#define NTRACKS ((int32_t)lf_ntracks)
+#include "crate.c"                       /* the records the store put on this FM-1 */
+#define TRACK (crate_n ? crate_list : lf_tracks)          /* with none in the crate, the firmware's own */
+#define NTRACKS (crate_n ? crate_n : (int32_t)lf_ntracks)
 static const char *const KNOB[LF_KNOBS] = {"FILTER", "WOBBLE", "DUST", "CHOP"};
 
 static volatile int32_t want;            /* the record asked for (PRESET) */
@@ -48,9 +49,9 @@ static int32_t tempo;                    /* SELECT: -8 .. 8, a fortieth faster o
 static volatile uint32_t touched;        /* plat_ms at the last touch: the main loop's and the interrupt's (MIDI) */
 static volatile uint8_t moved;           /* the interrupt went on to the next record: the main loop says so */
 #define CC0 20u                          /* the knobs over MIDI: CC 20 FILTER (64 the middle), 21 WOBBLE, 22 DUST, 23 CHOP */
-#define CC_MOVE 30u                      /* the moves: CC 30 TAPE STOP .. 39 SPIN BACK (MOVE[]'s order), 64 and over is down */
+#define CC_MOVE 30u                      /* the moves: CC 30 TAPE STOP .. 40 MORE COWBELL (MOVE[]'s order), 64 and over is down */
 /* MIDI in: a program change chooses the record; CC 20-23 turn the knobs; start, continue and stop are PLAY; notes
- * 53-79 are the keys, and CC 30-39 are the ten moves. Out, on channel 1: the same CCs when a knob is turned here
+ * 53-79 are the keys, and CC 30-40 are the eleven moves. Out, on channel 1: the same CCs when a knob is turned here
  * or a record brings its own back, a program change with each record. And the music: its notes on a channel a
  * part (1 the keys, 2 the bass, 3 the bells, 10 the drums) and the clock with start and stop (lofm.h, lf_midi).
  * Those leave on time, not a block at a time: the render gives each the tenth of a millisecond it is due (OUT_LAG
@@ -93,7 +94,7 @@ static void music_out(uint32_t t0)       /* what the music just played: into the
 }
 static const uint8_t WHITE[16] = PLAT_WHITE_KEYS, BLACK[11] = PLAT_BLACK_KEYS;
 static const char *const MOVE[LF_MOVES] = {"TAPE STOP", "HALF SPEED", "BACKWARDS", "STUTTER", "NO DRUMS", "NO BASS",
-                                           "KEYS ALONE", "SLEIGH BELLS", "SKIP", "SPIN BACK"};
+                                           "KEYS ALONE", "COWBELL", "SKIP", "SPIN BACK", "MORE COWBELL"};
 
 /* ------------------------------------------------------------------ music --- */
 static int32_t playing = -1;             /* the interrupt's: the record on the turntable, -1 none */
@@ -135,6 +136,18 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
     w = want;
     if (n > APP_BLOCK)
         n = APP_BLOCK;
+    if (crate_open) {                    /* the store is open: the records are its to write, and nothing here reads one */
+        if (playing >= 0)
+            lf_quiet();
+        playing = -1;
+        was_down = 0;
+        crate_seen = 1;
+        for (i = 0; i < 2u * n; i++)
+            lr[i] = 0;
+        gain_now = 0.0f;
+        music_out(t0);
+        return;
+    }
     lf_once(!(hands | midi_hands) && plat_ms() - touched >= ALONE_MS);
     if (needle && was_down && w == playing && lf_ended() >= RUNOUT) {   /* run out: the next record, by itself */
         w = (w + 1) % NTRACKS;
@@ -178,6 +191,18 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 }
 
 void app_panic(void) { silent = 1; }
+
+static void say_on_screen(const char *a, int32_t knob);
+static void crate_close(void)            /* the store closes: the records counted again, the first on the turntable */
+{
+    crate_scan();
+    needle = 0;
+    want = 0;
+    crate_slot = -1;
+    crate_seen = 0;
+    crate_open = 0;
+}
+int app_sysex(const uint8_t *p, uint32_t n) { return crate_sysex(p, n); }
 
 /* --------------------------------------------------------------- settings --- */
 static void knobs_set(void)
@@ -274,6 +299,7 @@ static void settings_load(void)
 void app_init(void)
 {
     lf_init(44100.0f, 1);
+    crate_scan();
     settings_load();
 }
 
@@ -287,6 +313,42 @@ static uint16_t strips[2][240u * STRIP] PLAT_POOL;
 static uint16_t *strip = strips[0];
 static LfView view;
 static uint32_t view_ms, said_until;     /* said_until: the words stay till then (plat_ms) */
+
+/* CHOP on the picture: each time the chopper cuts in (lf_chops), a slash across the cover, diagonal, the far side slid
+   along it; it stays open a third of a second and closes in the next half. Four at once at most: with CHOP right up the picture is never whole */
+static struct { float a; uint8_t dir; int8_t sign; int16_t px, py; } cuts[4];
+static int chops_seen;
+static void cuts_step(float dt, int on, int slots)
+{
+    static const int16_t DIR[6][2] = {{210, 147}, {181, 181}, {147, 210}, {-210, 147}, {-181, 181}, {-147, 210}};   /* along the cut, a unit times 256: 35, 45 and 55 degrees, and their mirror images */
+    int at = 0, n = lf_chops(&at), k, w = 0;
+    if (!on)
+        for (k = 0; k < 4; k++) cuts[k].a = 0.0f;
+    else if (n > chops_seen) {
+        uint32_t h = (uint32_t)n * 2654435761u;
+        h ^= h >> 15; h *= 2246822519u; h ^= h >> 13;
+        for (k = 1; k < 4; k++) if (cuts[k].a < cuts[w].a) w = k;      /* the one most nearly closed makes way */
+        cuts[w].a = 1.0f; cuts[w].dir = (uint8_t)(h % 6u); cuts[w].sign = h >> 8 & 1u ? 1 : -1;
+        cuts[w].px = (int16_t)(30 + at * 180 / (slots > 0 ? slots : 16));   /* across the picture as the slice is across the two bars */
+        cuts[w].py = (int16_t)(60 + (h >> 12) % 120u);
+    }
+    chops_seen = n;
+    view.slashes = 0;
+    for (k = 0; k < 4; k++) {
+        float a = cuts[k].a > 0.6f ? 1.0f : cuts[k].a * (1.0f / 0.6f), vx, vy;    /* open for a third of a second, then closing */
+        int d = cuts[k].dir, ax = -DIR[d][1], ay = DIR[d][0];           /* across the cut */
+        if (cuts[k].a <= 0.0f) { cuts[k].a = 0.0f; continue; }
+        a = a * a * (3.0f - 2.0f * a);
+        vx = ((float)(DIR[d][0] * 13 * cuts[k].sign + ax * 2)) * a * (1.0f / 256.0f);
+        vy = ((float)(DIR[d][1] * 13 * cuts[k].sign + ay * 2)) * a * (1.0f / 256.0f);
+        view.slash[view.slashes].ax = (int16_t)ax; view.slash[view.slashes].ay = (int16_t)ay;
+        view.slash[view.slashes].c = (int32_t)ax * cuts[k].px + (int32_t)ay * cuts[k].py;
+        view.slash[view.slashes].sx = (int16_t)(vx + (vx < 0.0f ? -0.5f : 0.5f)); view.slash[view.slashes].sy = (int16_t)(vy + (vy < 0.0f ? -0.5f : 0.5f));
+        view.slash[view.slashes].gap = (int32_t)(2.0f * 256.0f * a);
+        view.slashes++;
+        cuts[k].a -= dt * (1.0f / 0.9f);
+    }
+}
 static int32_t said_knob = -1;
 static char said[28];
 
@@ -296,10 +358,11 @@ static char said[28];
 typedef struct { const char *say, *head, *line[TIP_LINES]; uint8_t at[TIP_LINES + 1]; } Tip;   /* at: for the heading and each line, the control it means (AT_*), or 0 */
 enum { AT_SELECT = 1, AT_PRESET, AT_KNOBS, AT_BUTTONS, AT_KEYS };    /* where a control is, seen from the screen: an arrow points at it */
 static const Tip TIPS[] = {
-    {"WELCOME", "WELCOME TO LOFM-1", {"PLAY starts", "and stops.", "MASTER is", "the volume.", "Turn ALGORITHM", "for more tips."}, {0, AT_BUTTONS, 0, AT_SELECT, 0, AT_PRESET}},
-    {"TIP RECORDS", "THE RECORDS", {"Turn PRESETS for", "the next record.", "Each has a tune", "and a picture", "of its own."}, {0, AT_PRESET}},
+    {"WELCOME", "WELCOME TO LO-FM", {"PLAY starts", "and stops.", "MASTER is", "the volume.", "Turn ALGORITHM", "for more tips."}, {0, AT_BUTTONS, 0, AT_SELECT, 0, AT_PRESET}},
+    {"TIP RECORDS", "THE RECORDS", {"Turn PRESETS for", "the next record.", "Each has a tune", "and a cover", "of its own."}, {0, AT_PRESET}},
+    {"TIP STORE", "THE RECORD STORE", {"More records at", "lofm.stephen8n", ".com: this FM-1", "holds 32 of", "them."}, {0}},
     {"TIP KNOBS", "THE FOUR KNOBS", {"K1 filter", "K2 wobble", "K3 dust", "K4 chop"}, {AT_KNOBS}},
-    {"TIP FILTER", "K1 FILTER", {"Left of the middle", "the sound is", "muffled: fog.", "Right of it,", "thin: frost."}, {AT_KNOBS}},
+    {"TIP FILTER", "K1 FILTER", {"Left of the middle", "sound and picture", "go soft. Right of", "it, thin: only", "the edges left."}, {AT_KNOBS}},
     {"TIP WORN", "WOBBLE AND DUST", {"K2 bends the", "record. K3 snows", "on it. All the", "way down, the", "record is new."}, {AT_KNOBS}},
     {"TIP CHOP", "K4 CHOP", {"Turn it up and", "the record cuts", "itself up, more", "and more."}, {AT_KNOBS}},
     {"TIP WHITE", "THE WHITE KEYS", {"Each is a slice", "of the last two", "bars. Hold one:", "it plays over.", "Hold several:", "they take turns."}, {AT_KEYS}},
@@ -483,7 +546,7 @@ static void look(void)
     view_ms = now;
     if (dt > 0.25f)
         dt = 0.25f;
-    view.shot = t->shot;
+    view.cover = crate_n ? crate_cov[want] : lf_covers[want];        /* the picture is the record's cover */
     view.t += dt;
     if (view.t > 4096.0f)
         view.t -= 4096.0f;
@@ -495,18 +558,16 @@ static void look(void)
     for (k = 0; k < 16u; k++)                /* the keys held: their bulbs */
         if (h >> WHITE[k] & 1u)
             view.held |= 1u << k % t->steps;
-    view.out = ((h >> BLACK[LF_M_NODRUMS] | h >> BLACK[LF_M_ALONE]) & 1u ? 1 : 0) | ((h >> BLACK[LF_M_NOBASS] | h >> BLACK[LF_M_ALONE]) & 1u ? 2 : 0);
     view.stopped += ((h >> BLACK[LF_M_STOP] & 1u ? 1.0f : 0.0f) - view.stopped) * (dt * 6.0f > 1.0f ? 1.0f : dt * 6.0f);
     if (needle && playing == want && bar >= 0) {
         view.beat = lf_beat();               /* the music as it is heard: a slice again, backwards, stopped */
         view.slot = lf_slot();
         view.kick = lf_kick();
-        view.section = lf_section() + lf_loops();
+        cuts_step(dt, 1, t->steps);
     } else {
         view.slot = -1;
         view.kick = 0.0f;
-        if (!needle)
-            view.section = 0;
+        cuts_step(dt, 0, t->steps);
     }
 }
 
@@ -657,6 +718,12 @@ void app_ui_init(void)
 void app_frame(void)
 {
     uint32_t now = plat_ms();
+    if (crate_open && now - crate_at >= CRATE_QUIET_MS)      /* a store that went away */
+        crate_close();
+    if (crate_open) {
+        needle = 0;
+        say_on_screen("RECORD STORE", -1);
+    }
     input();
     if (now - load_at >= 500u) {             /* twice a second: the load, and the most it has been since PLAY */
         uint32_t l = plat_cpu_pct();
@@ -693,10 +760,23 @@ int app_expect(const char *what, int *got)
         *got = lf_bar();
     else if (!strcmp(what, "load"))
         *got = (int)load_peak;
+    else if (!strcmp(what, "records"))
+        *got = crate_n;
+    else if (!strcmp(what, "store"))
+        *got = crate_open;
+    else if (!strcmp(what, "tracks"))
+        *got = NTRACKS;
+    else if (!strcmp(what, "name")) {     /* the record chosen, as its name's number */
+        const char *c = TRACK[want]->name;
+        uint32_t h = 2166136261u;
+        for (; *c; c++)
+            h = (h ^ (uint8_t)*c) * 16777619u;
+        *got = (int)(h & 0x7FFFFFFFu);
+    }
     else if (!strcmp(what, "lasttrack"))
         *got = want == NTRACKS - 1;
-    else if (!strcmp(what, "shot"))
-        *got = view.shot;
+    else if (!strcmp(what, "cover"))      /* the picture: 1 a record's cover, 0 the plain sleeve */
+        *got = view.cover != 0;
     else if (!strcmp(what, "slot"))
         *got = lf_slot();
     else if (!strcmp(what, "hands"))
