@@ -14,29 +14,27 @@ bass    upright
 loop    head
 
 beat count
-  hat    r...r.r.r...r.r.
-  foot   ....5.......5...
+  hat    2...2.2.2...2.2.
   comp   ..6...6...6...6.
 
 beat main
-  kick   5.......4.....3.
-  snare  ....r.....r.r...
-  hat    r...r.r.r...r.r.
-  foot   ....5.......5...
+  hat    2...2.2.2...2.2.
   comp   ..6...6...6...6.
   bass   R...5...o...a...
 
 beat stop
-  kick   7...............
-  snare  r..r..r...r.r...
+  hat    ....2.......2...
+  comp   8...............
+  bass   R...............
+
+# one bar each time round: a small figure on the hat
+beat turn
+  hat    ....2.......2112
   comp   8...............
   bass   R...............
 
 beat lift
-  kick   6...4...6...4.5.
-  snare  ....r.4...r.6.r6
-  hat    r...r.r.r...r.r.
-  foot   ....6.......6...
+  hat    2...2.2.2...2.2.
   comp   ..6.5.6...6.5.6.
   bass   R...5...o...a...
 
@@ -49,9 +47,13 @@ section head beat main parts all
   tune   B4:2 C5:2 D5:2 E5:2 G5:2 E5:2 D5:2 B4:2 | D5:2 E5:2 F#5:2 G#5:2 B5:4 G#5:4 | A5:1 G5:1 F#5:1 E5:1 C#5:2 E5:2 D5:1 E5:1 F#5:1 A5:1 C6:2 A5:2 | G5:4 D5:2 B4:2 G4:4 -:4
 
 section stop beat stop parts keys bass drums tune bells
-  chords G6 | E7 | A7 | D7
-  tune   -:4 G4:1 A4:1 B4:1 D5:1 E5:2 G5:2 B5:4 | -:4 G#4:1 B4:1 D5:1 E5:1 G#5:2 E5:2 D5:4 | -:4 A4:1 C#5:1 E5:1 G5:1 A5:2 C#6:2 A5:4 | C6:2 A5:2 F#5:2 D5:2 C5:2 A4:2 F#4:4
-  bells  G6:2 D6:2 -:12 | G#6:2 E6:2 -:12 | A6:2 E6:2 -:12 | -:16
+  chords G6 | E7 | A7
+  tune   -:4 G4:1 A4:1 B4:1 D5:1 E5:2 G5:2 B5:4 | -:4 G#4:1 B4:1 D5:1 E5:1 G#5:2 E5:2 D5:4 | -:4 A4:1 C#5:1 E5:1 G5:1 A5:2 C#6:2 A5:4
+  bells  G6:2 D6:2 -:12 | G#6:2 E6:2 -:12 | A6:2 E6:2 -:12
+
+section turn beat turn parts keys bass drums tune bells
+  chords D7
+  tune   C6:2 A5:2 F#5:2 D5:2 C5:2 A4:2 F#4:4
 
 
 section play beat lift parts all

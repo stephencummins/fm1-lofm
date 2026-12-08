@@ -17,10 +17,13 @@ beat alone
   comp   5.....4.....
 
 beat main
-  kick   5.........3.
-  snare  ......r.....
   hat    2.1.2.2.1.2.
-  shaker 2..2..2..2..
+  comp   5.....4.....
+  bass   R.....5...a.
+
+# one bar each time round: a small figure on the hat
+beat turn
+  hat    2.1.2.2.1112
   comp   5.....4.....
   bass   R.....5...a.
 
@@ -28,7 +31,10 @@ section in beat alone parts keys
   chords Dmaj9 | Gmaj9 | Dmaj9 | Gmaj9
 
 section groove beat main parts keys bass drums
-  chords Dmaj9 | Gmaj9 | Dmaj9 | Gmaj9
+  chords Dmaj9 | Gmaj9 | Dmaj9
+
+section turn beat turn parts keys bass drums
+  chords Gmaj9
 
 section head beat main parts keys bass drums tune
   chords Dmaj9 | Gmaj9 | Dmaj9 | Gmaj9 | Bm9 | E13 | Em9 | A13
