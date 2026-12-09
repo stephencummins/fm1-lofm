@@ -17,9 +17,7 @@ about  Ten records for the snow: carols, bells, an upright piano and a nylon gui
 
 pack   KEY OF KEYS
 added  2026-12-07
-about  Thirteen records for the piano: Debussy, Satie, Chopin, Beethoven, Bach and Pachelbel, each tune played with, softly, over lofi drums.
-40-clair-de-lune
-41-gymnopedie
+about  Eleven records for the piano: Debussy, Satie, Chopin, Beethoven, Bach and Pachelbel, each tune played with, softly, over lofi drums.
 42-gnossienne
 43-waltz
 44-flaxen-hair
@@ -34,14 +32,10 @@ about  Thirteen records for the piano: Debussy, Satie, Chopin, Beethoven, Bach a
 
 pack   ELECTROJAZZ
 added  2026-12-07
-about  Ten records for late at night: an electric piano, a vibraphone, a muted trumpet and an upright bass, over a quiet beat. Then four of electroswing to wake the room up: four on the floor, a striding piano and a saxophone. And one in five, the ride cymbal swinging three beats and two. All Lo-FM's own tunes.
+about  Six records for late at night: an electric piano, a vibraphone, a muted trumpet and an upright bass, over a quiet beat. Then four of electroswing to wake the room up: four on the floor, a striding piano and a saxophone. And one in five, the ride cymbal swinging three beats and two. All Lo-FM's own tunes.
 60-night-bus
 61-acid-rain
-62-blue-circuit
-63-late-train-home
 64-rooftop-aerials
-65-slow-dial
-66-corner-table
 67-tape-head
 68-after-hours
 69-last-orders
@@ -52,5 +46,11 @@ about  Ten records for late at night: an electric piano, a vibraphone, a muted t
 74-five-flights-up
 
 pack   LO-FM
-about  The record every Lo-FM comes with. Here so it can sit among the others on your list.
+about  Seven records to start a crate with: FIRST PRESSING, which every Lo-FM comes with, then two for the piano and four of late-night jazz from the other shelves.
 00-first-pressing
+40-clair-de-lune
+41-gymnopedie
+62-blue-circuit
+63-late-train-home
+65-slow-dial
+66-corner-table
