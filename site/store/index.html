@@ -107,6 +107,12 @@
   .slots button { display: block; width: 100%; height: 100%; padding: 0; border: 1px solid var(--rule); background: var(--night); cursor: pointer; }
   .slots button:hover { border-color: var(--holly); }
   .slots button.here { outline: 2px solid var(--holly); outline-offset: 1px; }
+  .btn[hidden] { display: none; }
+  .slots.picking button { cursor: cell; }
+  .slots.picking button.here { outline: none; }
+  .slots button.out { border-color: var(--holly); }
+  .slots button.out canvas { opacity: .28; }
+  .slots button.out::after { content: "\00d7"; position: absolute; inset: 0; display: grid; place-items: center; font: 600 clamp(40px, 6vw, 64px)/1 var(--mono); color: var(--holly); pointer-events: none; }
   .slots canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
   .slots .n { position: absolute; left: 0; top: 0; font: 500 11.5px/1 var(--mono); padding: 4px 5px; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); pointer-events: none; }
   .mine .acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -162,6 +168,8 @@
       <div class="acts">
         <button type="button" class="btn" id="connect">Connect the FM-1</button>
         <button type="button" class="btn go" id="put">Put these on the FM-1</button>
+        <button type="button" class="btn" id="pick">Remove some…</button>
+        <button type="button" class="btn" id="unpick" hidden>Cancel</button>
         <button type="button" class="btn" id="clear">Empty the list</button>
       </div>
       <progress id="bar" max="1" value="0" hidden></progress>
@@ -195,7 +203,7 @@
   });
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
 
-  var S = { items: [], packs: [], recs: {}, at: 0, list: [], slots: 32, fm: null, sure: false, busy: false };
+  var S = { items: [], packs: [], recs: {}, at: 0, list: [], slots: 32, fm: null, sure: false, busy: false, pick: null };
   var audio = new Audio(), playing = null, files = {};
   audio.preload = "none";
   audio.addEventListener("ended", function () { listen(null); });
@@ -349,7 +357,7 @@
     if (what === "none") S.list = S.list.filter(function (x) { return !it.pack.records.some(function (r) { return r.id === x; }); });
     changed();
   });
-  function changed() { S.sure = false; save(); paint(); mine(); }
+  function changed() { S.sure = false; if (S.pick) Object.keys(S.pick).forEach(function (id) { if (S.list.indexOf(id) < 0) delete S.pick[id]; }); save(); paint(); mine(); }
 
   $("#back").onclick = function () { go(S.at - 1); };
   $("#on").onclick = function () { go(S.at + 1); };
@@ -397,7 +405,7 @@
     var h = "";
     for (var i = 0; i < S.slots; i++) {
       var id = S.list[i], r = id && S.recs[id];
-      h += r ? '<li><button type="button" data-id="' + id + '" aria-label="Slot ' + (i + 1) + ": " + esc(r.name) + '"><canvas width="80" height="80"></canvas></button><span class="n">' + (i + 1) + '</span></li>'
+      h += r ? '<li><button type="button" data-id="' + id + '" aria-label="Slot ' + (i + 1) + ": " + esc(r.name) + (S.pick ? (S.pick[id] ? ", to be removed" : ", click to remove") : "") + '"' + (S.pick ? ' aria-pressed="' + !!S.pick[id] + '"' + (S.pick[id] ? ' class="out"' : "") : "") + '><canvas width="80" height="80"></canvas></button><span class="n">' + (i + 1) + '</span></li>'
              : '<li class="empty" aria-label="Slot ' + (i + 1) + ', empty">' + (i + 1) + '</li>';
     }
     $("#slots").innerHTML = h;
@@ -411,17 +419,37 @@
     $("#count").textContent = n + " of " + S.slots + (n >= S.slots ? " \u00b7 full" : "");
     $("#count").classList.toggle("over", n >= S.slots);
     $("#put").textContent = S.sure ? "Yes, put mine on" : n ? "Put " + (n === 1 ? "this one" : "these " + n) + " on the FM-1" : "Take every record off the FM-1";
+    var out = S.pick ? Object.keys(S.pick).length : 0;
+    $("#slots").classList.toggle("picking", !!S.pick);
+    $("#pick").textContent = S.pick ? (out ? "Remove " + (out === 1 ? "this one" : "these " + out) : "Click the ones to remove") : "Remove some\u2026";
+    $("#pick").classList.toggle("go", !!S.pick && out > 0);
+    $("#pick").disabled = S.busy || (S.pick ? !out : !n);
+    $("#unpick").hidden = !S.pick;
+    $("#clear").hidden = !!S.pick;
     $("#clear").disabled = !n || S.busy;
-    $("#put").disabled = S.busy || !navigator.requestMIDIAccess;
+    $("#put").disabled = S.busy || !navigator.requestMIDIAccess || !!S.pick;
     $("#connect").disabled = S.busy || !navigator.requestMIDIAccess;
     $("#connect").textContent = S.fm ? "Read the FM-1 again" : "Connect the FM-1";
   }
   $("#slots").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
+    if (S.pick) {                                         // remove mode: a click marks a record, or lets it stay
+      if (S.pick[b.dataset.id]) delete S.pick[b.dataset.id]; else S.pick[b.dataset.id] = true;
+      var keep = b.dataset.id; mine();
+      var again = $('#slots button[data-id="' + keep + '"]'); if (again) again.focus();
+      return;
+    }
     var i = S.items.findIndex(function (it) { return it.rec && it.rec.id === b.dataset.id; });
     if (i >= 0) { go(i); $("#crate").scrollIntoView({ block: "nearest", behavior: "smooth" }); }
   });
   $("#clear").onclick = function () { S.list = []; changed(); };
+  $("#pick").onclick = function () {                      // remove mode on; or, with some marked, take them off
+    if (!S.pick) { S.pick = {}; mine(); say("Click the records to take off your list, then Remove. Nothing changes on the FM-1 until you put the list on."); return; }
+    var n = Object.keys(S.pick).length, gone = S.pick;
+    S.pick = null; S.list = S.list.filter(function (id) { return !gone[id]; });
+    changed(); say((n === 1 ? "One record is" : n + " records are") + " off your list. Put the list on the FM-1 to take " + (n === 1 ? "it" : "them") + " off there too.");
+  };
+  $("#unpick").onclick = function () { S.pick = null; mine(); say(""); };
 
   // ---------- the FM-1 ----------
   function band(r) {                     // who plays on a record, in words
