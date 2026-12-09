@@ -16,7 +16,7 @@
     var t = 96, n = (Math.ceil(innerWidth / t) + 3) * (Math.ceil(innerHeight / t) + 1), mid = innerWidth / 2;
     while (tiles.length < n) { var e = document.createElement("i"); e.style.backgroundImage = pic(); wall.appendChild(e); tiles.push(e); }
     while (tiles.length > n) wall.removeChild(tiles.pop());
-    side = tiles.filter(function (e) { var r = e.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - mid) > 470; });   /* only those beside the sheet are worth lighting */
+    side = tiles.filter(function (e) { var r = e.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - mid) > 544; });   /* only those beside the sheet are worth lighting */
   }
   fill(); addEventListener("resize", fill);
   fetch("records.json").then(function (r) { return r.json(); }).then(function (d) {
