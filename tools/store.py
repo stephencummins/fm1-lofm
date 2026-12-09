@@ -3,7 +3,7 @@
 """The record store's files:  store.py OUT     (OUT/store/, to stand beside the site's pages)
 
 From store/shelves.txt (the packs and their records), build/records (tools/track.py) and tracks/covers:
-  index.html, crate.js   the page (store/)
+  index.html, crate.js, alive.js   the page (store/); alive.js moves the front cover
   make.html, track.js, sty.js   the record maker's page
   gnome.js               the site's look on both pages: the wall of pictures and the holly
   records.json           the packs (name, slug for the page's #pack-SLUG, the day it came out) and each record's
@@ -44,7 +44,7 @@ def main(out):
     out = os.path.join(out, "store")
     for d in ("rec", "cover", "audio"):
         os.makedirs(os.path.join(out, d), exist_ok=True)
-    for f in ("index.html", "crate.js", "make.html", "track.js", "sty.js", "gnome.js"):
+    for f in ("index.html", "crate.js", "alive.js", "make.html", "track.js", "sty.js", "gnome.js"):
         shutil.copy(os.path.join(ROOT, "store", f), os.path.join(out, f))
     subprocess.run(["cc", "-std=c99", "-O2", "-ffp-contract=off", "-Ibase/include", "core/lofm.c", "core/lf_smp.c", "core/lf_samples.c",
                     "build/lf_all_tracks.c", "port/host/render.c", "-lm", "-o", "build/lfwav"], cwd=ROOT, check=True)

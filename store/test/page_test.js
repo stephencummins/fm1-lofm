@@ -81,6 +81,15 @@ const fake = `
   check(!(await page.$eval("#crate", el => el.classList.contains("playing"))), "flicking on stops it");
   const lastPack = shelves[shelves.length - 1], lastName = lastPack.records[lastPack.records.length - 1].name;
   check((await front(page)).startsWith(lastName), "End is the last: " + await front(page));
+  await page.evaluate(() => { location.hash = "#61-acid-rain"; });           /* the cover at the front moves: rain over ACID RAIN */
+  await page.waitForSelector(".sleeve.front canvas.alive", { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(400);
+  const wet = () => page.$eval(".sleeve.front canvas.alive", c => { const d = c.getContext("2d").getImageData(0, 0, 240, 240).data; let n = 0, h = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) { n++; h = (h * 31 + i) | 0; } return [n, h]; }).catch(() => [0, 0]);
+  const wet1 = await wet(); await page.waitForTimeout(300); const wet2 = await wet();
+  check(wet1[0] > 50 && wet2[0] > 50 && wet1[1] !== wet2[1], "the front cover moves: " + wet1 + " then " + wet2);
+  await page.screenshot({ path: path.join(shots, "store-3b-moving.png") });
+  await page.focus("#crate");
+  await page.keyboard.press("End");
   await page.waitForTimeout(500);
   await page.mouse.click(box.x, box.y);
   check(await front(page) === "SNOW GNOMES", "a click on the last comes round to the first: " + await front(page));
