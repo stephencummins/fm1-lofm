@@ -28,10 +28,10 @@ CSS = """<style>
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .lwall { position: fixed; inset: 0 -96px; z-index: -1; pointer-events: none; overflow: hidden; display: grid;
     grid-template-columns: repeat(auto-fill, 96px); grid-auto-rows: 96px; justify-content: center;
-    --m: linear-gradient(to right, #000 calc(50%% - 560px), transparent calc(50%% - 500px), transparent calc(50%% + 500px), #000 calc(50%% + 560px)); -webkit-mask-image: var(--m); mask-image: var(--m); }
+    --m: linear-gradient(to right, #000 calc(50%% - 634px), transparent calc(50%% - 574px), transparent calc(50%% + 574px), #000 calc(50%% + 634px)); -webkit-mask-image: var(--m); mask-image: var(--m); }
   .lwall i { display: block; background: center / cover no-repeat; image-rendering: pixelated; opacity: var(--lwall); }
-  .lsheet { position: relative; max-width: 1000px; margin: 24px auto; border: 1px solid var(--rule); background: var(--ground); }
-  @media (max-width: 1040px) { .lsheet { margin: 0; border-width: 0 0 1px; } }
+  .lsheet { position: relative; box-sizing: border-box; max-width: 1148px; margin: 20px auto 24px; border: 1px solid var(--rule); background: var(--ground); }
+  @media (max-width: 1188px) { .lsheet { margin: 0; border-width: 0 0 1px; } }
   .lsheet main { max-width: none; padding: 16px; }
   .lhow .label { font: 12.5px/1.5 "IBM Plex Mono", ui-monospace, Menlo, monospace; letter-spacing: 0.045em; color: var(--muted); }
   .bar button, .speak button { border-radius: 0; border-color: var(--ink); background: none; font: 500 13px/1 "IBM Plex Mono", ui-monospace, Menlo, monospace; letter-spacing: 0.045em; padding: 9px 14px; }
@@ -50,8 +50,9 @@ CSS = """<style>
 </style>""" % {"dark": DARK}
 
 def bar(version):
-    return ('<div class="lwall" id="lwall" aria-hidden="true"></div>\n<div class="lsheet">\n'
-            + site_bar.bar("../", "emu", f"lo-fm · in the browser · the same firmware the FM-1 runs · {version}", theme="ltheme", h1=True))
+    return ('<div class="lwall" id="lwall" aria-hidden="true"></div>\n'
+            + site_bar.bar("../", "emu", theme="ltheme", h1=True) + '\n<div class="lsheet">\n'
+            + site_bar.strip(f"lo-fm · in the browser · the same firmware the FM-1 runs · {version}"))
 
 HOW = """<section class="lhow">
 <h2>what the controls do</h2>

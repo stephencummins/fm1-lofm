@@ -7,12 +7,15 @@
                                          repo, given as a second argument: python3 tools/site_bar.py ../lofm)
 
 tools/dress_emu.py and tools/dress_install.py call bar() for the emulator's and the installer's pages. A page's bar
-stands between the two marks <!--LOFM-BAR--> and <!--/LOFM-BAR-->."""
+stands between the two marks <!--LOFM-BAR--> and <!--/LOFM-BAR-->, above the sheet, and the strip that heads the sheet
+between <!--LOFM-STRIP--> and <!--/LOFM-STRIP-->."""
 import re
 import sys
 from pathlib import Path
 
 OPEN, CLOSE = "<!--LOFM-BAR-->", "<!--/LOFM-BAR-->"
+SOPEN, SCLOSE = "<!--LOFM-STRIP-->", "<!--/LOFM-STRIP-->"
+WIDTH = 1148                                # the sheet, as wide as AISLING's bench; the bar's own row is 32 wider
 KIT = [("https://aisling.stephen8n.com/", "AISLING", "AISLING: Irish ambient for the FM-1 that plays itself"),
        (None, "LO-FM", "Lo-FM: a lofi record player for the FM-1"),
        ("https://zodiac.stephen8n.com/", "ZODIAC", "Zodiac: twelve signs that play themselves"),
@@ -21,9 +24,10 @@ PAGES = [("store", "store/", "Record store"), ("make", "store/make.html", "make 
          ("install", "install/", "install"), ("controls", "#controls", "controls")]
 
 
-def bar(root, current, strip, theme="theme", h1=False):
-    """root: the way to the site's top ("" or "../"); current: a key of PAGES, or None on the front page;
-    strip: the words under the bar; theme: the id of the theme button, or None for none; h1: the name is the page's."""
+def bar(root, current, theme="theme", h1=False):
+    """The bar, edge to edge above the sheet, as AISLING's is. root: the way to the site's top ("" or "../");
+    current: a key of PAGES, or None on the front page; theme: the id of the theme button, or None for none;
+    h1: the name is the page's."""
     home = root or "./"
     name = '<span class="name">LO-FM</span>'
     kit = "".join(f'<a href="{h or home}" title="{what}"' + ("" if h else ' aria-current="page"' if current is None else ' aria-current="true"') + f">{label}</a>"
@@ -32,24 +36,39 @@ def bar(root, current, strip, theme="theme", h1=False):
                     for key, h, label in PAGES)
     if theme:
         pages += f'<button type="button" id="{theme}">theme</button>'
-    return (f'{OPEN}\n<header class="sitebar">\n'
+    return (f'{OPEN}\n<header class="sitebar"><div class="sitebar-in">\n'
             f'<a class="home" href="{home}"' + (' aria-current="page"' if current is None else "") + f'><img src="{root}mark.svg" alt="">'
             + (f"<h1>{name}</h1>" if h1 else name) + '<span class="by">by CU_STE</span></a>\n'
             f'<nav class="kit" aria-label="Firmwares by CU_STE">{kit}</nav>\n'
             f'<nav class="pages" aria-label="Lo-FM\'s pages">{pages}</nav>\n'
-            f'</header>\n<div class="sitestrip"><span>{strip}</span><span>by CU_STE · <a href="https://www.stephen8n.com">www.stephen8n.com</a></span></div>\n{CLOSE}')
+            f'</div></header>\n{CLOSE}')
+
+
+def strip(words):
+    """The strip that heads the sheet: where you are, and whose it is."""
+    return (f'{SOPEN}\n<div class="sitestrip"><span>{words}</span><span>by CU_STE · <a href="https://www.stephen8n.com">www.stephen8n.com</a></span></div>\n{SCLOSE}')
 
 
 def links(root):
     return f'<link rel="stylesheet" href="{root}fonts/fonts.css">\n<link rel="stylesheet" href="{root}bar.css">'
 
 
-def put(path, root, current, strip, **kw):
+def put(path, root, current, words, **kw):
+    """Fills a page's bar and strip. A page from before the bar ran edge to edge (one block, inside the sheet) is
+    brought over: the bar goes above the sheet and the strip stays at its head."""
     p = Path(path)
     h = p.read_text(encoding="utf-8")
     if h.count(OPEN) != 1 or h.count(CLOSE) != 1:
         raise SystemExit(f"{p}: no place for the bar ({OPEN} ... {CLOSE})")
-    h = re.sub(re.escape(OPEN) + r".*?" + re.escape(CLOSE), lambda _: bar(root, current, strip, **kw), h, flags=re.S)
+    block = re.escape(OPEN) + r".*?" + re.escape(CLOSE)
+    if SOPEN not in h:
+        sheet = re.search(r'<div class="l?sheet">\n', h)
+        if sheet and sheet.end() == h.index(OPEN):
+            h = h[:sheet.start()] + OPEN + CLOSE + "\n" + sheet.group(0) + SOPEN + SCLOSE + h[h.index(CLOSE) + len(CLOSE):]
+        else:                                                # a page with no sheet: the strip follows the bar
+            h = re.sub(block, lambda _: OPEN + CLOSE + "\n" + SOPEN + SCLOSE, h, flags=re.S)
+    h = re.sub(block, lambda _: bar(root, current, **kw), h, flags=re.S)
+    h = re.sub(re.escape(SOPEN) + r".*?" + re.escape(SCLOSE), lambda _: strip(words), h, flags=re.S)
     p.write_text(h, encoding="utf-8")
     print(f"bar: {p}")
 

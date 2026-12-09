@@ -51,7 +51,7 @@ def main(path, version):
     h = re.sub(r'(?<![\w/.\-=>])lofm(?![\w.\-/:"])', "Lo-FM", h)
     row = "".join(f'<img src="../store/cover/{n}.png" alt="">' for n in SHOTS)
     h = h.replace("</head>", f'<link rel="icon" type="image/svg+xml" href="../mark.svg">\n{site_bar.links("../")}\n{FONTS}\n{CSS}\n</head>')
-    h = h.replace("<body>", "<body>\n" + site_bar.bar("../", "install", f"lo-fm · install · {version}", theme="ltheme") + "\n" + THEME
+    h = h.replace("<body>", "<body>\n" + site_bar.bar("../", "install", theme="ltheme") + "\n" + site_bar.strip(f"lo-fm · install · {version}") + "\n" + THEME
                   + f'\n<div class="lrow" aria-hidden="true">{row}</div>')
     p.write_text(h, encoding="utf-8")
     print(f"dressed {p}")

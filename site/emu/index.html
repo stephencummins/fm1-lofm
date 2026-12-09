@@ -91,10 +91,10 @@ kbd { font: 600 .85em ui-monospace, Menlo, monospace; background: var(--card); b
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .lwall { position: fixed; inset: 0 -96px; z-index: -1; pointer-events: none; overflow: hidden; display: grid;
     grid-template-columns: repeat(auto-fill, 96px); grid-auto-rows: 96px; justify-content: center;
-    --m: linear-gradient(to right, #000 calc(50% - 560px), transparent calc(50% - 500px), transparent calc(50% + 500px), #000 calc(50% + 560px)); -webkit-mask-image: var(--m); mask-image: var(--m); }
+    --m: linear-gradient(to right, #000 calc(50% - 634px), transparent calc(50% - 574px), transparent calc(50% + 574px), #000 calc(50% + 634px)); -webkit-mask-image: var(--m); mask-image: var(--m); }
   .lwall i { display: block; background: center / cover no-repeat; image-rendering: pixelated; opacity: var(--lwall); }
-  .lsheet { position: relative; max-width: 1000px; margin: 24px auto; border: 1px solid var(--rule); background: var(--ground); }
-  @media (max-width: 1040px) { .lsheet { margin: 0; border-width: 0 0 1px; } }
+  .lsheet { position: relative; box-sizing: border-box; max-width: 1148px; margin: 20px auto 24px; border: 1px solid var(--rule); background: var(--ground); }
+  @media (max-width: 1188px) { .lsheet { margin: 0; border-width: 0 0 1px; } }
   .lsheet main { max-width: none; padding: 16px; }
   .lhow .label { font: 12.5px/1.5 "IBM Plex Mono", ui-monospace, Menlo, monospace; letter-spacing: 0.045em; color: var(--muted); }
   .bar button, .speak button { border-radius: 0; border-color: var(--ink); background: none; font: 500 13px/1 "IBM Plex Mono", ui-monospace, Menlo, monospace; letter-spacing: 0.045em; padding: 9px 14px; }
@@ -114,15 +114,17 @@ kbd { font: 600 .85em ui-monospace, Menlo, monospace; background: var(--card); b
 </head>
 <body>
 <div class="lwall" id="lwall" aria-hidden="true"></div>
-<div class="lsheet">
 <!--LOFM-BAR-->
-<header class="sitebar">
+<header class="sitebar"><div class="sitebar-in">
 <a class="home" href="../"><img src="../mark.svg" alt=""><h1><span class="name">LO-FM</span></h1><span class="by">by CU_STE</span></a>
 <nav class="kit" aria-label="Firmwares by CU_STE"><a href="https://aisling.stephen8n.com/" title="AISLING: Irish ambient for the FM-1 that plays itself">AISLING</a><a href="../" title="Lo-FM: a lofi record player for the FM-1" aria-current="true">LO-FM</a><a href="https://zodiac.stephen8n.com/" title="Zodiac: twelve signs that play themselves">ZODIAC</a><a href="https://drover.stephen8n.com/" title="DROVER: a generative sequencer for VIBE FM">DROVER</a></nav>
 <nav class="pages" aria-label="Lo-FM's pages"><a class="shop" href="../store/">Record store</a><a href="../store/make.html">make a record</a><a href="../emu/" aria-current="page">emulator</a><a href="../install/">install</a><a href="../#controls">controls</a><button type="button" id="ltheme">theme</button></nav>
-</header>
-<div class="sitestrip"><span>lo-fm · in the browser · the same firmware the FM-1 runs · 0.4.0</span><span>by CU_STE · <a href="https://www.stephen8n.com">www.stephen8n.com</a></span></div>
+</div></header>
 <!--/LOFM-BAR-->
+<div class="lsheet">
+<!--LOFM-STRIP-->
+<div class="sitestrip"><span>lo-fm · in the browser · the same firmware the FM-1 runs · 0.4.0</span><span>by CU_STE · <a href="https://www.stephen8n.com">www.stephen8n.com</a></span></div>
+<!--/LOFM-STRIP-->
 <main>
 <h2 class="sr">The FM-1</h2>
 <p class="turn">Turn your phone sideways for bigger controls.</p>
