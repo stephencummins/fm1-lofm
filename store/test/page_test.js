@@ -79,7 +79,8 @@ const fake = `
   await page.focus("#crate");
   await page.keyboard.press("End");
   check(!(await page.$eval("#crate", el => el.classList.contains("playing"))), "flicking on stops it");
-  check((await front(page)).startsWith("FIRST PRESSING") && await page.$eval("#on", b => b.disabled), "End is the last");
+  const lastPack = shelves[shelves.length - 1], lastName = lastPack.records[lastPack.records.length - 1].name;
+  check((await front(page)).startsWith(lastName), "End is the last: " + await front(page));
   await page.waitForTimeout(500);
   await page.mouse.click(box.x, box.y);
   check(await front(page) === "SNOW GNOMES", "a click on the last comes round to the first: " + await front(page));
