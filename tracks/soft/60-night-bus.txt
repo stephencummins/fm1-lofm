@@ -1,0 +1,42 @@
+# Night Bus: a tune of Lo-FM's own. An electric piano, a muted trumpet over it, the upright bass, and a beat kept
+# behind the record. Nu-jazz in D minor: the top deck, late, the town going by.
+# This one has its percussion barely there: every stroke at a third of its level, the drums 14 dB down.
+name    NIGHT BUS
+credit  Lo-FM
+shot    cover
+bar     16
+tempo   84
+swing   58
+kit     sticks
+drums   -19
+keys    ep
+lead    trumpet
+bass    upright
+loop    groove
+
+beat alone
+  comp   6.....4...5.....
+
+beat main
+  kick   2.....1...2..1..
+  snare  ....r.......r..1
+  hat    1.1.1.1.1.1.1.1.
+  shaker ..1...1...1...1.
+  comp   6.....4...5.....
+  bass   R.....5...R...a.
+
+section in beat alone parts keys
+  chords Dm9 | Bbmaj9 | Gm9 | A7#9
+
+section groove beat main parts keys bass drums
+  chords Dm9 | Bbmaj9 | Gm9 | A7#9
+
+section head beat main parts keys bass drums tune
+  chords Dm9 | Bbmaj9 | Gm9 | A7#9 | Dm9 | Bbmaj9 | Em7b5 A7b9 | Dm9
+  tune   -:4 A4:2 D5:2 F5:4 E5:4 | D5:6 C5:2 A4:8 | -:4 Bb4:2 D5:2 F5:4 A5:4 | G5:6 E5:2 C#5:8
+  tune   -:4 A4:2 D5:2 F5:4 E5:4 | D5:6 F5:2 A5:8 | G5:4 E5:4 Bb4:4 C#5:4 | D5:8 -:8
+
+section play like head parts all
+  tune   F5:2 E5:2 D5:4 -:4 A4:4 | C5:4 D5:4 F5:8 | -:2 A5:2 G5:2 F5:2 D5:4 Bb4:4 | C5:6 C#5:2 E5:8
+  tune   -:4 D5:2 F5:2 A5:4 G5:4 | F5:6 D5:2 C5:8 | Bb4:4 D5:4 C#5:4 E5:4 | D5:8 -:8
+  arp    -:16 | -:16 | -:16 | -:8 A5:2@4 G5:2@4 E5:4@4 | -:16 | -:16 | -:16 | -:8 A5:2@4 F5:2@4 E5:4@4

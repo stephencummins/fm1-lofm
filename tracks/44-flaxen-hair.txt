@@ -2,7 +2,7 @@
 # tune of his first eleven bars, in G flat as he wrote it, checked against a public-domain (CC0) transcription in
 # the PDMX collection and the opening as Wikimedia Commons shows it. He leaves the tune alone at first, and so does
 # this; the chords under the rest are Lo-FM's own. The vibraphone has the tune; then its falling and climbing
-# figure is handed round, and the glockenspiel turns it upside down. Lofi drums under it: a kick, a rim click, a hat, behind the record. (His C flat is written B here.)
+# figure is handed round, and the glockenspiel turns it upside down. (His C flat is written B here.)
 name    FLAXEN HAIR
 credit  Claude Debussy, 1910
 shot    cover
@@ -10,7 +10,6 @@ bar     12
 tempo   42
 swing   50
 kit     sticks
-drums   -5
 keys    piano
 lead    vibes
 bass    upright
@@ -18,9 +17,6 @@ voice   54
 loop    alone
 
 beat calm
-  kick  4...........
-  snare ........r...
-  hat   2...2...2...
   comp  n.....n.....
   bass  n...........
 
@@ -28,7 +24,7 @@ section alone beat calm parts tune
   chords Gb6
   tune   Db5:6@7 Bb4:1@6 Gb4:1@6 Eb4:2@6 Gb4:1@6 Bb4:1@6
 
-section head beat calm parts keys tune bass drums
+section head beat calm parts keys tune bass
   chords Gb6 Cbmaj7 | Gb | Gb | Db7sus4 | Db7sus4 Eb | Eb Cbmaj7
   chords Gb6 | Gb6 Cbmaj7 | Gb | Gb
   tune   Db5:2@7 Bb4:1@6 Gb4:1@6 Eb4:2@6 Gb4:1@6 Bb4:1@6 Gb4:2@6 Gb4:1@6 Eb4:1@6
@@ -37,7 +33,7 @@ section head beat calm parts keys tune bass drums
   tune   Db5:6@7 Bb4:1@6 Gb4:1@6 Eb4:2@6 Gb4:1@6 Bb4:1@6 | Db5:2@7 Bb4:1@6 Gb4:1@6 Eb4:2@6 Gb4:1@6 Bb4:1@6 Gb4:2@6 Gb4:1@6 Eb4:1@6
   tune   Gb4:2@6 F4:1@6 Eb4:1@6 Db4:20@6
 
-section play beat calm parts keys tune bass bells drums
+section play beat calm parts keys tune bass bells
   chords Gb6 | Ebm7 | Cbmaj7 | Gb/Db | Abm7 Db7 | Gb6
   tune   Db5:6@7 Bb4:1@6 Gb4:1@6 Eb4:2@6 Gb4:1@6 Bb4:1@6 | -:12 | Eb5:6@7 Bb4:1@6 Gb4:1@6 Eb4:2@6 Gb4:1@6 Bb4:1@6 | -:12
   tune   Bb4:2@6 Ab4:1@6 Gb4:1@6 Eb4:2@6 Gb4:1@6 Ab4:1@6 Bb4:2@6 Db5:2@7 | Bb4:12@6

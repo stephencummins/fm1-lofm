@@ -1,0 +1,47 @@
+# Gnossienne No. 3: Erik Satie, 1890. The tune, in its pairs of quavers, and the chords of his first fourteen bars
+# follow the Mutopia Project's edition (mutopiaproject.org, SatieE/Gnossienne/no_3; the typesetting is CC BY-SA 4.0,
+# the music long out of copyright), in A minor as he wrote it. He wrote no bar lines: these are that edition's, four
+# crotchets, four steps each. Then the pairs are played with, the glockenspiel answering in pairs of its own.
+# Lofi drums and a shaker under it, behind the record.
+# This one has its percussion barely there: every stroke at a third of its level, the drums 14 dB down.
+name    GNOSSIENNE NO 3
+credit  Erik Satie, 1890
+shot    cover
+bar     16
+tempo   58
+swing   56
+kit     sticks
+drums   -19
+keys    piano
+bass    upright
+voice   52
+loop    head
+
+beat sway
+  kick   2......1..1.....
+  snare  ....r.......r...
+  hat    1.1.1.1.1.1.1.1.
+  shaker ....1.......1...
+  comp   ....5.......4...
+  bass   R...............
+
+section in beat sway parts keys bass
+  chords Am | Am
+
+section head beat sway parts keys tune bass drums
+  chords Am | Am | Em | Em | Am | Am | Em | Dm | E | Dm | Dm | Dm | Dm | Am
+  tune   A5:2@7 A5:2@6 Eb5:2@7 Eb5:2@6 F#5:2@7 F#5:6@6 | -:4 E5:2@7 E5:2@6 Eb5:2@7 Eb5:2@6 C5:2@7 C5:2@6 | B4:2@7 B4:6@6 -:8 | -:16
+  tune   A5:2@7 A5:2@6 Eb5:2@7 Eb5:2@6 F#5:2@7 F#5:6@6 | -:4 E5:2@7 E5:2@6 Eb5:2@7 Eb5:2@6 C5:2@7 C5:2@6 | B4:2@7 B4:6@6 -:7 B4:1@5
+  tune   D5:4@7 B4:2@7 B4:2@6 C5:2@7 C5:6@6 | B4:2@7 B4:6@6 -:7 B4:1@5
+  tune   D5:20@7 B4:2@7 B4:2@6 D5:2@7 D5:2@6 B4:2@7 B4:2@6
+  tune   G#4:2@6 A4:2@6 B4:2@7 D5:2@7 B4:2@6 A4:2@6 G#4:2@6 A4:2@6 | B4:2@7 D5:2@7 B4:2@6 A4:2@6 G#4:2@6 A4:2@6 B4:2@7 D5:2@7
+  tune   F5:2@7 F5:2@6 A4:2@7 A4:6@6 -:4
+
+section play beat sway parts keys tune bass drums bells
+  chords Am | Am | Dm | Dm | Am | E | Dm | Am
+  tune   A5:2@7 A5:2@6 Eb5:2@7 Eb5:2@6 F#5:2@7 F#5:6@6 | -:4 F#5:2@7 F#5:2@6 Eb5:2@7 Eb5:2@6 A5:2@7 A5:2@6
+  tune   D5:4@7 B4:2@7 B4:2@6 C5:2@7 C5:6@6 | G#4:2@6 A4:2@6 B4:2@7 D5:2@7 F5:2@7 F5:6@6
+  tune   -:4 E5:2@7 E5:2@6 Eb5:2@7 Eb5:2@6 C5:2@7 C5:2@6 | B4:2@7 B4:6@6 G#4:2@6 B4:2@6 E5:4@7
+  tune   D5:2@7 D5:2@6 B4:2@7 B4:2@6 A4:2@7 A4:2@6 G#4:2@6 G#4:2@6 | A4:12@7 -:4
+  bells  -:16 | -:16 | -:12 C6:2@3 C6:2@4 | -:16
+  bells  A6:2@4 A6:2@3 -:12 | -:16 | -:16 | -:8 E6:2@3 E6:2@3 A6:4@4

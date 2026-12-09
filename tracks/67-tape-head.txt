@@ -16,10 +16,13 @@ beat alone
   comp   6.....5.........
 
 beat main
-  kick   5.........4.....
-  snare  ....r.......r...
-  hat    3...3.2.3...3.2.
-  foot   ....3.......3...
+  hat    2...2.1.2...2.1.
+  comp   6.....5.........
+  bass   R...5...o...a...
+
+# one bar each time round: a small figure on the hat
+beat turn
+  hat    2...2.1.2...2112
   comp   6.....5.........
   bass   R...5...o...a...
 
@@ -32,6 +35,17 @@ section head beat main parts keys bass drums tune
   tune   -:4 Ab4:2 C5:2 Eb5:2 G5:2 F5:4 | Eb5:6 C5:2 Ab4:8 | -:4 G4:2 Bb4:2 C5:2 Eb5:2 D5:4 | C5:8 -:8
   tune   Gb5:4 F5:2 Eb5:2 C5:4 Ab4:4 | B4:4 D5:2 F5:2 Bb5:8 | G5:2 Eb5:2 D5:2 C5:2 -:8 | -:8 Eb5:2 D5:2 B4:4
 
-section play like head parts all
-  arp    -:16 | -:16 | -:16 | -:8 G5:2@4 Bb5:2@4 C6:4@4 | -:16 | -:16 | -:16 | -:8 Eb6:2@4 D6:2@4 C6:4@4
-  arp    -:16 | -:16 | -:8 G5:2@4 Bb5:2@4 C6:4@4 | -:16
+section play beat main parts keys tune bass drums bells arp
+  chords Cm9 | Fm9 | Cm9 | %
+  chords Fm9 | % | Cm9 | %
+  chords Ab13 | G7#9 | Cm9
+  tune   -:4 G4:2 Bb4:2 C5:2 Eb5:2 D5:4 | C5:6 Ab4:2 G4:8 | -:4 G4:2 Bb4:2 C5:2 Eb5:2 G5:4 | F5:2 Eb5:2 C5:4 -:8
+  tune   -:4 Ab4:2 C5:2 Eb5:2 G5:2 F5:4 | Eb5:6 C5:2 Ab4:8 | -:4 G4:2 Bb4:2 C5:2 Eb5:2 D5:4 | C5:8 -:8
+  tune   Gb5:4 F5:2 Eb5:2 C5:4 Ab4:4 | B4:4 D5:2 F5:2 Bb5:8 | G5:2 Eb5:2 D5:2 C5:2 -:8
+  arp    -:16 | -:16 | -:16 | -:8 G5:2@4 Bb5:2@4 C6:4@4
+  arp    -:16 | -:16 | -:16 | -:8 Eb6:2@4 D6:2@4 C6:4@4
+  arp    -:16 | -:16 | -:8 G5:2@4 Bb5:2@4 C6:4@4
+
+section turn beat turn parts keys tune bass drums bells arp
+  chords G7#5
+  tune   -:8 Eb5:2 D5:2 B4:4

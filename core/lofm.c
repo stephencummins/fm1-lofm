@@ -483,7 +483,7 @@ static int chops, chop_at;                              /* how often CHOP has cu
 static uint32_t held_keys, moves;
 static volatile float beat_heard;
 static float speed = 1.0f;                                      /* lf_speed */
-static float stop_rate, hush = 1.0f, hush_aim = 1.0f;  /* hush: the drums and the bass, down for a tape stop and a spin back */
+static float stop_rate, hush = 1.0f, hush_aim = 1.0f;  /* hush: the drums and the bass, down for a tape stop */
 
 static inline float ring_read(float lag)
 {
@@ -925,6 +925,27 @@ static void cowbell(float gain, float cut)
     lf_voice_on(&hand_v[hand_next], LF_COWBELL, SR, 1.0f + 0.004f * rnds(), gain, 0.5f, pole(cut));
 }
 
+/* The phaser: the record through four all-pass stages whose turning point sweeps slowly up and down (230 Hz to
+   2.1 kHz, once in three seconds), a little of what comes out fed back in, and that mixed half and half with the
+   record as it was: notches that drift through the sound. The record alone: the drums and the bass stay as they are. */
+static struct { float x1[4], y1[4], fb, ph, a, mix; int n; } phz;
+static inline float phaser(float x)
+{
+    if (++phz.n >= 16) {                                        /* the sweep moves every 16 frames: nobody hears the steps */
+        phz.n = 0;
+        phz.ph += 16.0f * 0.33f * DT; if (phz.ph >= 1.0f) phz.ph -= 1.0f;
+        float w = 3.14159265f * 700.0f * fm_exp2f(1.6f * fm_sin_turns(phz.ph)) * DT;
+        phz.a = (1.0f - w) / (1.0f + w);
+    }
+    float s = x + 0.5f * phz.fb;
+    for (int k = 0; k < 4; k++) {
+        float y = phz.x1[k] - phz.a * s + phz.a * phz.y1[k];
+        phz.x1[k] = s; phz.y1[k] = y; s = y;
+    }
+    phz.fb = s;
+    return x + 0.5f * phz.mix * (s - x);
+}
+
 void lf_move(int m, int down)
 {
     if (m < 0 || m >= LF_MOVES || !trk) return;
@@ -938,7 +959,7 @@ void lf_move(int m, int down)
     case LF_M_COWBELL: if (down) cowbell(0.55f, 5000.0f); break;
     case LF_M_MORE: if (down) cowbell(1.6f, 11000.0f); break;
     case LF_M_SKIP: if (down && slot_len > 0 && !(moves & M_FREE)) { tick_in += 0.4f; loop_len = 0; head_to((float)slot_len, 0.0f); shot_n = slot_len; } break;
-    case LF_M_SPINBACK: if (down && !(moves & M_FREE)) { loop_len = 0; head_to(hd.lag, 4.0f); shot_n = (int)(0.32f * SR3); hush_aim = 0.0f; } break;
+    case LF_M_PHASER: break;                                    /* (lf_render reads the bit: the phaser fades in and out by itself) */
     default: break;
     }
     if (!down && (bit & M_FREE) && !(moves & M_FREE)) {          /* the head let go: back to the record, or to a key still held */
@@ -1004,6 +1025,9 @@ void lf_render(float *lr, int n)
             bass_a = bass_b; bass_b = bass_tick() * 0.16f + upright_tick() * UPR_GAIN;
         }
         float rec = record_fast();
+        if (moves & 1u << LF_M_PHASER) phz.mix += (1.0f - phz.mix) * K.hush;
+        else if (phz.mix > 0.0f && (phz.mix -= phz.mix * K.hush + 1e-5f) <= 0.0f) ZERO(phz);   /* let go: it fades, then is not run */
+        if (phz.mix > 0.0f) rec = phaser(rec);
         duck *= K.duck;
         float l = 0.0f, r = 0.0f;
         for (int v = 0; v < NDRUM; v++) {

@@ -17,7 +17,7 @@ about  Ten records for the snow: carols, bells, an upright piano and a nylon gui
 
 pack   KEY OF KEYS
 added  2026-12-07
-about  Thirteen records for the piano: Debussy, Satie, Chopin, Beethoven, Bach and Pachelbel, each tune played with, softly, over lofi drums.
+about  Thirteen records for the piano: Debussy, Satie, Chopin, Beethoven, Bach and Pachelbel, each tune played with, softly, and no drums.
 40-clair-de-lune
 41-gymnopedie
 42-gnossienne
@@ -34,7 +34,7 @@ about  Thirteen records for the piano: Debussy, Satie, Chopin, Beethoven, Bach a
 
 pack   ELECTROJAZZ
 added  2026-12-07
-about  Ten records for late at night: an electric piano, a vibraphone, a muted trumpet and an upright bass, over a quiet beat. Then four of electroswing to wake the room up: four on the floor, a striding piano and a saxophone. All Lo-FM's own tunes.
+about  Ten records for late at night: an electric piano, a vibraphone, a muted trumpet and an upright bass, over a quiet hi-hat. Then four of electroswing to wake the room up: a striding piano and a saxophone. All Lo-FM's own tunes.
 60-night-bus
 61-acid-rain
 62-blue-circuit

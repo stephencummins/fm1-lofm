@@ -8,6 +8,7 @@ python3 tools/track.py >/dev/null
 cc -std=c99 -O2 -Wall -Wextra -ffp-contract=off -Ibase/include core/lofm.c core/lf_smp.c core/lf_samples.c build/lf_all_tracks.c tests/core_test.c -o build/core_test
 build/core_test
 sh tests/track_test.sh
+python3 tests/sty_test.py
 # a record's file against its track, and against thousands of wrong files (the sanitizers on; fm1-base's fastmath
 # shifts a negative number, which is theirs to mend: that one check is off)
 cc -std=c11 -O1 -g -Wall -Wextra -ffp-contract=off -fsanitize=address,undefined -fno-sanitize=shift-base -fno-sanitize-recover=undefined -Ibase/include -Icore core/lofm.c core/lf_smp.c core/lf_samples.c build/lf_all_tracks.c core/lf_rec.c tests/rec_test.c -o build/rec_test

@@ -1,0 +1,38 @@
+# Gymnopedie No. 3: Erik Satie, 1888. The tune, the bass and the chords of his first twenty bars follow the Mutopia
+# Project's public-domain edition (mutopiaproject.org, SatieE/gymnopedie_3), in A minor as he wrote it. Three
+# crotchets a bar, four steps each: the bass on one, the chord on two, as he has them. Then his falling three notes
+# and the three that climb back are played with, and the glockenspiel has the last word. Lofi drums under it.
+# This one has its percussion barely there: every stroke at a third of its level, the drums 14 dB down.
+name    GYMNOPEDIE NO 3
+credit  Erik Satie, 1888
+shot    cover
+bar     12
+tempo   44
+swing   50
+kit     sticks
+drums   -19
+keys    piano
+bass    upright
+voice   57
+loop    head
+
+beat sway
+  kick  1...........
+  snare ........r...
+  hat   1...1...1.1.
+  comp  ....5.......
+  bass  R...........
+
+section in beat sway parts keys bass
+  chords Am | Em/D | Am | Em/D
+
+section head beat sway parts keys tune bass drums
+  chords Am | Am/C | Gm | Dm | Am | Em | G | Dm7
+  chords G | Dm7 | Em/G | F/G | Am/G | Dm7 | F/G | Em/G
+  tune   A5:12@7 | G5:4@7 F5:4@7 E5:4@7 | D5:4@7 E5:4@7 F5:4@7 | E5:4@7 D5:4@7 C5:4@7 | E5:12@7 | G5:8@7 G5:4@7 | D5:24@7
+  tune   D5:12@7 | -:4 C5:4@7 F5:4@7 | G5:8@7 A5:4@7 | D5:4@7 E5:4@7 F5:4@7 | B4:4@7 A4:4@7 G4:4@7 | A4:12@7 | D4:24@7
+
+section play beat sway parts keys tune bass drums bells
+  chords Am | Em/D | Am | Em/D | Am/C | Gm | Dm | Am
+  tune   A5:8@7 G5:4@6 | F5:4@6 E5:8@7 | -:4 D5:4@6 E5:4@6 | F5:12@7 | G5:4@7 F5:4@6 E5:4@6 | D5:4@6 E5:4@6 F5:4@7 | E5:4@7 D5:4@6 C5:4@6 | A4:12@7
+  bells  -:12 | -:8 E6:4@4 | -:12 | -:4 F6:4@3 A6:4@4 | -:12 | -:12 | -:8 C6:4@3 | E6:12@4

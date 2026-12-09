@@ -31,6 +31,16 @@ MIDI out, over USB: the notes as they sound (channel 1 the keys, 2 the bass, 3 t
 MIDI) and the clock with start and stop, 24 ticks to four steps (in 6/8 a follower shows one and a half times the
 written tempo).
 
+## For a keyboard player
+
+    python3 tools/sty.py         # build/styles/NN-name.sty, and build/lofm-1-styles.zip of them all
+
+One Yamaha arranger style a record: its drums, its bass and its keys' chords, which the keyboard moves to the
+chord held, for playing the tune over. The tune, the bells and the record's wear are not in a style. Each has an
+intro (how the record begins), a main for each beat in the loop and a one-bar ending. Yamaha does not publish the
+format: the files follow what JJazzLab's reader expects, and `tests/sty_test.py` reads each back. **Not yet
+loaded into a keyboard.**
+
 ## Records
 
 A record is a small file (8 KB at most): a tune written as text, and its cover. `tracks/` holds the tracks and its
@@ -71,6 +81,7 @@ The first build fetches the recordings the samples are made from (CC0 1.0, each 
 - `tracks/` the tracks, as text, and their covers
 - `store/` the record store and the record maker, and their tests
 - `port/host/render.c` renders a track to a WAV
+- `tools/sty.py` makes the pack of arranger styles
 - `base/` fm1-base (a git submodule)
 
 Licence: GPL-3.0-only. Credits: CREDITS.md.
