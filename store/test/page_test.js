@@ -199,6 +199,23 @@ const fake = `
   check(mw[0] <= mw[1] && /Chrome or Edge/.test(await mphone.$eval("#say", el => el.textContent)) && !(await mphone.$eval("#save", b => b.disabled)), `the maker fits a telephone, where a record's file can still be saved (${mw})`);
   await mphone.screenshot({ path: path.join(shots, "maker-3-phone.png"), fullPage: true });
 
+  /* a full list: the page says so, and says how much of a pack will fit */
+  const fullp = await open({ viewport: { width: 1280, height: 900 } }, false);
+  const plan = await fullp.evaluate(async () => {
+    const packs = (await (await fetch("records.json")).json()).packs, ids = packs.flatMap(p => p.records.map(r => r.id)), last = packs[packs.length - 1];
+    const keep = ids.filter(id => !last.records.some(r => r.id === id)).slice(0, 30);
+    localStorage.setItem("lofm:store:list", JSON.stringify(keep));
+    return { pack: last.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), n: last.records.length, spare: last.records[last.records.length - 1].id };
+  });
+  await fullp.goto(url + "#pack-" + plan.pack, { waitUntil: "networkidle" }); await fullp.reload({ waitUntil: "networkidle" });
+  const over = () => fullp.$eval("#notes", el => (el.querySelector(".how.over") || {}).textContent || "");
+  check(plan.n > 2 && /Add the first 2/.test(await fullp.$eval("#notes [data-do=all]", b => b.textContent)) && /Only 2 of these/.test(await over()), "a pack that will not all fit says how many will: " + await over());
+  await fullp.click("#notes [data-do=all]");
+  check(await fullp.$eval("#count", el => el.textContent) === "32 of 32 \u00b7 full" && /list is full/.test(await over()), "a full list says it is full: " + await fullp.$eval("#count", el => el.textContent) + " / " + await over());
+  await fullp.evaluate(id => { location.hash = "#" + id; }, plan.spare); await fullp.waitForTimeout(300);
+  check(/holds 32 records/.test(await over()) && await fullp.$eval("#notes [data-do=add]", b => b.disabled), "and a record that is one too many says why: " + await over());
+  await fullp.screenshot({ path: path.join(shots, "store-7-full.png") });
+
   check(errors.length === 0, "the page's own errors: " + errors.join(" | "));
   await browser.close();
   console.log(bad ? `store page: ${bad} FAILED` : "store page: flicks by key, button, click and drag; listens; lists; puts on, reorders and trims; asks before taking a stranger off; fits a telephone; the maker makes a record from text and from a style file");
