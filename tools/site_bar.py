@@ -15,7 +15,8 @@ from pathlib import Path
 OPEN, CLOSE = "<!--LOFM-BAR-->", "<!--/LOFM-BAR-->"
 KIT = [("https://aisling.stephen8n.com/", "AISLING", "AISLING: Irish ambient for the FM-1 that plays itself"),
        (None, "LO-FM", "Lo-FM: a lofi record player for the FM-1"),
-       ("https://zodiac.stephen8n.com/", "ZODIAC", "Zodiac: twelve signs that play themselves")]
+       ("https://zodiac.stephen8n.com/", "ZODIAC", "Zodiac: twelve signs that play themselves"),
+       ("https://drover.stephen8n.com/", "DROVER", "DROVER: a generative sequencer for VIBE FM")]
 PAGES = [("store", "store/", "Record store"), ("make", "store/make.html", "make a record"), ("emu", "emu/", "emulator"),
          ("install", "install/", "install"), ("controls", "#controls", "controls")]
 
@@ -34,7 +35,7 @@ def bar(root, current, strip, theme="theme", h1=False):
     return (f'{OPEN}\n<header class="sitebar">\n'
             f'<a class="home" href="{home}"' + (' aria-current="page"' if current is None else "") + f'><img src="{root}mark.svg" alt="">'
             + (f"<h1>{name}</h1>" if h1 else name) + '<span class="by">by CU_STE</span></a>\n'
-            f'<nav class="kit" aria-label="FM-1 firmwares by CU_STE">{kit}</nav>\n'
+            f'<nav class="kit" aria-label="Firmwares by CU_STE">{kit}</nav>\n'
             f'<nav class="pages" aria-label="Lo-FM\'s pages">{pages}</nav>\n'
             f'</header>\n<div class="sitestrip"><span>{strip}</span><span>by CU_STE · <a href="https://www.stephen8n.com">www.stephen8n.com</a></span></div>\n{CLOSE}')
 
