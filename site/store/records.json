@@ -162,38 +162,8 @@
   {
    "name": "KEY OF KEYS",
    "slug": "key-of-keys",
-   "about": "Thirteen records for the piano: Debussy, Satie, Chopin, Beethoven, Bach and Pachelbel, each tune played with, softly, over lofi drums.",
+   "about": "Eleven records for the piano: Debussy, Satie, Chopin, Beethoven, Bach and Pachelbel, each tune played with, softly, over lofi drums.",
    "records": [
-    {
-     "id": "40-clair-de-lune",
-     "name": "CLAIR DE LUNE",
-     "credit": "Claude Debussy, 1905",
-     "bpm": 46,
-     "time": "6/8",
-     "keys": "piano",
-     "kit": "sticks",
-     "bass": "upright",
-     "lead": "keys",
-     "secs": 57,
-     "size": 4170,
-     "crc": 3508280854,
-     "sharp": true
-    },
-    {
-     "id": "41-gymnopedie",
-     "name": "GYMNOPEDIE NO 1",
-     "credit": "Erik Satie, 1888",
-     "bpm": 45,
-     "time": "6/8",
-     "keys": "piano",
-     "kit": "sticks",
-     "bass": "upright",
-     "lead": "keys",
-     "secs": 69,
-     "size": 4002,
-     "crc": 1766548004,
-     "sharp": true
-    },
     {
      "id": "42-gnossienne",
      "name": "GNOSSIENNE NO 1",
@@ -365,7 +335,7 @@
   {
    "name": "ELECTROJAZZ",
    "slug": "electrojazz",
-   "about": "Ten records for late at night: an electric piano, a vibraphone, a muted trumpet and an upright bass, over a quiet beat. Then four of electroswing to wake the room up: four on the floor, a striding piano and a saxophone. And one in five, the ride cymbal swinging three beats and two. All Lo-FM's own tunes.",
+   "about": "Six records for late at night: an electric piano, a vibraphone, a muted trumpet and an upright bass, over a quiet beat. Then four of electroswing to wake the room up: four on the floor, a striding piano and a saxophone. And one in five, the ride cymbal swinging three beats and two. All Lo-FM's own tunes.",
    "records": [
     {
      "id": "60-night-bus",
@@ -398,36 +368,6 @@
      "sharp": true
     },
     {
-     "id": "62-blue-circuit",
-     "name": "BLUE CIRCUIT",
-     "credit": "Lo-FM",
-     "bpm": 92,
-     "time": "4/4",
-     "keys": "vibes",
-     "kit": "sticks",
-     "bass": "upright",
-     "lead": "trumpet",
-     "secs": 63,
-     "size": 4124,
-     "crc": 641858061,
-     "sharp": true
-    },
-    {
-     "id": "63-late-train-home",
-     "name": "LATE TRAIN HOME",
-     "credit": "Lo-FM",
-     "bpm": 72,
-     "time": "4/4",
-     "keys": "guitar",
-     "kit": "sticks",
-     "bass": "pluck",
-     "lead": "keys",
-     "secs": 73,
-     "size": 4132,
-     "crc": 3930422932,
-     "sharp": true
-    },
-    {
      "id": "64-rooftop-aerials",
      "name": "ROOFTOP AERIALS",
      "credit": "Lo-FM",
@@ -440,36 +380,6 @@
      "secs": 58,
      "size": 4118,
      "crc": 1168941263,
-     "sharp": true
-    },
-    {
-     "id": "65-slow-dial",
-     "name": "SLOW DIAL",
-     "credit": "Lo-FM",
-     "bpm": 66,
-     "time": "4/4",
-     "keys": "strings",
-     "kit": "sticks",
-     "bass": "upright",
-     "lead": "trumpet",
-     "secs": 73,
-     "size": 4024,
-     "crc": 3022960695,
-     "sharp": true
-    },
-    {
-     "id": "66-corner-table",
-     "name": "CORNER TABLE",
-     "credit": "Lo-FM",
-     "bpm": 66,
-     "time": "6/8",
-     "keys": "piano",
-     "kit": "sticks",
-     "bass": "upright",
-     "lead": "vibes",
-     "secs": 40,
-     "size": 4080,
-     "crc": 2307428374,
      "sharp": true
     },
     {
@@ -598,7 +508,7 @@
   {
    "name": "LO-FM",
    "slug": "lo-fm",
-   "about": "The record every Lo-FM comes with. Here so it can sit among the others on your list.",
+   "about": "Seven records to start a crate with: FIRST PRESSING, which every Lo-FM comes with, then two for the piano and four of late-night jazz from the other shelves.",
    "records": [
     {
      "id": "00-first-pressing",
@@ -613,6 +523,96 @@
      "secs": 62,
      "size": 4370,
      "crc": 809108745,
+     "sharp": true
+    },
+    {
+     "id": "40-clair-de-lune",
+     "name": "CLAIR DE LUNE",
+     "credit": "Claude Debussy, 1905",
+     "bpm": 46,
+     "time": "6/8",
+     "keys": "piano",
+     "kit": "sticks",
+     "bass": "upright",
+     "lead": "keys",
+     "secs": 57,
+     "size": 4170,
+     "crc": 3508280854,
+     "sharp": true
+    },
+    {
+     "id": "41-gymnopedie",
+     "name": "GYMNOPEDIE NO 1",
+     "credit": "Erik Satie, 1888",
+     "bpm": 45,
+     "time": "6/8",
+     "keys": "piano",
+     "kit": "sticks",
+     "bass": "upright",
+     "lead": "keys",
+     "secs": 69,
+     "size": 4002,
+     "crc": 1766548004,
+     "sharp": true
+    },
+    {
+     "id": "62-blue-circuit",
+     "name": "BLUE CIRCUIT",
+     "credit": "Lo-FM",
+     "bpm": 92,
+     "time": "4/4",
+     "keys": "vibes",
+     "kit": "sticks",
+     "bass": "upright",
+     "lead": "trumpet",
+     "secs": 63,
+     "size": 4124,
+     "crc": 641858061,
+     "sharp": true
+    },
+    {
+     "id": "63-late-train-home",
+     "name": "LATE TRAIN HOME",
+     "credit": "Lo-FM",
+     "bpm": 72,
+     "time": "4/4",
+     "keys": "guitar",
+     "kit": "sticks",
+     "bass": "pluck",
+     "lead": "keys",
+     "secs": 73,
+     "size": 4132,
+     "crc": 3930422932,
+     "sharp": true
+    },
+    {
+     "id": "65-slow-dial",
+     "name": "SLOW DIAL",
+     "credit": "Lo-FM",
+     "bpm": 66,
+     "time": "4/4",
+     "keys": "strings",
+     "kit": "sticks",
+     "bass": "upright",
+     "lead": "trumpet",
+     "secs": 73,
+     "size": 4024,
+     "crc": 3022960695,
+     "sharp": true
+    },
+    {
+     "id": "66-corner-table",
+     "name": "CORNER TABLE",
+     "credit": "Lo-FM",
+     "bpm": 66,
+     "time": "6/8",
+     "keys": "piano",
+     "kit": "sticks",
+     "bass": "upright",
+     "lead": "vibes",
+     "secs": 40,
+     "size": 4080,
+     "crc": 2307428374,
      "sharp": true
     }
    ]
