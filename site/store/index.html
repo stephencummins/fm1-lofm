@@ -42,6 +42,7 @@
     transition: transform .42s cubic-bezier(.3, .1, .2, 1), opacity .3s ease, filter .42s ease; cursor: pointer; }
   .sleeve img { display: block; width: 100%; height: 100%; pointer-events: none; }
   .sleeve img.sharp { image-rendering: pixelated; }
+  .sleeve canvas.alive { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
   .sleeve.front { cursor: pointer; }
   .sleeve.gone { transform: translateY(30px) rotateX(-84deg); opacity: 0; pointer-events: none; }
   .sleeve.deep { opacity: 0; pointer-events: none; }
@@ -172,12 +173,13 @@
     </ol>
   </main>
   <footer>
-    <p>The small covers in the list are drawn as the FM-1's screen draws them: 80 by 80, in 16 colours.</p>
+    <p>The small covers in the list are drawn as the FM-1's screen draws them: 80 by 80, in 16 colours. The cover at the front moves as it does on the FM-1 from Lo-FM 0.4.0: its lights and its weather are in the record's file.</p>
     <p>Not made by or connected with M-VAVE.</p>
   </footer>
 </div>
 <script src="gnome.js"></script>
 <script src="crate.js"></script>
+<script src="alive.js"></script>
 <script>
 (function () {
   "use strict";
@@ -258,7 +260,40 @@
     notes();
     try { history.replaceState(null, "", "#" + (it.rec ? it.rec.id : "pack-" + slug(it.pack))); } catch (e) {}
     document.querySelectorAll("#slots button").forEach(function (b) { b.classList.toggle("here", !!it.rec && b.dataset.id === it.rec.id); });
+    alive(it.rec ? els[S.at] : null, it.rec);
   }
+  // ---------- the front cover moves, as it does on the FM-1's screen (alive.js) ----------
+  var A = { cv: null, F: null, id: null, raf: 0, last: 0, still: matchMedia("(prefers-reduced-motion: reduce)") };
+  function alive(el, rec) {
+    var id = rec ? rec.id : null;
+    if (id === A.id) return;
+    A.id = id; A.F = null;
+    if (A.cv && A.cv.parentNode) A.cv.parentNode.removeChild(A.cv);
+    if (!id || A.still.matches) return;
+    new Promise(function (ok) { setTimeout(ok, 220); }).then(function () {          // not for a cover that is only flicked past
+      if (A.id !== id) throw 0;
+      return file(id);
+    }).then(function (bytes) {
+      if (A.id !== id) return;
+      var F = window.LofmAlive.read(bytes);
+      if (!F) return;
+      if (!A.cv) { A.cv = document.createElement("canvas"); A.cv.width = A.cv.height = 240; A.cv.className = "alive"; A.cv.setAttribute("aria-hidden", "true"); }
+      A.cv.getContext("2d").clearRect(0, 0, 240, 240);
+      el.insertBefore(A.cv, el.querySelector(".tick"));
+      A.F = F;
+      if (!A.raf) A.raf = requestAnimationFrame(frame);
+    }).catch(function () {});
+  }
+  function frame(now) {
+    A.raf = 0;
+    if (!A.F || document.hidden) return;                  // it starts again when the page is looked at, or a record comes to the front
+    A.raf = requestAnimationFrame(frame);
+    if (now - A.last < 66) return;                        // fifteen pictures a second is plenty
+    A.last = now;
+    var t = now / 1000, at = playing === A.id && !audio.paused ? audio.currentTime : t;      // the lights keep the beat of what is heard
+    window.LofmAlive.draw(A.cv.getContext("2d"), A.F, t, at * A.F.bpm / 60, 0.35);
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && A.F && !A.raf) A.raf = requestAnimationFrame(frame); });
   function go(n) {
     n = Math.max(0, Math.min(S.items.length - 1, n));
     if (n === S.at) return;
