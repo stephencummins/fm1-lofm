@@ -115,6 +115,8 @@
   .mine progress[hidden] { display: none; }
   .say { margin: 12px 0 0; min-height: 1.55em; max-width: 72ch; }
   .say.bad { color: var(--holly); }
+  .how.over { color: #ff8a80; }
+  #count.over { color: var(--holly); }
   .steps { margin: 0; padding: 22px 16px 22px 38px; max-width: 70ch; }
   .steps li { margin: 0 0 6px; }
   footer { padding: 18px 16px 22px; font-size: 13.5px; color: var(--mute); border-top: 1px solid var(--rule); }
@@ -304,11 +306,13 @@
     var it = S.items[S.at], h;
     if (it.pack) {
       var ids = it.pack.records.map(function (r) { return r.id; }), have = ids.filter(function (id) { return S.list.indexOf(id) >= 0; }).length;
-      var room = S.slots - S.list.length;
+      var room = S.slots - S.list.length, want = ids.length - have, fit = Math.min(room, want);
       h = '<span class="label">record pack ' + (it.n + 1) + '</span><h2>' + esc(it.pack.name) + '</h2><p class="credit">' + esc(it.pack.about) + '</p>' +
         '<dl><dt>records</dt><dd>' + ids.length + '</dd><dt>on your list</dt><dd>' + have + '</dd></dl><div class="acts">' +
-        (have < ids.length ? '<button type="button" class="btn go" data-do="all"' + (room ? "" : " disabled") + '>Add ' + (have ? "the rest" : "all " + ids.length) + '</button>' : "") +
+        (have < ids.length ? '<button type="button" class="btn go" data-do="all"' + (room ? "" : " disabled") + '>Add ' + (fit && fit < want ? "the first " + fit : have ? "the rest" : "all " + ids.length) + '</button>' : "") +
         (have ? '<button type="button" class="btn" data-do="none">Take them off</button>' : "") + '</div>' +
+        (want && !room ? '<p class="how over" role="status">Your list is full: an FM-1 holds ' + S.slots + ' records. Take some off to add these.</p>'
+          : fit < want ? '<p class="how over" role="status">Only ' + fit + ' of these ' + want + ' will fit: an FM-1 holds ' + S.slots + ' records, and your list has ' + S.list.length + '.</p>' : "") +
         '<p class="how">Click the card to flick on to the records.</p>';
     } else {
       var r = it.rec, n = S.list.indexOf(r.id), full = S.list.length >= S.slots;
@@ -318,6 +322,7 @@
         '<button type="button" class="btn" data-do="listen" aria-pressed="' + (playing === r.id) + '">' + (playing === r.id ? "■ Stop" : "▶ Listen") + '</button>' +
         (n < 0 ? '<button type="button" class="btn go" data-do="add"' + (full ? " disabled" : "") + '>' + (full ? "The list is full" : "Add to my FM-1") + '</button>'
                : '<button type="button" class="btn" data-do="off">Take off my list</button>') + '</div>' +
+        (n < 0 && full ? '<p class="how over" role="status">An FM-1 holds ' + S.slots + ' records, and your list has ' + S.slots + '. Take one off to add this one.</p>' : "") +
         (n < 0 ? "" : '<div class="order"><span class="label">slot ' + (n + 1) + '</span><button type="button" data-do="up"' + (n ? "" : " disabled") + '>← earlier</button><button type="button" data-do="down"' + (n < S.list.length - 1 ? "" : " disabled") + '>later →</button></div>');
     }
     var was = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.do : null;
@@ -403,7 +408,8 @@
     });
     var n = S.list.length, it = S.items[S.at];
     document.querySelectorAll("#slots button").forEach(function (b) { b.classList.toggle("here", !!(it && it.rec) && b.dataset.id === it.rec.id); });
-    $("#count").textContent = n + " of " + S.slots;
+    $("#count").textContent = n + " of " + S.slots + (n >= S.slots ? " \u00b7 full" : "");
+    $("#count").classList.toggle("over", n >= S.slots);
     $("#put").textContent = S.sure ? "Yes, put mine on" : n ? "Put " + (n === 1 ? "this one" : "these " + n) + " on the FM-1" : "Take every record off the FM-1";
     $("#clear").disabled = !n || S.busy;
     $("#put").disabled = S.busy || !navigator.requestMIDIAccess;
