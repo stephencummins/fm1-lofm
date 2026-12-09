@@ -12,6 +12,7 @@
     "dim7": [0, 3, 6, 9], "m7b5": [0, 3, 6, 10], "sus4": [0, 5, 7], "sus2": [0, 2, 7], "7sus4": [0, 5, 7, 10],
     "add9": [0, 4, 7, 2],
   };
+  const WEATHER = ["none", "rain", "snow", "bubbles", "smoke", "motes"], LIGHTS = ["flicker", "twinkle", "pulse", "glow"];   /* core/lf_scene.h */
   const SHOTS = ["tree", "pond", "lot", "walk", "flakes", "window", "snowman", "sleigh", "night", "bleak", "cover"];
   const KITS = ["sticks", "brushes"];
   const KEYS = ["piano", "ep", "organ", "guitar", "vibes", "strings", "celesta"];
@@ -84,7 +85,7 @@
 
   function parse(text) {
     const t = { name: null, credit: "", bar: 16, tempo: 76.0, swing: 58.0, kit: "sticks", keys: "piano", voice: 52, loop: null,
-                swing8: 0, record: null, shot: "tree", drums: 0.0, bass: "pluck", lead: "keys", beats: new Map(), sections: [] };
+                swing8: 0, record: null, shot: "tree", drums: 0.0, bass: "pluck", lead: "keys", weather: "none", lights: [], beats: new Map(), sections: [] };
     let cur = null;
     text.split(/\r?\n/).forEach((raw, i) => {
       const line = /^\s*#/.test(raw) ? "" : (raw + "\n").replace(/\s#\s.*\n?$/, "").replace(/\s+$/, "");
@@ -94,7 +95,13 @@
         const key = sp < 0 ? body : body.slice(0, sp), rest = sp < 0 ? "" : body.slice(sp + 1).trim();
         if (!/^\s/.test(line)) {
           cur = null;
-          if (["name", "credit", "kit", "keys", "loop", "shot", "bass", "lead"].includes(key)) t[key] = rest;
+          if (["name", "credit", "kit", "keys", "loop", "shot", "bass", "lead", "weather"].includes(key)) t[key] = rest;
+          else if (key === "light") {                       /* "light FFD26A flicker": a colour of the cover, and how it changes */
+            const w = rest.split(/\s+/);
+            if (w.length !== 2 || !/^[0-9A-Fa-f]{6}$/.test(w[0]) || !LIGHTS.includes(w[1]))
+              throw new Bad("light is a colour of the cover (six figures, as FFD26A), then " + LIGHTS.slice(0, -1).join(", ") + " or " + LIGHTS[LIGHTS.length - 1]);
+            t.lights.push([w[0].toUpperCase(), w[1]]);
+          }
           else if (key === "bar" || key === "voice") t[key] = whole(rest);
           else if (key === "tempo" || key === "drums") t[key] = number(rest);
           else if (key === "record") throw new Bad("a track that is a recording cannot be made into a record here");
@@ -148,13 +155,15 @@
   function build(text) {
     const t = parse(text), steps = t.bar;
     if (!t.name) throw new Bad("no name");
-    if (steps !== 12 && steps !== 16) throw new Bad("bar must be 16 (four beats) or 12 (two beats of three)");
+    if (steps !== 12 && steps !== 16 && steps !== 20) throw new Bad("bar must be 16 (four beats), 12 (two beats of three) or 20 (five beats)");
     if (!KITS.includes(t.kit) || !KEYS.includes(t.keys)) throw new Bad("kit is sticks or brushes; keys is " + KEYS.join(", "));
     if (!BASS.includes(t.bass) || !LEAD.includes(t.lead)) throw new Bad("bass is " + BASS.join(" or ") + "; lead is " + LEAD.join(", "));
     if (!(t.drums >= -24.0 && t.drums <= 6.0)) throw new Bad("drums is how loud the drums are, in dB: -24 to 6 (0 if left out)");
+    if (!WEATHER.includes(t.weather)) throw new Bad("weather is one of: " + WEATHER.join(", "));
+    if (t.lights.length > 4) throw new Bad("a cover has four lights at most");
     if (!SHOTS.includes(t.shot)) throw new Bad("shot is one of: " + SHOTS.join(", "));
     if (!(t.tempo >= 40 && t.tempo <= 200) || !(t.swing >= 50 && t.swing <= 70)) throw new Bad("tempo is 40..200, swing 50..70");
-    if (t.swing8 && steps !== 16) throw new Bad("the eighths swing only in a bar of 16");
+    if (t.swing8 && steps === 12) throw new Bad("the eighths swing only in a bar of 16 or 20");
     if (!t.beats.size || !t.sections.length) throw new Bad("a track needs a beat and a section");
     const beats = Array.from(t.beats.keys());
     for (const [name, b] of t.beats)
@@ -205,6 +214,26 @@
 
   /* a built track as a record's file (core/lf_rec.h); cover: its 3232 bytes as the record keeps them, or nothing.
      Refuses what an FM-1 would refuse (core/lf_rec.c), so a record made here is one that plays. */
+  /* what moves on a cover, as the record keeps it after the cover (core/lf_rec.h); nothing if nothing does */
+  function fxOf(t, cover) {
+    if (!cover || (t.weather === "none" && !t.lights.length)) return [];
+    const used = new Set();
+    for (let i = 32; i < cover.length; i++) { used.add(cover[i] >> 4); used.add(cover[i] & 15); }
+    const idx = Array.from(used).sort((a, b) => a - b), pal = i => cover[2 * i] | cover[2 * i + 1] << 8;
+    const out = [0x46, 0x58, WEATHER.indexOf(t.weather), t.lights.length];
+    for (const [hexa, how] of t.lights) {
+      const r = parseInt(hexa.slice(0, 2), 16), g = parseInt(hexa.slice(2, 4), 16), b = parseInt(hexa.slice(4, 6), 16);
+      const v = (r >> 3) << 11 | (g >> 2) << 5 | b >> 3, at = idx.find(i => pal(i) === v);
+      if (at === undefined) {
+        const h2 = x => x.toString(16).toUpperCase().padStart(2, "0");
+        const have = idx.map(i => h2(Math.floor((pal(i) >> 11) * 255 / 31)) + h2(Math.floor((pal(i) >> 5 & 63) * 255 / 63)) + h2(Math.floor((pal(i) & 31) * 255 / 31))).join(" ");
+        throw new Bad(`${t.name}: light ${hexa}: the cover has no such colour (it has: ${have})`);
+      }
+      out.push(at, LIGHTS.indexOf(how) + 1);
+    }
+    return out;
+  }
+
   function pack(built, cover) {
     const { t, beats, secs, loop } = built, steps = t.bar, body = new Array(44).fill(0);
     const ascii = (s, what, lo, hi) => {
@@ -232,6 +261,7 @@
       stab.push(bars, beats.indexOf(s.beat), s.parts, 0, ...u16(c), ...where.flatMap(u16), 0, 0);
     }
     const bAt = put(btab, true), sAt = put(stab, true), cAt = cover ? put(cover, true) : 0;
+    put(fxOf(t, cover));                                               /* straight after the cover */
     if (t.shot === "cover" && !cover) throw new Bad("shot cover, and no cover");
     if (body.length > MAX) throw new Bad(`${body.length} bytes as a record: ${MAX} is the most`);
     const out = Uint8Array.from(body), v = new DataView(out.buffer);
@@ -250,8 +280,8 @@
   /* the text made into a record, and what to say of it: { rec, name, bars, secs (once through), sections, loop } */
   function make(text, cover) {
     const b = build(text), rec = pack(b, cover), bars = b.secs.reduce((n, s) => n + s.bars, 0);
-    return { rec, name: b.t.name, bars, secs: bars * (b.t.bar === 16 ? 4 : 2) * 60 / b.t.tempo, sections: b.secs.length, loop: b.secs[b.loop].s.name,
-             new_sounds: KEYS.indexOf(b.t.keys) > 3 || b.t.bass !== "pluck" || b.t.lead !== "keys" };
+    return { rec, name: b.t.name, bars, secs: bars * (b.t.bar === 16 ? 4 : b.t.bar === 20 ? 5 : 2) * 60 / b.t.tempo, sections: b.secs.length, loop: b.secs[b.loop].s.name,
+             new_sounds: KEYS.indexOf(b.t.keys) > 3 || b.t.bass !== "pluck" || b.t.lead !== "keys" || b.t.bar === 20 };
   }
 
   const api = { Bad, QUALITY, KEYS, BASS, LEAD, KITS, PATTERN, LINES, MAX, SECS, BEATS, NAME, chord, parse, build, pack, make };
