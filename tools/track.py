@@ -20,6 +20,9 @@ SHOTS = ["tree", "pond", "lot", "walk", "flakes", "window", "snowman", "sleigh",
 KEYS = ["piano", "ep", "organ", "guitar", "vibes", "strings", "celesta"]    # core/lofm.h: LF_KEYS_*, in its order
 BASS = ["pluck", "upright"]                                      # LF_BASS_*
 LEAD = ["keys", "trumpet", "vibes", "sax"]                              # LF_LEAD_*
+WEATHER = ["none", "rain", "snow", "bubbles", "smoke", "motes"]   # core/lf_scene.h: LF_WX_*, in its order
+LIGHTS = ["flicker", "twinkle", "pulse", "glow"]                 # LF_LIGHT_*: 1 on
+BEATS = {16: 4, 12: 2, 20: 5}                                   # beats in a bar, by its steps
 PARTS = {"keys": 1, "bass": 2, "drums": 4, "tune": 8, "bells": 16, "arp": 32, "all": 63, "none": 0}
 PATTERN = {"kick": "123456789", "snare": "123456789rs", "hat": "123456789oRr", "foot": "123456789",
            "shaker": "123456789", "sleigh": "123456789", "comp": "123456789n", "bass": "R5oan"}
@@ -84,7 +87,7 @@ def notes(text, steps, what):
 
 def parse(path):
     t = {"name": None, "credit": "", "bar": 16, "tempo": 76.0, "swing": 58.0, "kit": "sticks", "keys": "piano",
-         "voice": 52, "loop": None, "swing8": 0, "record": None, "shot": "tree", "drums": 0.0, "bass": "pluck", "lead": "keys",
+         "voice": 52, "loop": None, "swing8": 0, "record": None, "shot": "tree", "drums": 0.0, "bass": "pluck", "lead": "keys", "weather": "none", "lights": [],
          "beats": {}, "sections": []}
     cur, where = None, ""
     for ln, raw in enumerate(open(path), 1):
@@ -96,8 +99,13 @@ def parse(path):
             rest = rest.strip()
             if not line[0].isspace():
                 cur = None
-                if key in ("name", "credit", "kit", "keys", "loop", "shot", "bass", "lead"):
+                if key in ("name", "credit", "kit", "keys", "loop", "shot", "bass", "lead", "weather"):
                     t[key] = rest
+                elif key == "light":                    # "light FFD26A flicker": a colour of the cover, and how it changes
+                    w = rest.split()
+                    if len(w) != 2 or not re.fullmatch(r"[0-9A-Fa-f]{6}", w[0]) or w[1] not in LIGHTS:
+                        raise Bad("light is a colour of the cover (six figures, as FFD26A), then " + ", ".join(LIGHTS[:-1]) + " or " + LIGHTS[-1])
+                    t["lights"].append((w[0].upper(), w[1]))
                 elif key in ("bar", "voice"):
                     t[key] = int(rest)
                 elif key in ("tempo", "drums"):
@@ -168,14 +176,18 @@ def build(path):
     try:
         if not t["name"]:
             raise Bad("no name")
-        if steps not in (12, 16):
-            raise Bad("bar must be 16 (four beats) or 12 (two beats of three)")
+        if steps not in (12, 16, 20):
+            raise Bad("bar must be 16 (four beats), 12 (two beats of three) or 20 (five beats)")
         if t["kit"] not in ("sticks", "brushes") or t["keys"] not in KEYS:
             raise Bad("kit is sticks or brushes; keys is " + ", ".join(KEYS))
         if t["bass"] not in BASS or t["lead"] not in LEAD:
             raise Bad("bass is " + " or ".join(BASS) + "; lead is " + ", ".join(LEAD))
         if not -24.0 <= t["drums"] <= 6.0:
             raise Bad("drums is how loud the drums are, in dB: -24 to 6 (0 if left out)")
+        if t["weather"] not in WEATHER:
+            raise Bad("weather is one of: " + ", ".join(WEATHER))
+        if len(t["lights"]) > 4:
+            raise Bad("a cover has four lights at most")
         if t["shot"] not in SHOTS:
             raise Bad("shot is one of: " + ", ".join(SHOTS))
         if t["record"]:                                 # its length and its bars give the tempo
@@ -189,11 +201,11 @@ def build(path):
             if len(raw) - 12 != (n + 1) // 2:
                 raise Bad(f"record: {t['record'][0]} is cut short")
             t["rec"] = (raw[12:], n, rate, idx0)
-            t["tempo"] = t["record"][1] * (4 if steps == 16 else 2) * 60 / (n / rate)
+            t["tempo"] = t["record"][1] * BEATS[steps] * 60 / (n / rate)
         if not 40 <= t["tempo"] <= 200 or not 50 <= t["swing"] <= 70:
             raise Bad("tempo is 40..200, swing 50..70")
-        if t["swing8"] and steps != 16:
-            raise Bad("the eighths swing only in a bar of 16")
+        if t["swing8"] and steps == 12:
+            raise Bad("the eighths swing only in a bar of 16 or 20")
         if not t["beats"] or not t["sections"]:
             raise Bad("a track needs a beat and a section")
         beats = list(t["beats"])
@@ -285,6 +297,11 @@ def emit(tracks, covers=None):
             o.append(f"static const uint8_t t{i}_cover[] = {{")
             o.extend("    " + ",".join(str(b) for b in c[k:k + 40]) + "," for k in range(0, len(c), 40))
             o.append("};")
+    fx = [fx_of(tracks[i][0], c) for i, c in enumerate(covers)]
+    for i, f in enumerate(fx):                              # and what moves on it
+        if f:
+            o.append(f"static const uint8_t t{i}_fx[] = {{ " + ",".join(str(b) for b in f) + " };")
+    o.append("const uint8_t *const lf_fx[] = { " + ", ".join(f"t{i}_fx" if f else "0" for i, f in enumerate(fx)) + " };")
     o.append("const LfTrack *const lf_tracks[] = { " + ", ".join(f"&t{i}" for i in range(len(tracks))) + " };")
     o.append("const uint8_t *const lf_covers[] = { " + ", ".join(f"t{i}_cover" if c else "0" for i, c in enumerate(covers)) + " };")
     o.append(f"const int lf_ntracks = {len(tracks)};")
@@ -322,6 +339,24 @@ def cover_of(path):
     return bytes(out)
 
 
+def fx_of(t, cover):
+    """What moves on a cover, as the record keeps it after the cover (core/lf_rec.h); nothing if nothing does."""
+    if not cover or (t["weather"] == "none" and not t["lights"]):
+        return b""
+    pal = struct.unpack("<16H", cover[:32])
+    used = {b >> 4 for b in cover[32:]} | {b & 15 for b in cover[32:]}
+    out = bytearray(b"FX" + bytes([WEATHER.index(t["weather"]), len(t["lights"])]))
+    for hexa, how in t["lights"]:
+        r, g, b = int(hexa[0:2], 16), int(hexa[2:4], 16), int(hexa[4:6], 16)
+        v = (r >> 3) << 11 | (g >> 2) << 5 | b >> 3
+        at = [i for i in sorted(used) if pal[i] == v]
+        if not at:
+            have = " ".join(f"{(p >> 11) * 255 // 31:02X}{(p >> 5 & 63) * 255 // 63:02X}{(p & 31) * 255 // 31:02X}" for p in (pal[i] for i in sorted(used)))
+            raise Bad(f"{t['name']}: light {hexa}: the cover has no such colour (it has: {have})")
+        out += bytes([at[0], LIGHTS.index(how) + 1])
+    return bytes(out)
+
+
 def pack(track, cover=None):
     """One track as a record's file (core/lf_rec.h): what the record store sends to an FM-1."""
     t, beats, secs, loop = track
@@ -354,6 +389,7 @@ def pack(track, cover=None):
     b_at = put(btab, even=True)
     s_at = put(stab, even=True)
     c_at = put(cover, even=True) if cover else 0
+    put(fx_of(t, cover))                                    # straight after the cover
     if t["shot"] == "cover" and not cover:
         raise Bad(f"{t['name']}: shot cover, and no picture in tracks/covers")
     if len(body) > 8192:
@@ -406,7 +442,7 @@ def main():
             open(os.path.join(out, stem + ".lfr"), "wb").write(rec)
     for f, (t, beats, secs, loop) in zip(files, tracks):
         bars = sum(s[1] for s in secs)
-        secs_long = bars * (4 if t["bar"] == 16 else 2) * 60 / t["tempo"]
+        secs_long = bars * BEATS[t["bar"]] * 60 / t["tempo"]
         print(f"  {os.path.basename(f):22} {t['name']:26} {bars:3} bars, {secs_long:5.0f} s, {len(secs)} sections, back to '{secs[loop][0]['name']}'")
 
 

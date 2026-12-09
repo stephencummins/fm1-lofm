@@ -7,6 +7,9 @@
 name    CLAIR DE LUNE
 credit  Claude Debussy, 1905
 shot    cover
+light   EEE6D5 twinkle
+light   6A79AC twinkle
+light   F6EECD glow
 bar     12
 tempo   46
 swing   50

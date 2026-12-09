@@ -4,6 +4,8 @@
 name    TAPE HEAD
 credit  Lo-FM
 shot    cover
+light   FF594A pulse
+light   FFD26A glow
 bar     16
 tempo   88
 swing   66 eighths

@@ -26,7 +26,7 @@ typedef struct { const char *kick, *snare, *hat, *foot, *shaker, *sleigh, *comp,
 
 typedef struct {
     uint8_t bars, beat, parts;           /* how long; which beat; which parts play (LF_P_*) */
-    const LfChord *chord;                /* two a bar: its first half, its second */
+    const LfChord *chord;                /* two a bar: its first half, its second (in five: its three beats, its two) */
     const LfNote *tune; uint16_t n_tune; /* the tune, on the keys */
     const LfNote *bell; uint16_t n_bell; /* the glockenspiel's notes */
     const LfNote *arp; uint16_t n_arp;   /* and a line for the other keyboard: the piano under an electric piano, or the other way */
@@ -34,10 +34,10 @@ typedef struct {
 
 typedef struct {
     const char *name, *credit;
-    uint8_t steps;                       /* a bar: 16 (4/4, four steps a beat) or 12 (6/8, six steps a beat) */
+    uint8_t steps;                       /* a bar: 16 (4/4), 20 (5/4: three beats and two), four steps a beat; or 12 (6/8, six steps a beat) */
     uint8_t kit, keys;                   /* LF_KIT_*, LF_KEYS_* */
     uint8_t n_sections, loop_to;         /* after the last section, the one played next */
-    uint8_t swing8;                      /* 1: the swing is of the eighths (jazz), not of the sixteenths (hip-hop); 4/4 only */
+    uint8_t swing8;                      /* 1: the swing is of the eighths (jazz), not of the sixteenths (hip-hop); not in 6/8 */
     float bpm, swing;                    /* beats a minute; 0.5 straight .. 0.66 */
     const LfBeat *beat;
     const LfSection *section;
@@ -97,6 +97,7 @@ void lf_quiet(void);                            /* the needle lifts: every note 
 int lf_sounding(void);                          /* the notes on and not yet off */
 
 extern const LfTrack *const lf_tracks[];        /* lf_tracks.c: the records the firmware carries (tracks/builtin.list) */
+extern const uint8_t *const lf_fx[];            /* what moves on each one's cover (lf_rec.h, from "FX" on): 0, nothing */
 extern const uint8_t *const lf_covers[];        /* and each one's cover, as a record's file keeps it (lf_rec.h): 0, none */
 extern const int lf_ntracks;
 #endif

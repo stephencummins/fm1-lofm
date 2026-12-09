@@ -9,6 +9,11 @@
 /* A record's file names a shot (lf_rec.h). Numbers 0-9 were the scenes the Christmas edition (LoFM-1 0.1.0) drew
    in code; this firmware draws none of them, and shows every record's cover. */
 enum { LF_SHOT_COVER = 10, LF_SHOTS = 32 };
+/* What moves on a cover. A light is one of the cover's 16 colours and how it changes; the weather is drawn over the
+   picture, more of it as DUST goes up */
+enum { LF_LIGHT_FLICKER = 1, LF_LIGHT_TWINKLE, LF_LIGHT_PULSE, LF_LIGHT_GLOW, LF_LIGHT_N,   /* a lamp that dips now and then; single dots that blink, each in its own time; brighter on the beat; a slow breath */
+       LF_LIGHTS = 4 };                                                                        /* the most a cover has */
+enum { LF_WX_NONE, LF_WX_RAIN, LF_WX_SNOW, LF_WX_BUBBLES, LF_WX_SMOKE, LF_WX_MOTES, LF_WX_N };   /* motes: specks of light adrift */
 
 typedef struct {
     float t;                  /* seconds: the picture's bend, the static */
@@ -19,6 +24,7 @@ typedef struct {
     float filter;             /* the knob, -1..1: the picture goes soft and dim (left of the middle), or thin, only its edges left (right) */
     uint32_t held;            /* the slices held (bit i): their lamps glow */
     float stopped;            /* 0..1: the tape stopped: the picture loses its hold */
+    const uint8_t *fx;        /* the cover's lights and weather (lf_rec.h: "FX", the weather, how many lights, then a colour and a kind each); 0: none */
     const uint8_t *cover;     /* 16 colours (two bytes each, low first), then 80 rows of 80 pixels, two a byte (lf_rec.h); 0: a plain sleeve */
     /* CHOP's cuts: slashes across the picture, each a line (ax * x + ay * y = c, the pair a unit vector times 256) with
        what lies past it slid along the cut and a little away, by sx, sy pixels; gap: how wide the cut shows, in

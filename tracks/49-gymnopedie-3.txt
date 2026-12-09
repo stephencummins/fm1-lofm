@@ -6,6 +6,8 @@
 name    GYMNOPEDIE NO 3
 credit  Erik Satie, 1888
 shot    cover
+light   FFE2A4 flicker
+light   E68939 twinkle
 bar     12
 tempo   44
 swing   50

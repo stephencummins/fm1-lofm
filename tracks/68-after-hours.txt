@@ -1,15 +1,18 @@
-# After Hours: a tune of Lo-FM's own. The electric piano plays it through alone first, the room empty; then the
+# After Hours: a tune of Lo-FM's own, in A, low on the keys. The electric piano plays it through alone first, the room empty; then the
 # bass and a quiet beat come in under it, and an upright piano has the last word.
 # Its percussion is barely there (9 Dec 2026): every stroke at a third of its 0.3.0 level, the drums 14 dB further down.
 name    AFTER HOURS
 credit  Lo-FM
 shot    cover
+weather motes
+light   FFD26A flicker
 bar     16
 tempo   70
 swing   58
 kit     sticks
 drums   -23
 keys    ep
+voice   47
 bass    upright
 loop    head
 
@@ -24,13 +27,13 @@ beat main
   bass   R.........5...a.
 
 section in beat alone parts keys tune
-  chords Dmaj9 | C#m7 | Bm9 | E13 | Dmaj9 | C#m7 | F#m9 | %
-  tune   -:4 F#5:2 A5:2 C#6:4 B5:4 | G#5:6 E5:2 B4:8 | -:4 D5:2 F#5:2 A5:4 C#6:4 | B5:6 G#5:2 E5:8
-  tune   -:4 F#5:2 A5:2 C#6:4 E6:4 | B5:6 G#5:2 E5:8 | -:4 A5:2 G#5:2 F#5:4 C#5:4 | E5:4 F#5:12
+  chords Amaj9 | G#m7 | F#m9 | B13 | Amaj9 | G#m7 | C#m9 | %
+  tune   -:4 C#5:2 E5:2 G#5:4 F#5:4 | D#5:6 B4:2 F#4:8 | -:4 A4:2 C#5:2 E5:4 G#5:4 | F#5:6 D#5:2 B4:8
+  tune   -:4 C#5:2 E5:2 G#5:4 B5:4 | F#5:6 D#5:2 B4:8 | -:4 E5:2 D#5:2 C#5:4 G#4:4 | B4:4 C#5:12
 
 section head like in beat main parts keys bass drums tune
 
 section play like head parts all
-  tune   C#6:2 B5:2 A5:4 F#5:8 | E5:2 G#5:2 B5:4 G#5:8 | C#6:2 A5:2 F#5:4 D5:8 | E5:2 G#5:2 B5:4 D6:4 C#6:4
-  tune   C#6:2 B5:2 A5:4 F#5:8 | E5:2 G#5:2 B5:4 E6:8 | C#6:4 A5:4 G#5:4 F#5:4 | F#5:8 -:8
-  arp    -:16 | -:16 | -:16 | -:16 | -:16 | -:16 | -:16 | -:8 C#6:2@3 E6:2@3 F#6:4@3
+  tune   G#5:2 F#5:2 E5:4 C#5:8 | B4:2 D#5:2 F#5:4 D#5:8 | G#5:2 E5:2 C#5:4 A4:8 | B4:2 D#5:2 F#5:4 A5:4 G#5:4
+  tune   G#5:2 F#5:2 E5:4 C#5:8 | B4:2 D#5:2 F#5:4 B5:8 | G#5:4 E5:4 D#5:4 C#5:4 | C#5:8 -:8
+  arp    -:16 | -:16 | -:16 | -:16 | -:16 | -:16 | -:16 | -:8 G#5:2@3 B5:2@3 C#6:4@3

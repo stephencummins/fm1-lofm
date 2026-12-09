@@ -7,8 +7,9 @@ The FM-1 holds a crate of up to 32 records. One is built in; the rest come from 
 puts records on the FM-1 over USB, and from the record maker, a page where you write your own.
 
 - The site, with the installer, the emulator, the record store and the record maker: <https://lofm.stephen8n.com/>
-- 0.3.0 adds a saxophone, for the electroswing records in the store: a record that uses it needs 0.3.0 on the FM-1.
-  0.2.0 was the first release of the player. LoFM-1 0.1.0, the Christmas build with SNOW GNOMES built in, came before
+- 0.4.0 brings the covers to life (lights that flicker, twinkle and pulse; rain, snow, bubbles, smoke), adds a bar of
+  five beats and a phaser, and lets DUST go right down to a clean record. A record in five needs 0.4.0 on the FM-1.
+  0.3.0 added a saxophone, for the electroswing records in the store. 0.2.0 was the first release of the player. LoFM-1 0.1.0, the Christmas build with SNOW GNOMES built in, came before
   it; its eight records are now the store's first record pack.
 
 ## On the FM-1
@@ -67,7 +68,7 @@ muted trumpet, saxophone, vibraphone or the keys for the tune; sticks or brushes
     ./build.sh --web             # the firmware in the browser: app/build/emu/
     sh tests/run_tests.sh        # the core's checks, the record tools', then the simulator's scripts
     ./build.sh                   # the firmware itself: needs JieLi's toolchain (base/README.md)
-    ./build.sh --release 0.3.0   # a release package
+    ./build.sh --release 0.4.0   # a release package
 
 The first build fetches the recordings the samples are made from (CC0 1.0, each library's licence checked) into
 `build/` and packs them into `core/lf_samples.c`: `tools/samples/`.

@@ -5,6 +5,9 @@
 name    PENNY ARCADE
 credit  Lo-FM
 shot    cover
+light   FFD26A flicker
+light   BDF2E6 glow
+light   FF795A pulse
 bar     16
 tempo   132
 swing   66 eighths

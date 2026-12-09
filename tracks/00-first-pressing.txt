@@ -4,6 +4,7 @@
 name    FIRST PRESSING
 credit  Lo-FM
 shot    cover
+light   F6C241 glow
 bar     16
 tempo   78
 swing   58

@@ -3,6 +3,7 @@
 name    XMAS MINCE PIE
 credit  LoFM-1, after a sketch by Stephen Cummins
 shot    window
+weather motes
 bar     16
 tempo   71
 swing   58

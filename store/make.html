@@ -103,7 +103,9 @@
       <table>
         <tr><th><code>name</code></th><td>the record's name: capitals, 26 letters at most</td></tr>
         <tr><th><code>credit</code></th><td>who wrote it</td></tr>
-        <tr><th><code>bar</code></th><td><code>16</code> (4/4, four steps a beat) or <code>12</code> (6/8, six steps a beat)</td></tr>
+        <tr><th><code>bar</code></th><td><code>16</code> (4/4, four steps a beat), <code>12</code> (6/8, six steps a beat) or <code>20</code> (5/4: three beats and two, so a bar's second chord comes in on the fourth beat)</td></tr>
+        <tr><th><code>weather</code></th><td>what drifts over the cover as it plays: <code>rain</code>, <code>snow</code>, <code>bubbles</code>, <code>smoke</code> or <code>motes</code> (specks of light). DUST brings more</td></tr>
+        <tr><th><code>light</code></th><td>one of the cover's colours and how it changes, four at most: <code>light FFD26A flicker</code>, or <code>twinkle</code> (single dots blink), <code>pulse</code> (with the beat) or <code>glow</code></td></tr>
         <tr><th><code>tempo</code></th><td>beats a minute, 40 to 200</td></tr>
         <tr><th><code>swing</code></th><td>50 straight to 66 a triplet; <code>swing 66 eighths</code> swings the eighths instead</td></tr>
         <tr><th><code>kit</code></th><td><code>sticks</code> or <code>brushes</code></td></tr>
@@ -181,7 +183,7 @@
     try {
       S.made = T.make(text.value);
       var m = S.made;
-      v.textContent = "It adds up: this is a record." + (m.new_sounds ? " It uses the vibraphone, strings, celesta, upright bass, trumpet or saxophone, which need the newest Lo-FM on the FM-1." : "");
+      v.textContent = "It adds up: this is a record." + (m.new_sounds ? " It uses the vibraphone, strings, celesta, upright bass, trumpet or saxophone or is in five, which need the newest Lo-FM on the FM-1." : "");
       v.classList.remove("bad");
       $("#facts").innerHTML = "<dt>name</dt><dd>" + esc(m.name) + "</dd><dt>length</dt><dd>" + m.bars + (m.bars === 1 ? " bar" : " bars") + ", " + long(m.secs) + " once through</dd>" +
         "<dt>then</dt><dd>round again from " + esc(m.loop) + "</dd><dt>size</dt><dd>" + (m.rec.length / 1024).toFixed(1) + " KB of 8</dd>";

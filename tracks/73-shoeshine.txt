@@ -4,6 +4,8 @@
 name    SHOESHINE
 credit  Lo-FM
 shot    cover
+light   EECA5A twinkle
+light   FFD26A flicker
 bar     16
 tempo   144
 swing   66 eighths

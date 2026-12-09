@@ -3,6 +3,7 @@
 name    SLOW BELLS
 credit  LoFM-1, after a sketch by Stephen Cummins
 shot    pond
+weather snow
 bar     16
 tempo   90
 swing   54

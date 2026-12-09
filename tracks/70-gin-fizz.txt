@@ -4,6 +4,9 @@
 name    GIN FIZZ
 credit  Lo-FM
 shot    cover
+weather bubbles
+light   FFD26A glow
+light   F6EACD twinkle
 bar     16
 tempo   136
 swing   66 eighths

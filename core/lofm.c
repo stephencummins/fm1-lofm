@@ -763,7 +763,7 @@ static void fire(void)
 static float step_secs(int s)                                  /* a step's length: steps go in pairs, the first the longer */
 {
     float base = 60.0f / (trk->bpm * speed) / (trk->steps == 12 ? 6.0f : 4.0f);
-    if (trk->swing8 && trk->steps == 16)                       /* the eighths swing: a beat's first two steps the longer */
+    if (trk->swing8 && trk->steps != 12)                       /* the eighths swing: a beat's first two steps the longer */
         return base * 2.0f * (s & 2 ? 1.0f - trk->swing : trk->swing);
     return base * 2.0f * (s & 1 ? 1.0f - trk->swing : trk->swing);
 }
@@ -791,7 +791,7 @@ static void do_step(void)
     const LfTrack *t = trk;
     const LfSection *S = &t->section[sec];
     const LfBeat *B = &t->beat[S->beat];
-    int s = step, brushes = t->kit == LF_KIT_BRUSHES, slot = 2 * sbar + (s >= t->steps / 2), at = sbar * t->steps + s;
+    int s = step, brushes = t->kit == LF_KIT_BRUSHES, slot = 2 * sbar + (s >= (t->steps == 20 ? 12 : t->steps / 2)), at = sbar * t->steps + s;
     const LfChord *ch = &S->chord[slot], *was = slot ? &S->chord[slot - 1] : 0;
     int fresh = !was || was->root != ch->root || was->n[0] != ch->n[0] || was->n[1] != ch->n[1] || was->n[2] != ch->n[2] || was->n[3] != ch->n[3];
     unsigned on = parts & S->parts;
@@ -804,7 +804,7 @@ static void do_step(void)
     }
     if (s == 0 && t->rec && rec_bar++ % t->rec_bars == 0) post(0.0f, EV_REC, 0, 1.0f, 0, 1.0f, 0.5f);
     {                                                           /* the clock: six ticks a step, even through the swing, and where the drums are heard */
-        int a = t->swing8 && t->steps == 16 ? 4 : 2;
+        int a = t->swing8 && t->steps != 12 ? 4 : 2;
         if (s % a == 0) post(12.0f, EV_CLK, 6 * a, 0.0f, span(s, a), 0.0f, 0.0f);
     }
     float v;

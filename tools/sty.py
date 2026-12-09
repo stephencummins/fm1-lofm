@@ -160,7 +160,7 @@ def style(t, secs, loop):
     meta = lambda kind, data: bytes([0xFF, kind]) + vlq(len(data)) + data
     ev = []                                             # (tick, order, bytes): at one tick the note offs, then a marker, then the rest
     for i, e in enumerate([
-            meta(0x58, bytes([6, 3, 36, 8] if six else [4, 2, 24, 8])),
+            meta(0x58, bytes([6, 3, 36, 8] if six else [t["bar"] // 4, 2, 24, 8])),
             meta(0x51, struct.pack(">I", int(round(60e6 / (t["tempo"] * (1.5 if six else 1.0)))))[1:]),
             meta(0x03, t["name"].encode("ascii", "replace")),
             meta(0x06, b"SFF1"), meta(0x06, b"SInt"),

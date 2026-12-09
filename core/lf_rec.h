@@ -19,7 +19,10 @@
    bytes each); then for the tune, the bells and the arp a u16 where and a u16 how many (six bytes a note, at an
    even place: LfNote as it is in memory).
    The cover: 16 colours (u16 each, as the screen takes them: RGB 5-6-5), then 80 rows of 80 pixels, two a byte, the
-   left one in the high half. */
+   left one in the high half.
+   What moves on it (lf_scene.h), straight after the cover if there is any: "FX", u8 the weather (LF_WX_*), u8 how many
+   lights (4 at most), then for each a u8 which of the 16 colours and a u8 how it changes (LF_LIGHT_*). A firmware
+   from before this shows the cover still. */
 #ifndef LF_REC_H
 #define LF_REC_H
 #include "lofm.h"
@@ -37,6 +40,7 @@ typedef struct {
     LfSection sec[LF_REC_SECS];
     LfBeat beat[LF_REC_BEATS];
     const uint8_t *cover;            /* the colours, then the pixels (0: no cover) */
+    const uint8_t *fx;               /* what moves on it, from its "FX" on (0: nothing) */
     uint32_t crc;                    /* the file's own: which record this is */
     uint16_t len;
 } LfRec;

@@ -5,6 +5,8 @@
 name    O COME ALL YE FAITHFUL
 credit  J. F. Wade, c.1743
 shot    walk
+weather snow
+light   DEB66A flicker
 bar     16
 tempo   144
 swing   50

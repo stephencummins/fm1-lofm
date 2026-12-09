@@ -8,6 +8,7 @@
 name    CANON IN D
 credit  Johann Pachelbel, about 1680
 shot    cover
+light   FFF2D5 glow
 bar     16
 tempo   88
 swing   56

@@ -4,6 +4,7 @@
 name    SPATS
 credit  Lo-FM
 shot    cover
+weather motes
 bar     16
 tempo   140
 swing   66 eighths

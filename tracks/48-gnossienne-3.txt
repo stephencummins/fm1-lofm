@@ -7,6 +7,7 @@
 name    GNOSSIENNE NO 3
 credit  Erik Satie, 1890
 shot    cover
+light   FFE2A4 glow
 bar     16
 tempo   58
 swing   56

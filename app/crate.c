@@ -16,7 +16,7 @@
  *   06 slot                empty the slot           -> 46 slot 0
  *   07                     close the store: the records are counted again   -> 47 how many
  *   08                     which firmware is this? Asked at any time: the store stays as it is, the needle too
- *                                                    -> 48 version slots build*5 name (CRATE_WHO: "LO-FM 0.3.0", "LO-FM DEV")
+ *                                                    -> 48 version slots build*5 name (CRATE_WHO: "LO-FM 0.4.0", "LO-FM DEV")
  *                          build is the build's own number (FM1B_BUILD: base/tools/build.py prints it as "build"), so two
  *                          builds of one version can be told apart. A firmware from before this command says nothing.
  * A number in two bytes is its high seven bits, then its low seven; in five, the same from the top.
@@ -42,6 +42,7 @@ static LfRec crate_rec[CRATE_SLOTS];             /* each slot's record as the en
 static uint8_t crate_has[CRATE_SLOTS];
 static const LfTrack *crate_list[CRATE_SLOTS];   /* the records, in the slots' order */
 static const uint8_t *crate_cov[CRATE_SLOTS];    /* and their covers */
+static const uint8_t *crate_fx[CRATE_SLOTS];     /* and what moves on each */
 static int32_t crate_n;
 static volatile uint8_t crate_open;              /* the store is open: the interrupt plays nothing and says so (crate_seen) */
 static volatile uint8_t crate_seen;
@@ -58,6 +59,7 @@ static void crate_scan(void)
         crate_has[s] = p && lf_rec_open(p, CRATE_SLOT, &crate_rec[s]) == LF_REC_OK;
         if (crate_has[s]) {
             crate_cov[crate_n] = crate_rec[s].cover;
+            crate_fx[crate_n] = crate_rec[s].fx;
             crate_list[crate_n++] = &crate_rec[s].track;
         }
     }

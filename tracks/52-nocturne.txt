@@ -8,6 +8,8 @@
 name    NOCTURNE IN E FLAT
 credit  Frederic Chopin, 1832
 shot    cover
+light   F6F2DE twinkle
+light   F6C262 twinkle
 bar     12
 tempo   42
 swing   50

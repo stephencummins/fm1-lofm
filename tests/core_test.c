@@ -68,8 +68,8 @@ int main(void)
         CHECK(b0 == b1 && !memcmp(buf[0], buf[1], (size_t)n * sizeof(float)), "%s: seed 0 gave two different playings", T->name);
         render(T, 7, buf[1], secs);
         CHECK(memcmp(buf[0], buf[1], (size_t)n * sizeof(float)), "%s: seed 7 gave the same playing as seed 0", T->name);
-        /* the bars go by at the track's tempo: a bar is four beats, or two in 6/8, after a 0.9 s lead-in */
-        float bar = 60.0f / T->bpm * (T->steps == 12 ? 2.0f : 4.0f);
+        /* the bars go by at the track's tempo: a bar is four beats, two in 6/8 or five in 5/4, after a 0.9 s lead-in */
+        float bar = 60.0f / T->bpm * (T->steps == 12 ? 2.0f : T->steps == 20 ? 5.0f : 4.0f);
         int want = (int)(((float)(secs * 44100 / 256 * 256) / 44100.0f - 0.9f) / bar);
         CHECK(b0 == want, "%s: at bar %d after %d s, expected %d", T->name, b0, secs, want);
         /* it goes through its sections in order and comes round to its loop, at the bar the sections add up to */

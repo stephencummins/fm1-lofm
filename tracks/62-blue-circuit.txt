@@ -4,24 +4,27 @@
 name    BLUE CIRCUIT
 credit  Lo-FM
 shot    cover
+light   7BC6FF pulse
+light   295DC5 glow
 bar     16
 tempo   92
 swing   54
 kit     sticks
 drums   -19
 keys    vibes
+voice   57
 lead    trumpet
 bass    upright
 loop    groove
 
 beat alone
-  comp   ..6..5....6..5..
+  comp   ..3..2....3..2..
 
 beat main
   kick   2...1.....2..1..
   snare  ....r..1....r...
   hat    1.1.1.1.1.1.1.1.
-  comp   ..6..5....6..5..
+  comp   ..3..2....3..2..
   bass   R..R..5...R...a.
 
 section in beat alone parts keys

@@ -4,6 +4,8 @@
 name    SLOW DIAL
 credit  Lo-FM
 shot    cover
+light   FFBA4A glow
+light   FFD26A pulse
 bar     16
 tempo   66
 swing   58

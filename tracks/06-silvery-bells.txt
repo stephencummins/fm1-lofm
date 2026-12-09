@@ -3,6 +3,7 @@
 name    SILVERY BELLS
 credit  LoFM-1, after a sketch by Stephen Cummins
 shot    sleigh
+weather snow
 bar     16
 tempo   89
 swing   54

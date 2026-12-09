@@ -1,6 +1,6 @@
 # Lo-FM's build settings (base/tools/build.py)
 name = "lofm"                  # APP_NAME is in app.h; this names the build's files
-id_prefix = "FM-1_357"         # Lo-FM's number, as LoFM-1 0.1.0 had it and the hub was told: 0.3.0 is FM-1_357000300
+id_prefix = "FM-1_357"         # Lo-FM's number, as LoFM-1 0.1.0 had it and the hub was told: 0.4.0 is FM-1_357000400
 usb_manufacturer = "lofm"
 title = "Lo-FM"                 # the name people see
 usb_product = "LOFM FM-1"

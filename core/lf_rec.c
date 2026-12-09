@@ -78,7 +78,7 @@ int lf_rec_open(const uint8_t *p, uint32_t room, LfRec *r)
     t->loop_to = p[16]; t->swing8 = p[17]; t->shot = p[19];
     t->bpm = f32at(p, 20); t->swing = f32at(p, 24); t->drums = f32at(p, 28);
     t->rec = 0; t->rec_bars = 1; t->bass = p[42]; t->lead = p[43];
-    if ((steps != 12u && steps != 16u) || t->kit > LF_KIT_BRUSHES || t->keys >= LF_KEYS_N || !nsec || nsec > LF_REC_SECS ||
+    if ((steps != 12u && steps != 16u && steps != 20u) || t->kit > LF_KIT_BRUSHES || t->keys >= LF_KEYS_N || !nsec || nsec > LF_REC_SECS ||
         t->loop_to >= nsec || t->swing8 > 1u || !nbeat || nbeat > LF_REC_BEATS || t->shot >= LF_SHOTS ||
         !(t->bpm >= 30.0f && t->bpm <= 300.0f) || !(t->swing >= 0.5f && t->swing <= 0.75f) ||
         !(t->drums >= 0.0f && t->drums <= 2.0f) || t->bass >= LF_BASS_N || t->lead >= LF_LEAD_N)
@@ -117,6 +117,14 @@ int lf_rec_open(const uint8_t *p, uint32_t room, LfRec *r)
     o = u16at(p, 40);
     if (o && (o < HEAD || o + LF_COVER_BYTES > n)) return LF_REC_E_COVER;
     r->cover = o ? p + o : 0;
+    r->fx = 0;
+    if (o && o + LF_COVER_BYTES + 4u <= n && p[o + LF_COVER_BYTES] == 'F' && p[o + LF_COVER_BYTES + 1u] == 'X') {
+        const uint8_t *f = p + o + LF_COVER_BYTES;             /* what moves on the cover */
+        if (f[2] >= LF_WX_N || f[3] > LF_LIGHTS || o + LF_COVER_BYTES + 4u + 2u * f[3] > n) return LF_REC_E_COVER;
+        for (uint32_t k = 0; k < f[3]; k++)
+            if (f[4u + 2u * k] > 15u || !f[5u + 2u * k] || f[5u + 2u * k] >= LF_LIGHT_N) return LF_REC_E_COVER;
+        r->fx = f;
+    }
     if (t->shot == LF_SHOT_COVER && !o) return LF_REC_E_COVER;      /* a record that shows its cover has one */
     t->beat = r->beat; t->section = r->sec;
     r->crc = u32at(p, 8); r->len = (uint16_t)n;

@@ -4,6 +4,7 @@
 name    ROOFTOP AERIALS
 credit  Lo-FM
 shot    cover
+light   FFD26A flicker
 bar     16
 tempo   100
 swing   56

@@ -74,8 +74,8 @@ def main(out):
                 os.remove(wav)
                 open(mark, "w").close()
             bars = sum(s[1] for s in secs)
-            recs.append({"id": stem, "name": t["name"], "credit": t["credit"], "bpm": round(t["tempo"]), "time": "4/4" if t["bar"] == 16 else "6/8",
-                         "keys": t["keys"], "kit": t["kit"], "bass": t["bass"], "lead": t["lead"], "secs": round(bars * (4 if t["bar"] == 16 else 2) * 60 / t["tempo"]),
+            recs.append({"id": stem, "name": t["name"], "credit": t["credit"], "bpm": round(t["tempo"]), "time": {16: "4/4", 12: "6/8", 20: "5/4"}[t["bar"]],
+                         "keys": t["keys"], "kit": t["kit"], "bass": t["bass"], "lead": t["lead"], "secs": round(bars * track.BEATS[t["bar"]] * 60 / t["tempo"]),
                          "size": len(rec), "crc": crc, "sharp": side * 2 <= SIDE})
         p["records"] = recs
     json.dump({"slots": 32, "packs": packs}, open(os.path.join(out, "records.json"), "w"), indent=1)

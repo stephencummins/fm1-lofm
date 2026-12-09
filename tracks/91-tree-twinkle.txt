@@ -2,6 +2,8 @@
 name    TREE TWINKLE
 credit  LoFM-1
 shot    tree
+weather snow
+light   C59573 twinkle
 bar     12
 tempo   54
 swing   56

@@ -8,6 +8,9 @@
 name    MOONLIGHT SONATA
 credit  Ludwig van Beethoven, 1801
 shot    cover
+light   EEEAE6 twinkle
+light   CDD2EE twinkle
+light   F6F2E6 glow
 bar     12
 tempo   52
 swing   50

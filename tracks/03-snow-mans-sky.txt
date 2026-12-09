@@ -3,6 +3,7 @@
 name    SNOW MAN'S SKY
 credit  LoFM-1, after a sketch by Stephen Cummins
 shot    snowman
+weather snow
 bar     16
 tempo   83
 swing   56

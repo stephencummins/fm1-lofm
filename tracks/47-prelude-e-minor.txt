@@ -7,6 +7,10 @@
 name    PRELUDE IN E MINOR
 credit  Frederic Chopin, 1839
 shot    cover
+weather rain
+light   F6DE94 flicker
+light   FFB241 flicker
+light   CDDEE6 twinkle
 bar     16
 tempo   54
 swing   56

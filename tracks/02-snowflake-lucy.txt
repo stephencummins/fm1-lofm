@@ -3,6 +3,7 @@
 name    SNOWFLAKE LUCY
 credit  Stephen Cummins
 shot    flakes
+weather snow
 bar     16
 tempo   84
 swing   66 eighths

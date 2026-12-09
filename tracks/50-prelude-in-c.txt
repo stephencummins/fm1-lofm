@@ -7,6 +7,8 @@
 name    PRELUDE IN C
 credit  J. S. Bach, 1722
 shot    cover
+light   F6F2DE glow
+light   F6D262 pulse
 bar     16
 tempo   62
 swing   54

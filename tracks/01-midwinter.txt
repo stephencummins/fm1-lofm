@@ -2,6 +2,7 @@
 name    IN THE BLEAK MIDWINTER
 credit  Gustav Holst, 1906 (the tune "Cranham")
 shot    bleak
+weather snow
 bar     16
 tempo   72
 swing   58

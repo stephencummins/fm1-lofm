@@ -547,6 +547,7 @@ static void look(void)
     if (dt > 0.25f)
         dt = 0.25f;
     view.cover = crate_n ? crate_cov[want] : lf_covers[want];        /* the picture is the record's cover */
+    view.fx = crate_n ? crate_fx[want] : lf_fx[want];                /* and what moves on it */
     view.t += dt;
     if (view.t > 4096.0f)
         view.t -= 4096.0f;

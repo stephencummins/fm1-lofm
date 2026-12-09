@@ -1,0 +1,60 @@
+# Five Flights Up: a tune of Lo-FM's own, in five. The drums count it in alone, the ride cymbal swinging three
+# beats and two as Joe Morello swung it in Dave Brubeck's quartet; then an upright piano, the bass, and a soprano
+# saxophone with the tune. B minor. Each bar is three beats on one chord and two on the next.
+name    FIVE FLIGHTS UP
+credit  Lo-FM
+shot    cover
+light   FFD26A flicker
+light   F6EACD twinkle
+bar     20
+tempo   128
+swing   66 eighths
+kit     sticks
+drums   -9
+keys    piano
+voice   50
+lead    sax
+bass    upright
+loop    head
+
+# the ride: ding, ding-a, ding; ding, ding-a. The foot closes the hat on two and four.
+beat count
+  kick   2...........1.......
+  hat    r...r.r.r...r...r.r.
+  foot   ....3.......3.......
+
+beat main
+  kick   2...........1.......
+  snare  ..........r.......1.
+  hat    r...r.r.r...r...r.r.
+  foot   ....3.......3.......
+  comp   5.......4.....5.....
+  bass   R.......5...R...5.a.
+
+# the drums' two bars alone: the snare talks, the ride keeps on
+beat break
+  kick   3.........2.1.......
+  snare  ..2.3...2.3...3.2.33
+  hat    r...r.r.r...r...r.r.
+  foot   ....3.......3.......
+
+section in beat count parts drums
+  chords Bm9 Gmaj9 | Em9 F#7#5
+
+section vamp beat main parts keys bass drums
+  chords Bm9 Gmaj9 | Em9 F#7#5
+
+section head beat main parts keys bass drums tune
+  chords Bm9 Gmaj9 | Em9 F#7#5 | Bm9 Gmaj9 | Em9 F#7#5 | Bm9 Gmaj9 | Em9 F#7#5 | Bm9 Gmaj9 | F#7b9 Bm9
+  tune   F#5:4 D5:2 B4:2 C#5:4 D5:4 E5:4 | G5:6 E5:2 B4:4 A#4:4 C#5:4 | F#5:4 D5:2 B4:2 C#5:4 D5:2 F#5:2 A5:4 | G5:4 F#5:2 E5:2 D5:4 C#5:8
+  tune   F#5:4 D5:2 B4:2 C#5:4 D5:4 E5:4 | G5:6 E5:2 B4:4 A#4:4 C#5:4 | B5:4 A5:2 F#5:2 D5:4 E5:4 F#5:4 | E5:4 D5:2 C#5:2 A#4:4 B4:8
+
+section bridge beat main parts keys bass drums tune
+  chords Gmaj9 | Em9 A13 | Dmaj9 Bm7 | C#m7b5 F#7b9
+  tune   D5:2 E5:2 F#5:4 B5:4 A5:8 | G5:2 F#5:2 E5:4 G5:4 F#5:4 E5:4 | F#5:6 A5:2 D6:4 C#6:4 B5:4 | G5:4 E5:4 C#5:4 A#4:2 C#5:2 E5:4
+
+section again like head parts all
+  arp    -:20 | -:12 F#5:2@4 A#5:2@4 C#6:4@4 | -:20 | -:12 A#5:4@4 F#5:4@4 | -:20 | -:12 F#5:2@4 A#5:2@4 D6:4@4 | -:20 | -:12 D5:2@4 F#5:2@4 B5:4@4
+
+section break beat break parts drums
+  chords Bm9 Gmaj9 | Em9 F#7#5

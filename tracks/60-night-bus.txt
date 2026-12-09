@@ -4,6 +4,8 @@
 name    NIGHT BUS
 credit  Lo-FM
 shot    cover
+light   FFD26A flicker
+light   F6EACD twinkle
 bar     16
 tempo   84
 swing   58

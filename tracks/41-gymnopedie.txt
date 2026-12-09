@@ -6,6 +6,8 @@
 name    GYMNOPEDIE NO 1
 credit  Erik Satie, 1888
 shot    cover
+weather rain
+light   F6DA73 flicker
 bar     12
 tempo   45
 swing   50

@@ -1,15 +1,20 @@
-# Acid Rain: a tune of Lo-FM's own. The vibraphone lets its notes fall like rain down a lit window, over an electric
-# piano in F minor and the upright bass.
+# Acid Rain: a tune of Lo-FM's own. The vibraphone lets its notes fall like rain down a lit window, over an upright
+# piano, low down, in F minor and the upright bass, which opens it with the hat.
 # Its percussion is barely there (9 Dec 2026): every stroke at a third of its 0.3.0 level, the drums 14 dB further down.
 name    ACID RAIN
 credit  Lo-FM
 shot    cover
+weather rain
+light   CDE24A twinkle
+light   F6FA9C flicker
+light   7BCA5A glow
 bar     16
 tempo   78
 swing   60
 kit     sticks
 drums   -19
-keys    ep
+keys    piano
+voice   48
 lead    vibes
 bass    upright
 loop    groove
@@ -25,8 +30,9 @@ beat main
   comp   5.....4.........
   bass   R.......5.R...a.
 
-section in beat alone parts keys
-  chords Fm9 | Dbmaj9 | Bbm9 | C7#5
+# it opens on the bass and the hat alone, two bars, before the piano comes in
+section in beat main parts bass drums
+  chords Fm9 | C7#5
 
 section groove beat main parts keys bass drums
   chords Fm9 | Dbmaj9 | Bbm9 | C7#5

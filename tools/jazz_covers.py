@@ -330,11 +330,33 @@ def shoeshine():
     return im
 
 
+def five_flights_up():
+    """Five Flights Up: a tall house at night, a fire escape zig-zagging up its side, one window lit at the top."""
+    im, d, rng = new(74)
+    bands(d, [(0x0E, 0x12, 0x2E), (0x16, 0x1A, 0x40), (0x22, 0x22, 0x52)], 0, 80)
+    stars(d, rng, 12, CREAM, 30, (0x5A, 0x58, 0x88))
+    disc(d, 14, 12, 5, CREAM)
+    skyline(d, rng, 72, (0x0C, 0x0C, 0x1E), (0x8A, 0x70, 0x3C), 8, 20)
+    d.rectangle([30, 8, 62, 72], fill=(0x3A, 0x22, 0x2A)); d.rectangle([30, 8, 62, 9], fill=(0x6A, 0x40, 0x34))      # the house
+    for k in range(5):                                                                  # five floors: a landing and a flight each
+        y = 60 - k * 11
+        d.rectangle([36, y - 6, 41, y - 1], fill=LAMP if k == 4 else (0x1C, 0x12, 0x1C))   # the window: the top one lit
+        d.line([44, y, 60, y], fill=(0x8A, 0x8C, 0x90))                                 # the landing
+        d.line([44, y - 3, 60, y - 3], fill=(0x5A, 0x58, 0x88))                         # its rail
+        a, b = (46, 58) if k % 2 == 0 else (58, 46)
+        d.line([a, y + 11 if k else 72, b, y], fill=(0x8A, 0x8C, 0x90))                 # the flight up to it
+    d.rectangle([37, 14, 38, 16], fill=INK)                                            # somebody at the top window
+    d.rectangle([0, 72, 79, 79], fill=(0x18, 0x17, 0x26))                              # the street
+    d.rectangle([34, 64, 39, 72], fill=(0x24, 0x1A, 0x22))                             # the door
+    return im
+
+
 COVERS = (("60-night-bus", night_bus), ("61-acid-rain", acid_rain), ("62-blue-circuit", blue_circuit),
           ("63-late-train-home", late_train), ("64-rooftop-aerials", rooftop_aerials), ("65-slow-dial", slow_dial),
           ("66-corner-table", corner_table), ("67-tape-head", tape_head), ("68-after-hours", after_hours),
           ("69-last-orders", last_orders),
-          ("70-gin-fizz", gin_fizz), ("71-spats", spats), ("72-penny-arcade", penny_arcade), ("73-shoeshine", shoeshine))
+          ("70-gin-fizz", gin_fizz), ("71-spats", spats), ("72-penny-arcade", penny_arcade), ("73-shoeshine", shoeshine),
+          ("74-five-flights-up", five_flights_up))
 
 
 def main():

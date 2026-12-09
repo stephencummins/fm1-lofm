@@ -4,6 +4,8 @@
 name    LAST ORDERS
 credit  Lo-FM
 shot    cover
+weather smoke
+light   FFD26A flicker
 bar     16
 tempo   80
 swing   58

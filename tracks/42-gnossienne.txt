@@ -6,6 +6,7 @@
 name    GNOSSIENNE NO 1
 credit  Erik Satie, 1890
 shot    cover
+light   F6CA6A pulse
 bar     16
 tempo   62
 swing   56

@@ -6,6 +6,7 @@
 name    O HOLY NIGHT
 credit  Adolphe Adam, 1847
 shot    night
+light   C5B694 twinkle
 bar     12
 tempo   56
 swing   50

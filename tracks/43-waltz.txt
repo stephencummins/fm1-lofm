@@ -6,6 +6,9 @@
 name    WALTZ IN C SHARP MINOR
 credit  Frederic Chopin, 1847
 shot    cover
+weather motes
+light   FFF2B4 twinkle
+light   EEBA52 glow
 bar     12
 tempo   68
 swing   50

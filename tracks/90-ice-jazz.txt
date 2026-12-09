@@ -2,6 +2,8 @@
 name    ICE JAZZ
 credit  LoFM-1
 shot    lot
+weather snow
+light   E6BA41 flicker
 bar     16
 tempo   78
 swing   60
