@@ -452,7 +452,7 @@ static inline float rec_tick(void)
 static float wow_buf[WOW_N];
 static int wow_w;
 static float flut_ph, drift, drift_aim, turn_ph;              /* turn_ph: where the record is in its 1.8 s turn */
-static float rec_hp, rec_lp1, rec_lp2, rec_hold, rec_smooth, rec_cut, tick_p, hiss_g;   /* the last three: set a block */
+static float rec_hp, rec_lp1, rec_lp2, rec_hold, rec_smooth, rec_cut, tick_p, hiss_g, surf_g;   /* the last four: set a block */
 static float hiss_lp, rumble_lp, tick_y1, tick_y2, tick_a1, tick_a2, tick_in, tick_norm, thump, thump_ph;
 
 /* through 8 bits, companded, as an old sampler's: the code kept (the chopper's ring), and what it plays back as */
@@ -569,7 +569,7 @@ static inline void record_slow(float x, int ns)
     float wob = knob_now[LF_WOBBLE];
     /* wow (the turn of the record), flutter and a slow drift: a delay that moves */
     wow_buf[wow_w] = x;
-    turn_ph += K.turn; if (turn_ph >= 1.0f) { turn_ph -= 1.0f; tick_in += 0.03f + 0.1f * knob_now[LF_DUST]; tick_set(2600.0f, 3.0f); }
+    turn_ph += K.turn; if (turn_ph >= 1.0f) { turn_ph -= 1.0f; tick_in += surf_g * (0.03f + 0.1f * knob_now[LF_DUST]); tick_set(2600.0f, 3.0f); }
     flut_ph += K.flut; if (flut_ph >= 1.0f) flut_ph -= 1.0f;
     if ((wow_w & 255) == 0) drift_aim = rnds();
     drift += (drift_aim - drift) * K.drift;
@@ -593,12 +593,12 @@ static inline float record_fast(void)
     hiss_lp += (w - hiss_lp) * K.hiss;
     rumble_lp += (w - rumble_lp) * K.rumble;
     if (rnd() < tick_p) {
-        float a = rnd(); tick_in += (rnd() < 0.5f ? -1.0f : 1.0f) * a * a * a * (0.07f + 0.36f * knob_now[LF_DUST]);
+        float a = rnd(); tick_in += (rnd() < 0.5f ? -1.0f : 1.0f) * a * a * a * surf_g * (0.07f + 0.36f * knob_now[LF_DUST]);
         tick_set(1400.0f + 3200.0f * rnd(), 1.5f + 3.0f * rnd());
     }
     float t = tick_in + tick_a1 * tick_y1 + tick_a2 * tick_y2; tick_y2 = tick_y1; tick_y1 = t; tick_in = 0.0f;
     if (thump > 1e-4f) { thump_ph += K.thump_inc; thump *= K.thump; y += 0.35f * thump * fm_sin_turns(thump_ph); }
-    return y + hiss_lp * hiss_g + rumble_lp * 0.12f + t * tick_norm;
+    return y + hiss_lp * hiss_g + rumble_lp * 0.12f * surf_g + t * tick_norm;
 }
 
 /* ---- the DJ filter over everything: one knob, a low pass to the left, a high pass to the right ---- */
@@ -981,7 +981,9 @@ void lf_render(float *lr, int n)
     float fhz = hp ? 20.0f * fm_exp2f(7.6f * af) : 9000.0f * fm_exp2f(-5.6f * af);
     float fc = 2.0f * fm_sinf(3.14159265f * fhz * DT), wet = af * 25.0f > 1.0f ? 1.0f : af * 25.0f;   /* off in the middle */
     float dust = knob_now[LF_DUST];
-    rec_cut = pole3(5200.0f - 2700.0f * dust); tick_p = (1.5f + 26.0f * dust * dust) * DT; hiss_g = 0.006f + 0.02f * dust;
+    rec_cut = pole3(5200.0f - 2700.0f * dust); tick_p = (1.5f + 26.0f * dust * dust) * DT;
+    surf_g = dust < 0.5f ? 2.0f * dust : 1.0f;                  /* DUST right down: a clean record, no hiss, rumble or crackle */
+    hiss_g = surf_g * (0.006f + 0.02f * dust);
     for (int i = 0; i < n; i++) {
         if (lead_in > 0.0f) {                                   /* the needle lands, then the music starts */
             lead_in -= 1.0f;
