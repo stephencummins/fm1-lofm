@@ -2,7 +2,8 @@
 # sinking under it a half bar at a time, follow the Mutopia Project's edition (mutopiaproject.org, ChopinFF/O28/
 # Chop-28-4), in E minor as he wrote it; the chords are named as nearly as this firmware's can. The left hand's
 # quavers are the piano's. Then the tune's one sigh, a step up and back, is played with, the glockenspiel sighing
-# after it.
+# after it. Lofi drums under it: a kick, a rim click, a hat, behind the record.
+# Its percussion is barely there (9 Dec 2026): every stroke at a third of its 0.3.0 level, the drums 14 dB further down.
 name    PRELUDE IN E MINOR
 credit  Frederic Chopin, 1839
 shot    cover
@@ -10,12 +11,16 @@ bar     16
 tempo   54
 swing   56
 kit     sticks
+drums   -19
 keys    piano
 bass    upright
 voice   52
 loop    head
 
 beat pulse
+  kick  2.........1.....
+  snare ....r.......r...
+  hat   1.1.1.1.1.1.1.1.
   comp  3.2.2.2.3.2.2.2.
   bass  n.......n.......
 
@@ -23,14 +28,14 @@ section in beat pulse parts keys bass tune
   chords Em/G
   tune   -:12 B3:3@6 B4:1@6
 
-section head beat pulse parts keys tune bass
+section head beat pulse parts keys tune bass drums
   chords Em/G | B7sus4/F# B7/F# | B7/F Fdim7 | E7 Edim7 | Am/E Am6/E | Am6/E D#dim7
   chords D7 | Dm7 Ddim7 | Am/C | B7 Am6/C | B7 Am6/C | B7
   tune   B4:12@7 C5:4@7 | B4:12@7 C5:4@7 | B4:12@7 C5:4@7 | B4:12@7 Bb4:4@7 | A4:12@7 B4:4@7 | A4:12@7 B4:4@7
   tune   A4:12@7 B4:3@7 A4:1@6 | A4:12@7 G#4:8@7 A4:2@6 B4:2@6 D5:2@7 C5:2@6 E4:2@6 A4:2@6 | F#4:12@7 A4:4@7 | F#4:11@7 B4:1@5 A4:4@7
   tune   G4:2@6 F#4:2@6 C4:2@6 B3:2@6 D#4:2@6 F#4:2@6 D5:2@7 C5:1@6 B4:1@6
 
-section play beat pulse parts keys tune bass bells
+section play beat pulse parts keys tune bass bells drums
   chords Em | Am6/E | B7sus4 B7 | Em
   tune   B4:8@7 C5:4@7 B4:4@7 | A4:8@7 B4:4@7 A4:4@7 | F#4:4@6 A4:4@6 D#5:4@7 F#5:4@7 | E5:12@7 B3:3@6 B4:1@6
   bells  -:12 C6:2@4 B5:2@3 | -:12 B5:2@4 A5:2@3 | -:16 | -:4 B5:4@3 E6:8@4

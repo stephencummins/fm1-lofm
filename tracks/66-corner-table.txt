@@ -1,5 +1,6 @@
 # Corner Table: a tune of Lo-FM's own, in six-eight. An electric piano rocks two chords, the vibraphone has the
 # tune, and nothing hurries. D major.
+# Its percussion is barely there (9 Dec 2026): every stroke at a third of its 0.3.0 level, the drums 14 dB further down.
 name    CORNER TABLE
 credit  Lo-FM
 shot    cover
@@ -7,7 +8,7 @@ bar     12
 tempo   66
 swing   56
 kit     sticks
-drums   -6
+drums   -20
 keys    ep
 lead    vibes
 bass    upright
@@ -17,13 +18,10 @@ beat alone
   comp   5.....4.....
 
 beat main
-  hat    2.1.2.2.1.2.
-  comp   5.....4.....
-  bass   R.....5...a.
-
-# one bar each time round: a small figure on the hat
-beat turn
-  hat    2.1.2.2.1112
+  kick   2.........1.
+  snare  ......r.....
+  hat    1.1.1.1.1.1.
+  shaker 1..1..1..1..
   comp   5.....4.....
   bass   R.....5...a.
 
@@ -31,10 +29,7 @@ section in beat alone parts keys
   chords Dmaj9 | Gmaj9 | Dmaj9 | Gmaj9
 
 section groove beat main parts keys bass drums
-  chords Dmaj9 | Gmaj9 | Dmaj9
-
-section turn beat turn parts keys bass drums
-  chords Gmaj9
+  chords Dmaj9 | Gmaj9 | Dmaj9 | Gmaj9
 
 section head beat main parts keys bass drums tune
   chords Dmaj9 | Gmaj9 | Dmaj9 | Gmaj9 | Bm9 | E13 | Em9 | A13

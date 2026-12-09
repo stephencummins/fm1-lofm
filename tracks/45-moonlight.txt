@@ -3,7 +3,8 @@
 # (mutopiaproject.org, BeethovenLv/O27/moonlight), in C sharp minor as he wrote it. A bar here is HALF a bar of
 # his, two steps a triplet quaver; the tune's dotted pair is a long step and a short one. The piano keeps the
 # triplets, the electric piano sings; then the three repeated notes are played with, climbing, the glockenspiel
-# an octave above and a bar behind.
+# an octave above and a bar behind. Lofi drums under it: a kick, a rim click, a hat, behind the record.
+# Its percussion is barely there (9 Dec 2026): every stroke at a third of its 0.3.0 level, the drums 14 dB further down.
 name    MOONLIGHT SONATA
 credit  Ludwig van Beethoven, 1801
 shot    cover
@@ -11,11 +12,15 @@ bar     12
 tempo   52
 swing   50
 kit     sticks
+drums   -19
 keys    ep
 bass    upright
 loop    in
 
 beat still
+  kick  1.........1.
+  snare ......r.....
+  hat   1.1.1.1.1.1.
   bass  n.....n.....
 
 section in beat still parts arp bass
@@ -25,7 +30,7 @@ section in beat still parts arp bass
   arp    A3:2@4 C#4:2@3 E4:2@3 A3:2@4 C#4:2@3 E4:2@3 | A3:2@4 D4:2@3 F#4:2@3 A3:2@4 D4:2@3 F#4:2@3
   arp    G#3:2@4 C4:2@3 F#4:2@3 G#3:2@4 C#4:2@3 E4:2@3 | G#3:2@4 C#4:2@3 D#4:2@3 F#3:2@4 C4:2@3 D#4:2@3
 
-section head beat still parts tune arp bass
+section head beat still parts tune arp bass drums
   chords C#m | C#m | G#7/C | G#7/C | C#m | F#m | E/B | B7 | E | E
   tune   -:18 G#4:5@7 G#4:1@6 | G#4:18@7 G#4:5@7 G#4:1@6 | G#4:12@7 | A4:12@7 | G#4:12@7 | F#4:6@7 B4:6@7 | E4:18@7 -:6
   arp    E3:2@4 G#3:2@3 C#4:2@3 G#3:2@4 C#4:2@3 E4:2@3 | G#3:2@4 C#4:2@3 E4:2@3 G#3:2@4 C#4:2@3 E4:2@3
@@ -34,7 +39,7 @@ section head beat still parts tune arp bass
   arp    G#3:2@4 B3:2@3 E4:2@3 G#3:2@4 B3:2@3 E4:2@3 | A3:2@4 B3:2@3 D#4:2@3 A3:2@4 B3:2@3 D#4:2@3
   arp    G#3:2@4 B3:2@3 E4:2@3 G#3:2@4 B3:2@3 E4:2@3 | G#3:2@4 B3:2@3 E4:2@3 G#3:2@4 B3:2@3 E4:2@3
 
-section play beat still parts tune arp bass bells
+section play beat still parts tune arp bass bells drums
   chords C#m | C#m | C#m/B | C#m/B | A | A | G#7 | G#7
   tune   -:6 G#4:5@7 G#4:1@6 | G#4:12@7 | -:6 C#5:5@7 C#5:1@6 | C#5:12@7 | -:6 E5:5@7 E5:1@6 | E5:6@7 C#5:6@7 | D#5:12@7 | -:12
   bells  -:12 | -:6 G#5:5@4 G#5:1@3 | G#5:6@4 -:6 | -:6 C#6:5@4 C#6:1@3 | C#6:6@4 -:6 | -:12 | -:6 G#5:5@4 G#5:1@3 | G#5:12@4

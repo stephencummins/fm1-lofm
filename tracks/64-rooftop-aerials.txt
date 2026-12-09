@@ -1,5 +1,6 @@
-# Rooftop Aerials: a tune of Lo-FM's own. A small organ on the off beats, a quiet hi-hat between them, and a muted trumpet
+# Rooftop Aerials: a tune of Lo-FM's own. Four on the floor, a small organ on the off beats, and a muted trumpet
 # with a riff it will not let go of. G minor.
+# Its percussion is barely there (9 Dec 2026): every stroke at a third of its 0.3.0 level, the drums 14 dB further down.
 name    ROOFTOP AERIALS
 credit  Lo-FM
 shot    cover
@@ -7,24 +8,22 @@ bar     16
 tempo   100
 swing   56
 kit     sticks
-drums   -6
+drums   -20
 keys    organ
 lead    trumpet
 bass    upright
 loop    groove
 
 beat count
-  hat    ..2...2...2...2.
+  kick   2...2...2...2...
+  hat    ..1...1...1...1.
   comp   ..5..5....5..5..
 
 beat main
-  hat    ..2...2...2...2.
-  comp   ..5..5....5..5..
-  bass   R..5..R...R..o.a
-
-# one bar each time round: a small figure on the hat
-beat turn
-  hat    ..2...2...2.1112
+  kick   2...2...2...2...
+  snare  ....r.......r...
+  hat    ..1...1...1...1.
+  shaker 1.1.1.1.1.1.1.1.
   comp   ..5..5....5..5..
   bass   R..5..R...R..o.a
 
@@ -32,10 +31,7 @@ section in beat count parts keys drums
   chords Gm9 | % | Ebmaj9 | %
 
 section groove beat main parts keys bass drums
-  chords Gm9 | % | Ebmaj9
-
-section turn beat turn parts keys bass drums
-  chords Ebmaj9
+  chords Gm9 | % | Ebmaj9 | %
 
 section head beat main parts keys bass drums tune
   chords Gm9 | % | Ebmaj9 | % | Cm9 | D7#9 | Gm9 | %

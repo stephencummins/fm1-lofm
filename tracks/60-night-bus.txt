@@ -1,5 +1,6 @@
-# Night Bus: a tune of Lo-FM's own. An electric piano, a muted trumpet over it, the upright bass, and a hi-hat kept
+# Night Bus: a tune of Lo-FM's own. An electric piano, a muted trumpet over it, the upright bass, and a beat kept
 # behind the record. Nu-jazz in D minor: the top deck, late, the town going by.
+# Its percussion is barely there (9 Dec 2026): every stroke at a third of its 0.3.0 level, the drums 14 dB further down.
 name    NIGHT BUS
 credit  Lo-FM
 shot    cover
@@ -7,7 +8,7 @@ bar     16
 tempo   84
 swing   58
 kit     sticks
-drums   -5
+drums   -19
 keys    ep
 lead    trumpet
 bass    upright
@@ -17,13 +18,10 @@ beat alone
   comp   6.....4...5.....
 
 beat main
-  hat    2.1.2.1.2.1.2.1.
-  comp   6.....4...5.....
-  bass   R.....5...R...a.
-
-# one bar each time round: a small figure on the hat
-beat turn
-  hat    2.1.2.1.2.1.2112
+  kick   2.....1...2..1..
+  snare  ....r.......r..1
+  hat    1.1.1.1.1.1.1.1.
+  shaker ..1...1...1...1.
   comp   6.....4...5.....
   bass   R.....5...R...a.
 
@@ -31,10 +29,7 @@ section in beat alone parts keys
   chords Dm9 | Bbmaj9 | Gm9 | A7#9
 
 section groove beat main parts keys bass drums
-  chords Dm9 | Bbmaj9 | Gm9
-
-section turn beat turn parts keys bass drums
-  chords A7#9
+  chords Dm9 | Bbmaj9 | Gm9 | A7#9
 
 section head beat main parts keys bass drums tune
   chords Dm9 | Bbmaj9 | Gm9 | A7#9 | Dm9 | Bbmaj9 | Em7b5 A7b9 | Dm9

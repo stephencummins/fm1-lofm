@@ -1,7 +1,8 @@
 # Waltz in C sharp minor, Op. 64 No. 2: Frederic Chopin, 1847. The first sixteen bars' top line and bass, read
 # from the Brandus first edition as the Chopin Institute's Heritage in Open Access sets it down (github.com/pl-wnifc/
 # humdrum-chopin-first-editions, 064_2-1-BR-002). Four steps a crotchet. Then the little hop of its third bar is
-# played with, up through the chords, the glockenspiel landing where it lands.
+# played with, up through the chords, the glockenspiel landing where it lands. Lofi drums under it, behind the record.
+# Its percussion is barely there (9 Dec 2026): every stroke at a third of its 0.3.0 level, the drums 14 dB further down.
 name    WALTZ IN C SHARP MINOR
 credit  Frederic Chopin, 1847
 shot    cover
@@ -9,12 +10,16 @@ bar     12
 tempo   68
 swing   50
 kit     sticks
+drums   -19
 keys    piano
 bass    upright
 voice   54
 loop    head
 
 beat waltz
+  kick  2.........1.
+  snare ....r...r...
+  hat   1.1.1.1.1.1.
   comp  ....4...3...
   bass  R...........
 
@@ -26,7 +31,7 @@ section in beat bare parts keys bass tune
   chords C#m | G#7
   tune   -:20 G#4:4@7
 
-section head beat waltz parts keys tune bass
+section head beat waltz parts keys tune bass drums
   chords C#m | D#7 | G#7 | C#m | A/E | D#dim7/E | E7 | A
   chords G#7 | C#m | B7 | E | G#m/D# | D#7 | G#7 | G#7
   tune   E5:12@7 | D#5:12@7 | -:2 G#4:2@6 A4:2@6 -:1 G#4:1@6 D#5:4@7 | -:2 G#4:2@6 A4:2@6 -:1 G#4:1@6 C#5:4@7
@@ -35,7 +40,7 @@ section head beat waltz parts keys tune bass
   tune   D5:2@6 D#5:2@6 D#5:2@6 G#5:2@7 G#5:2@6 G5:2@6 | G5:2@6 F#5:2@6 F#5:2@6 F5:2@6 F5:2@6 E5:2@6
   tune   E5:2@6 D#5:2@6 D#5:2@6 D5:2@6 D5:2@6 C#5:2@6 | C#5:2@6 C5:2@6 C5:2@6 B4:2@6 B4:2@6 A4:2@6
 
-section play beat waltz parts keys tune bass bells
+section play beat waltz parts keys tune bass drums bells
   chords C#m | G#7 | C#m | G#7 | A | E/G# | F#m6 G#7 | C#m
   tune   -:2 G#4:2@6 A4:2@6 -:1 G#4:1@6 E5:4@7 | -:2 G#4:2@6 A4:2@6 -:1 G#4:1@6 D#5:4@7
   tune   -:2 C#5:2@6 D#5:2@6 -:1 C#5:1@6 G#5:4@7 | -:2 C5:2@6 D#5:2@6 -:1 C5:1@6 F#5:4@7

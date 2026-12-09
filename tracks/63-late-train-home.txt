@@ -1,5 +1,6 @@
 # Late Train Home: a tune of Lo-FM's own. The electric piano alone has the tune, the hi-hat keeps the rails, and
 # the second time round an upright piano answers from further down the carriage. E flat major.
+# Its percussion is barely there (9 Dec 2026): every stroke at a third of its 0.3.0 level, the drums 14 dB further down.
 name    LATE TRAIN HOME
 credit  Lo-FM
 shot    cover
@@ -7,7 +8,7 @@ bar     16
 tempo   72
 swing   58
 kit     sticks
-drums   -6
+drums   -20
 keys    ep
 loop    groove
 
@@ -15,13 +16,10 @@ beat alone
   comp   5.........4.....
 
 beat main
-  hat    2.1.2.112.1.2.11
-  comp   5.........4.....
-  bass   R.....5.R.....a.
-
-# one bar each time round: a small figure on the hat
-beat turn
-  hat    2.1.2.112.1.2112
+  kick   2.......1.......
+  snare  ....r.......r...
+  hat    1.1.1.111.1.1.11
+  shaker ..1...1...1...1.
   comp   5.........4.....
   bass   R.....5.R.....a.
 
@@ -29,10 +27,7 @@ section in beat alone parts keys
   chords Ebmaj9 | Cm9 | Fm9 | Bb13
 
 section groove beat main parts keys bass drums
-  chords Ebmaj9 | Cm9 | Fm9
-
-section turn beat turn parts keys bass drums
-  chords Bb13
+  chords Ebmaj9 | Cm9 | Fm9 | Bb13
 
 section head beat main parts keys bass drums tune
   chords Ebmaj9 | Cm9 | Fm9 | Bb13 | Gm7 | C7b9 | Fm9 | Bb7sus4 Bb13

@@ -2,7 +2,8 @@
 # of his first twelve bars follow the Mutopia Project's public-domain edition (mutopiaproject.org, BeethovenLv/
 # WoO59), in A minor as he wrote it. Two steps a semiquaver, so a bar of his is a bar here. A celesta has the tune,
 # as a music box would; the piano is the left hand. Then the two notes it begins with are played with: wound up,
-# answered from above, and let go.
+# answered from above, and let go. Lofi drums under it: a kick, a rim click, a hat, behind the record.
+# Its percussion is barely there (9 Dec 2026): every stroke at a third of its 0.3.0 level, the drums 14 dB further down.
 name    FUR ELISE
 credit  Ludwig van Beethoven, 1810
 shot    cover
@@ -10,6 +11,7 @@ bar     12
 tempo   58
 swing   50
 kit     sticks
+drums   -19
 keys    celesta
 voice   60
 loop    head
@@ -17,24 +19,27 @@ loop    head
 beat none
 
 beat box
+  kick  2...........
+  snare ........r...
+  hat   1...1.1.1...
 
 section in beat none parts tune
   chords Am
   tune   -:8 E5:2@5 D#5:2@4
 
-section head beat box parts tune arp
+section head beat box parts tune arp drums
   chords Am | Am | E | Am | Am | Am | E | Am
   tune   E5:2@5 D#5:2@4 E5:2@5 B4:2@4 D5:2@4 C5:2@4 | A4:4@5 -:2 C4:2@3 E4:2@3 A4:2@4 | B4:4@5 -:2 E4:2@3 G#4:2@3 B4:2@4 | C5:4@5 -:2 E4:2@3 E5:2@5 D#5:2@4
   tune   E5:2@5 D#5:2@4 E5:2@5 B4:2@4 D5:2@4 C5:2@4 | A4:4@5 -:2 C4:2@3 E4:2@3 A4:2@4 | B4:4@5 -:2 E4:2@3 C5:2@4 B4:2@4 | A4:4@5 -:2 B4:2@4 C5:2@4 D5:2@4
   arp    -:12 | A2:2@4 E3:2@3 A3:2@3 -:6 | E2:2@4 E3:2@3 G#3:2@3 -:6 | A2:2@4 E3:2@3 A3:2@3 -:6
   arp    -:12 | A2:2@4 E3:2@3 A3:2@3 -:6 | E2:2@4 E3:2@3 G#3:2@3 -:6 | A2:2@4 E3:2@3 A3:2@3 -:6
 
-section second beat box parts tune arp
+section second beat box parts tune arp drums
   chords C | G | Am | E
   tune   E5:6@5 G4:2@3 F5:2@4 E5:2@4 | D5:6@5 F4:2@3 E5:2@4 D5:2@4 | C5:6@5 E4:2@3 D5:2@4 C5:2@4 | B4:4@5 -:2 E4:2@3 E5:2@5 D#5:2@4
   arp    C3:2@4 G3:2@3 C4:2@3 -:6 | G2:2@4 G3:2@3 B3:2@3 -:6 | A2:2@4 E3:2@3 A3:2@3 -:6 | E2:2@4 E3:2@3 E4:2@3 -:6
 
-section play beat box parts tune arp bells
+section play beat box parts tune arp bells drums
   chords Am | Am | E | Am | C | G | E | Am
   tune   E5:2@5 D#5:2@4 E5:2@5 D#5:2@4 E5:2@5 D#5:2@4 | E5:2@5 B4:2@4 D5:2@4 C5:2@4 A4:4@5 | -:4 E4:2@3 G#4:2@3 B4:2@4 D5:2@4 | C5:4@5 -:2 E5:2@4 D#5:2@4 E5:2@4
   tune   G5:6@5 E5:2@4 F5:2@4 G5:2@4 | D5:6@5 B4:2@4 C5:2@4 D5:2@4 | E5:2@5 D#5:2@4 E5:2@5 D#5:2@4 E5:2@5 B4:2@4 | D5:2@4 C5:2@4 A4:4@5 E5:2@5 D#5:2@4

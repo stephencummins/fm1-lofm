@@ -1,5 +1,6 @@
-# Blue Circuit: a tune of Lo-FM's own. The vibraphone stabs the chords, a muted trumpet has the tune, and the band
+# Blue Circuit: a tune of Lo-FM's own. The vibraphone stabs the chords, a muted trumpet has the tune, and the beat
 # pushes a little: A minor, the Dorian kind, with the bright fourth chord.
+# Its percussion is barely there (9 Dec 2026): every stroke at a third of its 0.3.0 level, the drums 14 dB further down.
 name    BLUE CIRCUIT
 credit  Lo-FM
 shot    cover
@@ -7,7 +8,7 @@ bar     16
 tempo   92
 swing   54
 kit     sticks
-drums   -5
+drums   -19
 keys    vibes
 lead    trumpet
 bass    upright
@@ -17,13 +18,9 @@ beat alone
   comp   ..6..5....6..5..
 
 beat main
-  hat    2.1.2.1.2.1.2.1.
-  comp   ..6..5....6..5..
-  bass   R..R..5...R...a.
-
-# one bar each time round: a small figure on the hat
-beat turn
-  hat    2.1.2.1.2.1.2112
+  kick   2...1.....2..1..
+  snare  ....r..1....r...
+  hat    1.1.1.1.1.1.1.1.
   comp   ..6..5....6..5..
   bass   R..R..5...R...a.
 
@@ -31,10 +28,7 @@ section in beat alone parts keys
   chords Am9 | D13 | Am9 | D13
 
 section groove beat main parts keys bass drums
-  chords Am9 | D13 | Am9
-
-section turn beat turn parts keys bass drums
-  chords D13
+  chords Am9 | D13 | Am9 | D13
 
 section head beat main parts keys bass drums tune
   chords Am9 | D13 | Am9 | D13 | Fmaj9 | E7#9 | Am9 | E7#5

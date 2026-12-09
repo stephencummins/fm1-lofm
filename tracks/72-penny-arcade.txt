@@ -1,6 +1,7 @@
 # Penny Arcade: a tune of Lo-FM's own. Electroswing in A minor, the guitar chopping every beat. Over all that hurry
 # the saxophone takes its time: long notes an octave apart, like a fairground organ, while a glockenspiel twinkles
 # in the gaps. When the band stops it winds itself up by half steps.
+# Its percussion is barely there (9 Dec 2026): every stroke at a third of its 0.3.0 level, the drums 14 dB further down.
 name    PENNY ARCADE
 credit  Lo-FM
 shot    cover
@@ -8,34 +9,35 @@ bar     16
 tempo   132
 swing   66 eighths
 kit     sticks
-drums   -2
+drums   -16
 keys    guitar
 lead    sax
 bass    upright
 loop    head
 
 beat count
+  kick   2.......2.......
   hat    ..2...2...2...2.
   comp   5...7...5...7...
 
 beat main
-  hat    ..1...1...1...2.
+  kick   3.......2.......
+  snare  ....2.......2...
+  hat    ..2...2...2...o.
   comp   5...7...5...7...
   bass   R.......5.......
 
 beat stop
-  hat    1.1.1.1.1.1.2.2.
-  comp   8...............
-  bass   R...............
-
-# one bar each time round: a small figure on the hat
-beat turn
-  hat    1.1.1.1.1.1.2112
+  kick   3...............
+  shaker 1.1.1.1.1.1.2.2.
   comp   8...............
   bass   R...............
 
 beat lift
-  hat    ..1...1...1...2.
+  kick   3.......2.....2.
+  snare  ....2.......2112
+  hat    ..2...2...2...o.
+  shaker 1...1...1...1...
   comp   5...7.4.5...7.4.
   bass   R...5...o...5...
 
@@ -49,13 +51,9 @@ section head beat main parts all
   bells  -:12 E6:2 A6:2 | -:12 D6:2 A6:2 | -:12 E6:2 B6:2 | -:8 E6:2 C6:2 A5:4 | -:12 E6:2 A6:2 | -:12 F6:2 A6:2 | -:16 | -:6 E6:2 A6:2 E6:2 A6:4
 
 section stop beat stop parts keys bass drums tune bells
-  chords Am6 | E7 | Am6
-  tune   -:4 E5:1 F5:1 F#5:1 G#5:1 A5:2 -:2 A5:4 | -:4 B4:1 C5:1 C#5:1 D#5:1 E5:2 -:2 E5:4 | -:4 E5:1 F5:1 F#5:1 G#5:1 A5:2 -:2 C6:4
-  bells  A6:2 E6:2 -:12 | G#6:2 E6:2 -:12 | A6:2 E6:2 -:12
-
-section turn beat turn parts keys bass drums tune bells
-  chords E7
-  tune   B5:4 G#5:4 E5:4 -:4
+  chords Am6 | E7 | Am6 | E7
+  tune   -:4 E5:1 F5:1 F#5:1 G#5:1 A5:2 -:2 A5:4 | -:4 B4:1 C5:1 C#5:1 D#5:1 E5:2 -:2 E5:4 | -:4 E5:1 F5:1 F#5:1 G#5:1 A5:2 -:2 C6:4 | B5:4 G#5:4 E5:4 -:4
+  bells  A6:2 E6:2 -:12 | G#6:2 E6:2 -:12 | A6:2 E6:2 -:12 | -:16
 
 
 section play beat lift parts all

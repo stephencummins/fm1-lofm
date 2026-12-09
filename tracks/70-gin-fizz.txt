@@ -1,5 +1,6 @@
 # Gin Fizz: a tune of Lo-FM's own. Electroswing in D minor. The saxophone has a riff of two taps and a turn, and then
 # waits: the answer comes low, a bar later. In the middle the band stops and it leans on the blue note.
+# Its percussion is barely there (9 Dec 2026): every stroke at a third of its 0.3.0 level, the drums 14 dB further down.
 name    GIN FIZZ
 credit  Lo-FM
 shot    cover
@@ -7,34 +8,36 @@ bar     16
 tempo   136
 swing   66 eighths
 kit     sticks
-drums   -2
+drums   -16
 keys    piano
 lead    sax
 bass    upright
 loop    head
 
 beat count
-  hat    2.1.2.1.2.1.2.1.
+  kick   2...2...2...2...
+  hat    1.1.1.1.1.1.1.1.
   comp   ....6.5.....6.5.
 
 beat main
-  hat    1.1.1.2.1.1.1.2.
+  kick   2...2...2...2...
+  snare  ....2..1....2.1.
+  hat    1.1.1.o.1.1.1.o.
+  shaker 1.1.1.1.1.1.1.1.
   comp   ....6.5.....6.5.
   bass   R...5...o...a...
 
 beat stop
-  hat    ....2.......2...
-  comp   8...............
-  bass   R...............
-
-# one bar each time round: a small figure on the hat
-beat turn
-  hat    ....2.......2112
+  kick   3.............2.
+  foot   ....2.......2...
   comp   8...............
   bass   R...............
 
 beat lift
-  hat    1.1.1.2.1.1.1.2.
+  kick   2...2...2...2...
+  snare  ....2..1....2.22
+  hat    1.1.1.o.1.1.1.o.
+  shaker 1.1.1.1.1.1.1.1.
   comp   ..5.6.5...5.6.5.
   bass   R...5...o...a...
 
@@ -47,13 +50,9 @@ section head beat main parts all
   tune   G5:1 -:1 G5:1 -:1 Bb5:2 G5:2 -:2 E5:2 D5:2 -:2 | F5:1 -:1 F5:1 -:1 A5:2 F5:2 -:2 D5:2 A4:2 -:2 | E5:4 G#4:4 A4:2 C#5:2 E5:2 G5:2 | F5:2 D5:6 -:8
 
 section stop beat stop parts keys bass drums tune bells
-  chords Dm6 | A7b9 | Dm6
-  tune   -:4 D5:6 Ab4:2 A4:4 | -:4 E5:6 C5:2 C#5:4 | -:4 A5:6 Ab5:2 F5:4
-  bells  D6:2 A6:2 -:12 | C#6:2 A6:2 -:12 | D6:2 A6:2 -:12
-
-section turn beat turn parts keys bass drums tune bells
-  chords A7b9
-  tune   E5:2 C#5:2 Bb4:2 A4:2 -:8
+  chords Dm6 | A7b9 | Dm6 | A7b9
+  tune   -:4 D5:6 Ab4:2 A4:4 | -:4 E5:6 C5:2 C#5:4 | -:4 A5:6 Ab5:2 F5:4 | E5:2 C#5:2 Bb4:2 A4:2 -:8
+  bells  D6:2 A6:2 -:12 | C#6:2 A6:2 -:12 | D6:2 A6:2 -:12 | -:16
 
 
 section play beat lift parts all
