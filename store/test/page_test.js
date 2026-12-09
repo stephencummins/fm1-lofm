@@ -215,6 +215,17 @@ const fake = `
   await fullp.evaluate(id => { location.hash = "#" + id; }, plan.spare); await fullp.waitForTimeout(300);
   check(/holds 32 records/.test(await over()) && await fullp.$eval("#notes [data-do=add]", b => b.disabled), "and a record that is one too many says why: " + await over());
   await fullp.screenshot({ path: path.join(shots, "store-7-full.png") });
+  /* remove mode: mark records by clicking them, then take them off together */
+  await fullp.click("#pick");
+  check(await fullp.$eval("#pick", b => b.disabled) && !(await fullp.$eval("#unpick", b => b.hidden)) && await fullp.$eval("#clear", b => getComputedStyle(b).display === "none") && await fullp.$eval("#unpick", b => getComputedStyle(b).display !== "none"), "remove mode waits for a record to be marked");
+  await fullp.click("#slots li:nth-child(2) button"); await fullp.click("#slots li:nth-child(5) button"); await fullp.click("#slots li:nth-child(9) button"); await fullp.click("#slots li:nth-child(5) button");
+  check(await fullp.$$eval("#slots button.out", a => a.length) === 2 && /these 2/.test(await fullp.$eval("#pick", b => b.textContent)), "a click marks a record and a second lets it stay: " + await fullp.$eval("#pick", b => b.textContent));
+  await fullp.screenshot({ path: path.join(shots, "store-8-removing.png"), fullPage: true });
+  const second = await fullp.$eval("#slots li:nth-child(2) button", b => b.dataset.id);
+  await fullp.click("#pick");
+  check(await fullp.$eval("#count", el => el.textContent) === "30 of 32" && !(await fullp.$(`#slots button[data-id="${second}"]`)) && await fullp.$eval("#unpick", b => b.hidden), "Remove takes the marked ones off: " + await fullp.$eval("#count", el => el.textContent));
+  await fullp.click("#pick"); await fullp.click("#slots li:nth-child(1) button"); await fullp.click("#unpick");
+  check(await fullp.$eval("#count", el => el.textContent) === "30 of 32" && await fullp.$$eval("#slots button.out", a => a.length) === 0, "Cancel leaves the list as it was");
 
   check(errors.length === 0, "the page's own errors: " + errors.join(" | "));
   await browser.close();
