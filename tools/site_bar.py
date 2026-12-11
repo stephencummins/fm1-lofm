@@ -23,7 +23,8 @@ KIT = [(None, "LO-FM", "Lo-FM: a lofi record player for the FM-1"),
 PARTS = [("https://aisling.stephen8n.com/fm1/", "FM-1", "AISLING on the M-VAVE FM-1: the instrument, to install"),
          ("https://aisling.stephen8n.com/fx1/", "FX-1", "AISLING FX-1: an FM-1 as a USB effects box for a computer's sound"),
          ("https://aisling.stephen8n.com/smk37/", "SMK-37", "AISLING on the M-VAVE SMK-37 Elite: 37 keys, pads and faders"),
-         ("https://aisling.stephen8n.com/voxbox/", "VOXBOX", "VOXBOX: a touch screen beside the FM-1, a kit you put together")]
+         ("https://aisling.stephen8n.com/voxbox/", "VOXBOX", "VOXBOX: a touch screen beside the FM-1, a kit you put together"),
+         ("https://sesh.stephen8n.com/", "SESH", "SESH: FM-1s and an SMK-37 that play together as a session band, in a pub in the browser")]
 MENU = ('<details class="parts"><summary>AISLING</summary><div class="menu">'
         + "".join(f'<a href="{h}">{l}<small>{w}</small></a>' for h, l, w in PARTS) + '</div></details>')
 # the menu is shut by a click elsewhere or by Escape, as AISLING's menus are
