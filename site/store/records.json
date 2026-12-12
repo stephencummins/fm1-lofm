@@ -616,6 +616,134 @@
      "sharp": true
     }
    ]
+  },
+  {
+   "name": "WIND CHIMES",
+   "slug": "wind-chimes",
+   "about": "Eight records with a wind chime on them: five glockenspiel tubes struck by gusts that come and go, over a piano, an electric piano, a guitar, strings, an organ or a celesta, and a soft beat. All Lo-FM's own tunes.",
+   "records": [
+    {
+     "id": "80-gable-end",
+     "name": "GABLE END",
+     "credit": "Lo-FM",
+     "bpm": 70,
+     "time": "4/4",
+     "keys": "piano",
+     "kit": "brushes",
+     "bass": "upright",
+     "lead": "keys",
+     "secs": 69,
+     "size": 4112,
+     "crc": 2254459031,
+     "sharp": false
+    },
+    {
+     "id": "81-porch-light",
+     "name": "PORCH LIGHT",
+     "credit": "Lo-FM",
+     "bpm": 60,
+     "time": "4/4",
+     "keys": "ep",
+     "kit": "sticks",
+     "bass": "upright",
+     "lead": "keys",
+     "secs": 80,
+     "size": 4216,
+     "crc": 2587228577,
+     "sharp": false
+    },
+    {
+     "id": "82-bamboo",
+     "name": "BAMBOO",
+     "credit": "Lo-FM",
+     "bpm": 84,
+     "time": "4/4",
+     "keys": "guitar",
+     "kit": "sticks",
+     "bass": "pluck",
+     "lead": "keys",
+     "secs": 57,
+     "size": 4164,
+     "crc": 772948529,
+     "sharp": false
+    },
+    {
+     "id": "83-storm-coming",
+     "name": "STORM COMING",
+     "credit": "Lo-FM",
+     "bpm": 72,
+     "time": "4/4",
+     "keys": "strings",
+     "kit": "sticks",
+     "bass": "upright",
+     "lead": "keys",
+     "secs": 67,
+     "size": 4156,
+     "crc": 1778596541,
+     "sharp": false
+    },
+    {
+     "id": "84-temple-bell",
+     "name": "TEMPLE BELL",
+     "credit": "Lo-FM",
+     "bpm": 60,
+     "time": "4/4",
+     "keys": "organ",
+     "kit": "brushes",
+     "bass": "pluck",
+     "lead": "keys",
+     "secs": 80,
+     "size": 3874,
+     "crc": 4290066774,
+     "sharp": false
+    },
+    {
+     "id": "85-harbour-wind",
+     "name": "HARBOUR WIND",
+     "credit": "Lo-FM",
+     "bpm": 76,
+     "time": "4/4",
+     "keys": "ep",
+     "kit": "sticks",
+     "bass": "upright",
+     "lead": "vibes",
+     "secs": 63,
+     "size": 4002,
+     "crc": 762694561,
+     "sharp": false
+    },
+    {
+     "id": "86-lullaby",
+     "name": "LULLABY",
+     "credit": "Lo-FM",
+     "bpm": 52,
+     "time": "6/8",
+     "keys": "celesta",
+     "kit": "brushes",
+     "bass": "pluck",
+     "lead": "keys",
+     "secs": 46,
+     "size": 4044,
+     "crc": 3258245516,
+     "sharp": false
+    },
+    {
+     "id": "87-night-garden",
+     "name": "NIGHT GARDEN",
+     "credit": "Lo-FM",
+     "bpm": 66,
+     "time": "4/4",
+     "keys": "piano",
+     "kit": "brushes",
+     "bass": "upright",
+     "lead": "keys",
+     "secs": 73,
+     "size": 3972,
+     "crc": 1186402747,
+     "sharp": false
+    }
+   ],
+   "added": "2026-12-12"
   }
  ]
 }
