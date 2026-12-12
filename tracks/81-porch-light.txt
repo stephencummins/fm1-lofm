@@ -1,0 +1,42 @@
+# Porch Light: a tune of Lo-FM's own, for the WIND CHIMES pack. A minor. A chime by the door in the still evening air, struck only when the wind finds it.
+# The chime is five tubes of the glockenspiel, struck by gusts: tools/chime_tracks.py writes this file.
+name    PORCH LIGHT
+credit  Lo-FM
+shot    cover
+bar     16
+tempo   60
+swing   58
+kit     sticks
+drums   -16
+keys    ep
+voice   48
+bass    upright
+loop    head
+
+beat alone
+  comp   5.......n.......
+
+beat main
+  kick   2..........1....
+  snare  ....r.......r...
+  hat    1.1.1.1.1.1.1.1.
+  comp   5.......n.......
+  bass   R.........5...a.
+
+section in beat alone parts keys bells
+  chords Am9 | Fmaj9 | Dm9 | E7sus4 E7
+  bells  G6:3@3 C6:2@5 G6:11@3 | -:5 E6:11@3 | -:7 G6:9@3 | -:13 E6:2@5 G6:1@5
+
+section head beat main parts all
+  chords Am9 | Fmaj9 | Dm9 | E7sus4 E7
+  chords Am9 | Fmaj9 | Dm9 G13 | Cmaj9 E7
+  tune   -:4 E5:4 C5:4 B4:4 | A4:8 -:4 C5:4 | F5:6 E5:2 D5:4 C5:4 | B4:12 -:4
+  tune   -:4 E5:4 G5:4 A5:4 | G5:6 E5:2 C5:8 | D5:4 F5:4 E5:4 D5:4 | C5:8 B4:8
+  bells  -:5 C6:1@7 A5:3@6 E6:1@6 A5:1@6 A5:5@6 | -:7 A5:2@7 A5:1@5 C6:1@7 A5:5@6 | C6:2@8 E6:1@8 C6:13@8 | -:4 E6:3@8 A5:1@7 A5:2@9 A5:2@8 C6:4@7
+  bells  -:11 G6:1@8 E6:2@6 G6:2@6 | -:8 C6:2@6 A5:1@6 E6:5@5 | -:9 A6:1@6 G6:2@6 A6:2@7 G6:2@6 | -:9 A6:1@8 G6:2@8 E6:1@7 C6:2@6 A5:1@7
+
+section drift beat main parts keys bass drums bells
+  chords Am9 | Fmaj9 | Dm9 | E7sus4 E7
+  chords Am9 | Fmaj9 | Dm9 G13 | Cmaj9 E7
+  bells  -:8 A5:1@8 A5:2@7 A5:2@7 A5:2@7 E6:1@6 | -:3 C6:1@7 A5:12@7 | -:12 A5:1@7 A5:3@7 | -:4 G6:3@7 A6:2@8 A6:1@7 G6:6@7
+  bells  -:8 E6:1@8 A6:1@9 E6:2@7 C6:2@9 A5:2@8 | -:1 A5:3@8 E6:1@9 C6:2@8 E6:1@8 A6:8@9 | -:9 G6:1@8 E6:6@7 | -:14 A6:1@6 A6:1@7

@@ -54,3 +54,15 @@ about  Seven records to start a crate with: FIRST PRESSING, which every Lo-FM co
 63-late-train-home
 65-slow-dial
 66-corner-table
+
+pack   WIND CHIMES
+added  2026-12-12
+about  Eight records with a wind chime on them: five glockenspiel tubes struck by gusts that come and go, over a piano, an electric piano, a guitar, strings, an organ or a celesta, and a soft beat. All Lo-FM's own tunes.
+80-gable-end
+81-porch-light
+82-bamboo
+83-storm-coming
+84-temple-bell
+85-harbour-wind
+86-lullaby
+87-night-garden

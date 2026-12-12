@@ -1,0 +1,42 @@
+# Night Garden: a tune of Lo-FM's own, for the WIND CHIMES pack. C Lydian. A piano in the dark garden, fireflies, and a chime in the apple tree.
+# The chime is five tubes of the glockenspiel, struck by gusts: tools/chime_tracks.py writes this file.
+name    NIGHT GARDEN
+credit  Lo-FM
+shot    cover
+bar     16
+tempo   66
+swing   56
+kit     brushes
+drums   -14
+keys    piano
+voice   50
+bass    upright
+loop    head
+
+beat alone
+  comp   5.......n.......
+
+beat main
+  kick   2.........2.....
+  snare  ....2.......2...
+  hat    1.1.1.1.1.1.1.1.
+  comp   5.......n.......
+  bass   R.......5...a...
+
+section in beat alone parts keys bells
+  chords Cmaj9 | D9 | Em7 | Cmaj9
+  bells  -:16 | -:16 | -:16 | -:15 E6:1@5
+
+section head beat main parts all
+  chords Cmaj9 | D9 | Em7 | Cmaj9
+  chords Am9 | D9 | Em7 | Cmaj9
+  tune   -:4 G5:4 E5:4 B4:4 | F#5:8 E5:4 D5:4 | E5:6 G5:2 B5:8 | A5:12 -:4
+  tune   -:4 C5:4 E5:4 A5:4 | F#5:6 A5:2 D5:8 | B4:4 D5:4 F#5:4 A5:4 | G5:12 -:4
+  bells  A6:3@4 A6:2@5 G6:11@6 | -:15 A6:1@4 | -:8 C6:8@2 | -:16
+  bells  -:9 C6:7@2 | -:10 C6:2@3 D6:4@4 | -:3 C6:2@2 C6:11@2 | -:10 C6:1@4 C6:3@2 D6:2@2
+
+section drift beat main parts keys bass drums bells
+  chords Cmaj9 | D9 | Em7 | Cmaj9
+  chords Am9 | D9 | Em7 | Cmaj9
+  bells  -:9 C6:2@4 D6:2@3 C6:3@3 | -:13 E6:2@5 A6:1@6 | -:6 A6:2@5 A6:8@5 | -:11 A6:5@3
+  bells  -:2 A6:2@4 E6:12@4 | -:16 | -:16 | G6:1@2 E6:15@3

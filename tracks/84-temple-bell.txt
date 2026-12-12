@@ -1,0 +1,42 @@
+# Temple Bell: a tune of Lo-FM's own, for the WIND CHIMES pack. B minor. An organ held very low, a huge room, and chimes that ring a long time, struck now and then.
+# The chime is five tubes of the glockenspiel, struck by gusts: tools/chime_tracks.py writes this file.
+name    TEMPLE BELL
+credit  Lo-FM
+shot    cover
+weather smoke
+bar     16
+tempo   60
+swing   50
+kit     brushes
+drums   -20
+keys    organ
+voice   45
+bass    pluck
+loop    head
+
+beat alone
+  comp   5...............
+
+beat main
+  kick   2...............
+  snare  ........2.......
+  comp   5...............
+  bass   R.......5.......
+
+section in beat alone parts keys bells
+  chords Bm9 | Gmaj7 | Bm9 | Em9
+  bells  -:10 D6:3@3 F#6:3@3 | -:12 F#6:4@3 | -:16 | -:4 B5:12@3
+
+section head beat main parts all
+  chords Bm9 | Gmaj7 | Bm9 | Em9
+  chords Bm9 | Gmaj7 | Em9 | F#7sus4
+  tune   -:8 F#5:8 | D5:16 | -:8 B4:4 C#5:4 | E5:16
+  tune   -:8 F#5:4 A5:4 | F#5:16 | -:8 E5:4 D5:4 | C#5:16
+  bells  B5:16@2 | -:8 B5:8@2 | -:16 | -:15 B5:1@3
+  bells  -:4 F#6:3@2 A6:9@3 | -:8 E6:1@3 F#6:7@3 | -:8 E6:8@2 | -:9 E6:7@2
+
+section drift beat main parts keys bass drums bells
+  chords Bm9 | Gmaj7 | Bm9 | Em9
+  chords Bm9 | Gmaj7 | Em9 | F#7sus4
+  bells  -:8 F#6:8@2 | -:15 D6:1@2 | -:7 F#6:9@2 | -:5 B5:11@2
+  bells  -:1 E6:3@1 F#6:12@1 | -:14 A6:1@1 F#6:1@1 | -:11 A6:5@2 | -:16

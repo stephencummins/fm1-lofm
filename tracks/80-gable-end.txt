@@ -1,0 +1,42 @@
+# Gable End: a tune of Lo-FM's own, for the WIND CHIMES pack. D Mixolydian. The chime at the end of the house in a steady breeze, a piano by the window.
+# The chime is five tubes of the glockenspiel, struck by gusts: tools/chime_tracks.py writes this file.
+name    GABLE END
+credit  Lo-FM
+shot    cover
+bar     16
+tempo   70
+swing   56
+kit     brushes
+drums   -12
+keys    piano
+voice   50
+bass    upright
+loop    head
+
+beat alone
+  comp   5.......n.......
+
+beat main
+  kick   3.........2.....
+  snare  ....3.......3...
+  hat    2.1.2.1.2.1.2.11
+  comp   5.......n.......
+  bass   R.......5...a...
+
+section in beat alone parts keys bells
+  chords D9 | Cmaj9 | Gmaj9 | Am7 D9
+  bells  -:16 | -:12 E6:1@5 F#6:3@4 | -:7 E6:1@4 A6:1@6 F#6:1@4 E6:6@3 | D6:1@5 D6:3@5 D6:12@5
+
+section head beat main parts all
+  chords D9 | Cmaj9 | Gmaj9 | Am7 D9
+  chords D9 | Cmaj9 | Em7 | A7sus4
+  tune   -:4 F#5:4 A5:4 E5:4 | E5:6 D5:2 C5:8 | -:4 B4:4 D5:4 G5:4 | E5:8 F#5:8
+  tune   A5:6 G5:2 F#5:4 E5:4 | G5:6 E5:2 C5:8 | -:4 D5:4 E5:4 G5:4 | A5:12 -:4
+  bells  -:11 F#6:3@5 D6:1@5 F#6:1@4 | -:10 E6:1@5 F#6:5@4 | -:3 D6:2@4 D6:2@3 E6:9@4 | -:10 F#6:1@5 A6:2@4 B6:1@5 B6:2@6
+  bells  -:11 B6:1@5 A6:1@5 F#6:3@5 | -:15 E6:1@7 | -:7 E6:9@3 | -:2 F#6:2@7 A6:1@6 B6:11@5
+
+section drift beat main parts keys bass drums bells
+  chords D9 | Cmaj9 | Gmaj9 | Am7 D9
+  chords D9 | Cmaj9 | Em7 | A7sus4
+  bells  -:4 B6:2@9 A6:2@9 B6:3@8 A6:2@8 F#6:3@8 | -:12 A6:2@8 F#6:2@8 | -:15 A6:1@6 | -:10 E6:1@7 D6:1@6 E6:4@6
+  bells  -:5 E6:11@3 | -:16 | -:2 D6:1@6 E6:1@7 D6:3@7 D6:1@6 D6:8@7 | -:3 D6:3@8 D6:3@7 F#6:7@7
