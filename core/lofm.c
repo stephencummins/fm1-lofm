@@ -408,6 +408,16 @@ static float tpt_hold[2], tpt_inc[2], tpt_age[2], tpt_ph;
 static int tpt_i, tpt_any;
 /* (the saxophone is the same player with another horn: a saxello, more of it let through, and a wider shake) */
 static float tpt_wide;
+/* (0.5) the kanun's bend, as AISLING 1.11 has it: on a darbuka record a long note on the horn sinks a quarter of a
+   semitone and comes back, once, smoothly, from BD_AT seconds into the note for BD_LEN, then rings steady (a kanun
+   player's finger pressing the string). turk: the record is on the darbuka */
+#define BD_DEPTH 0.25f
+#define BD_AT 0.3f
+#define BD_LEN 1.0f
+#define BD_MIN 1.0f                                              /* (a note shorter than this does not bend) */
+static int turk;
+static float tpt_t[2];
+static int tpt_bend[2];
 static void trumpet_on(float midi, float secs, float vel, int sax)
 {
     static const uint8_t ZONE[] = { LF_TRUMPET_60, LF_TRUMPET_68, LF_TRUMPET_74, LF_TRUMPET_81 };
@@ -418,6 +428,7 @@ static void trumpet_on(float midi, float secs, float vel, int sax)
     tpt_i ^= 1;
     lf_voice_on(&tpt[tpt_i], smp, SR3, bend(smp, midi + 0.04f * rnds()), (0.3f + 0.7f * vel) * (sax ? 0.5f : 1.0f), 0.5f, pole3(sax ? 2600.0f + 5000.0f * vel : 1800.0f + 4500.0f * vel));
     tpt_hold[tpt_i] = (secs < 0.12f ? 0.12f : secs) * SR3; tpt_inc[tpt_i] = tpt[tpt_i].inc; tpt_age[tpt_i] = -1.0f;
+    tpt_t[tpt_i] = 0.0f; tpt_bend[tpt_i] = turk && secs >= BD_MIN;
     tpt_any = 1;
 }
 static inline float trumpet_tick(void)
@@ -430,7 +441,14 @@ static inline float trumpet_tick(void)
         if (!tpt[i].s) continue;
         if (tpt_hold[i] > 0.0f && (tpt_hold[i] -= 1.0f) <= 0.0f) lf_voice_off(&tpt[i], K.tpt_rel);
         tpt_age[i] += K.tpt_age; if (tpt_age[i] > 1.0f) tpt_age[i] = 1.0f;          /* 0 for the first third of a second, then up to 1 */
-        tpt[i].inc = tpt_inc[i] * (1.0f + tpt_wide * (tpt_age[i] > 0.0f ? tpt_age[i] : 0.0f) * fm_sin_turns(tpt_ph));
+        float bd = 1.0f;
+        if (tpt_bend[i]) {                                      /* (the kanun's bend) */
+            float u = (tpt_t[i] - BD_AT) * (1.0f / BD_LEN);
+            tpt_t[i] += 1.0f / SR3;
+            if (u > 0.0f && u < 1.0f) bd = fm_exp2f(-BD_DEPTH * 0.5f * (1.0f - fm_sin_turns(u + 0.25f)) * (1.0f / 12.0f));
+            else if (u >= 1.0f) tpt_bend[i] = 0;
+        }
+        tpt[i].inc = tpt_inc[i] * bd * (1.0f + tpt_wide * (tpt_age[i] > 0.0f ? tpt_age[i] : 0.0f) * fm_sin_turns(tpt_ph));
         out += lf_voice(&tpt[i]);
         any = 1;
     }
@@ -824,6 +842,11 @@ void lf_quiet(void)
 void lf_once(int on) { once = on; }
 int lf_ended(void) { return ended; }
 
+#define TR_LEN 3                                                /* (the kanun's tremolo: a tune note this many steps or more) */
+#define TR_RATE 13.0f
+#define TR_FROM 0.45f
+#define TR_FADE 0.82f
+#define TR_N 12
 static void post(float ms, int kind, int a, float vel, float secs, float pitch, float pan)
 {
     if (n_ev >= NEV) return;
@@ -1006,6 +1029,14 @@ static void do_step(void)
                     post(lag + third, EV_TUNE, n->note, vv * 0.55f, span(s, 1), 1.0f, 0.5f);
                     post(lag + 2.0f * third, EV_TUNE, n->note, vv * 0.45f, span(s, 1), 1.0f, 0.5f);
                 }
+                if (turk && t->lead == LF_LEAD_KEYS && n->len >= TR_LEN && (t->keys == LF_KEYS_PIANO || t->keys == LF_KEYS_GUITAR ||
+                    t->keys == LF_KEYS_EP || t->keys == LF_KEYS_VIBES)) {   /* (0.5) the kanun's tremolo, as AISLING 1.11 has it: on a
+                        darbuka record a long note of the tune on the keys is picked again, fast and softer, each pick quieter, as a
+                        kanun player's fingers do on a long note; it starts a step in and stops before the note's end */
+                    float all = span(s, n->len), tt = span(s, 1) * 1.1f, pv = vv * TR_FROM;
+                    for (int k = 0; k < TR_N && tt < all - 0.08f; k++, tt += 1.0f / TR_RATE, pv *= TR_FADE)
+                        post(lag + tt * 1000.0f, EV_TUNE, n->note, pv, all - tt, 1.0f, 0.5f);
+                }
             }
         }
     if (on & LF_P_ARP)
@@ -1050,7 +1081,7 @@ void lf_play(const LfTrack *t)
     ZERO(vib); ZERO(vib_hold); vib_next = vib_any = 0; vib_ph = 0.0f; ZERO(tpt); ZERO(tpt_hold); tpt_i = tpt_any = 0; tpt_ph = 0.0f;
     ZERO(str); ZERO(str_hold); ZERO(str_inc); str_next = str_any = 0; str_slow = str_fast = 0.0f; ZERO(cel); cel_next = cel_any = 0;
     ZERO(upr); ZERO(upr_hold); upr_i = upr_any = 0;
-    ZERO(skin); skin_next = skin_any = 0; ZERO(tum); tum_next = tum_any = 0; org_reed = t->keys == LF_KEYS_HARMONIUM;
+    ZERO(skin); skin_next = skin_any = 0; ZERO(tum); tum_next = tum_any = 0; org_reed = t->keys == LF_KEYS_HARMONIUM; turk = t->kit == LF_KIT_DARBUKA; ZERO(tpt_bend);
     ring_w = 0; ZERO(ring_set); hd.lag = hd.dlag = 0.0f; hd_old = hd; xf = loop_len = loop_n = shot_n = slot_len = 0;
     chops = chop_at = 0;
     chop_slot = show_slice = -1; hush = hush_aim = 1.0f; held_keys = moves = 0; held_i = 0; stop_rate = 1.0f; beat_heard = 0.0f;
