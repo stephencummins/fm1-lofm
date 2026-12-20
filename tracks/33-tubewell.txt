@@ -1,0 +1,44 @@
+# Tubewell: a tune of Lo-FM's own, for the MUSTARD FIELD pack. Bhairavi on E (its second and sixth flat), the chaal at full tilt: the farm's pump running water into the fields.
+# Written by tools/three_tracks.py.
+name    TUBEWELL
+credit  Lo-FM
+shot    cover
+bar     16
+tempo   100
+swing   64 eighths
+kit     brushes
+drums   -14
+keys    ep
+bass    pluck
+voice   52
+loop    head
+
+beat alone
+  comp   ..5...5...5...5.
+
+beat main
+  kick   3.........3.3...
+  snare  ..r.r.r.r.....r.
+  hat    1.1.1.1.1.1.1.1.
+  comp   ..5...5...5...5.
+  bass   R.........5.R...
+
+section in beat alone parts keys bells
+  chords Em | F | G F | Em
+  bells  D5:2@5 E5:2@6 E5:2@4 E5:2@5 E5:2@4 E5:2@5 E5:2@4 F5:2@5 | -:16 | D5:2@5 E5:2@6 E5:2@4 E5:2@5 E5:2@4 E5:2@5 E5:2@4 F5:2@5 | -:16
+
+section head beat main parts keys tune bass drums
+  chords Em | F | G F | Em
+  chords Am | F | G F | Em
+  tune   E5:2 F5:2 G5:4 F5:2 E5:2 D5:4 | C5:4 F5:4 E5:2 F5:2 A5:4 | G5:4 F5:4 E5:4 D5:4 | E5:12 -:4
+  tune   A5:4 G5:2 F5:2 E5:4 C5:4 | F5:4 E5:2 D5:2 C5:4 A4:4 | B4:4 D5:4 C5:4 B4:2 C5:2 | E5:12 -:4
+
+section play like head parts keys tune bass drums bells
+  bells  D5:2@5 E5:2@6 E5:2@4 E5:2@5 E5:2@4 E5:2@5 E5:2@4 F5:2@5 | -:16 | D5:2@5 E5:2@6 E5:2@4 E5:2@5 E5:2@4 E5:2@5 E5:2@4 F5:2@5 | -:16
+  bells  D5:2@5 E5:2@6 E5:2@4 E5:2@5 E5:2@4 E5:2@5 E5:2@4 F5:2@5 | -:16 | D5:2@5 E5:2@6 E5:2@4 E5:2@5 E5:2@4 E5:2@5 E5:2@4 F5:2@5 | -:16
+
+section drift beat main parts keys bass drums bells
+  chords Em | F | G F | Em
+  chords Am | F | G F | Em
+  bells  D5:2@5 E5:2@6 E5:2@4 E5:2@5 E5:2@4 E5:2@5 E5:2@4 F5:2@5 | -:16 | D5:2@5 E5:2@6 E5:2@4 E5:2@5 E5:2@4 E5:2@5 E5:2@4 F5:2@5 | -:16
+  bells  D5:2@5 E5:2@6 E5:2@4 E5:2@5 E5:2@4 E5:2@5 E5:2@4 F5:2@5 | -:16 | D5:2@5 E5:2@6 E5:2@4 E5:2@5 E5:2@4 E5:2@5 E5:2@4 F5:2@5 | -:16

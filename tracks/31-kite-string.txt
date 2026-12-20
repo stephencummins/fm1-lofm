@@ -1,0 +1,45 @@
+# Kite String: a tune of Lo-FM's own, for the MUSTARD FIELD pack. Pahari on D, over the chaal: a kite high over the fields, its string cutting the wind.
+# Written by tools/three_tracks.py.
+name    KITE STRING
+credit  Lo-FM
+shot    cover
+bar     16
+tempo   96
+swing   64 eighths
+kit     brushes
+drums   -14
+keys    piano
+lead    vibes
+bass    pluck
+voice   50
+loop    head
+
+beat alone
+  comp   ..5...5...5...5.
+
+beat main
+  kick   3.........3.3...
+  snare  ..r.r.r.r.....r.
+  hat    1.1.1.1.1.1.1.1.
+  comp   ..5...5...5...5.
+  bass   R.........5.R...
+
+section in beat alone parts keys bells
+  chords D | Bm | G | A
+  bells  -:16 | B5:2@5 D6:2@6 D6:2@4 D6:2@5 D6:2@4 D6:2@5 D6:2@4 E6:2@5 | -:16 | B5:2@5 D6:2@6 D6:2@4 D6:2@5 D6:2@4 D6:2@5 D6:2@4 E6:2@5
+
+section head beat main parts keys tune bass drums
+  chords D | Bm | G | A
+  chords D | A | G | D
+  tune   F#5:2 A5:2 B5:4 A5:2 F#5:2 E5:4 | D5:4 E5:4 F#5:8 | B5:2 A5:2 B5:4 D6:4 B5:4 | A5:12 -:4
+  tune   F#5:4 A5:4 B5:2 A5:2 F#5:4 | E5:4 F#5:2 E5:2 A4:8 | B4:4 D5:4 E5:4 F#5:4 | D5:12 -:4
+
+section play like head parts keys tune bass drums bells
+  bells  -:16 | B5:2@5 D6:2@6 D6:2@4 D6:2@5 D6:2@4 D6:2@5 D6:2@4 E6:2@5 | -:16 | B5:2@5 D6:2@6 D6:2@4 D6:2@5 D6:2@4 D6:2@5 D6:2@4 E6:2@5
+  bells  -:16 | B5:2@5 D6:2@6 D6:2@4 D6:2@5 D6:2@4 D6:2@5 D6:2@4 E6:2@5 | -:16 | B5:2@5 D6:2@6 D6:2@4 D6:2@5 D6:2@4 D6:2@5 D6:2@4 E6:2@5
+
+section drift beat main parts keys bass drums bells
+  chords D | Bm | G | A
+  chords D | A | G | D
+  bells  -:16 | B5:2@5 D6:2@6 D6:2@4 D6:2@5 D6:2@4 D6:2@5 D6:2@4 E6:2@5 | -:16 | B5:2@5 D6:2@6 D6:2@4 D6:2@5 D6:2@4 D6:2@5 D6:2@4 E6:2@5
+  bells  -:16 | B5:2@5 D6:2@6 D6:2@4 D6:2@5 D6:2@4 D6:2@5 D6:2@4 E6:2@5 | -:16 | B5:2@5 D6:2@6 D6:2@4 D6:2@5 D6:2@4 D6:2@5 D6:2@4 E6:2@5

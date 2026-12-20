@@ -1,0 +1,42 @@
+# Last Ferry: a tune of Lo-FM's own, for the TULIP GLASS pack. Nihavend on C, over a slow Duyek: the last boat home, the lights of the far shore.
+# Written by tools/three_tracks.py.
+name    LAST FERRY
+credit  Lo-FM
+shot    cover
+light   B18D79 glow
+bar     16
+tempo   64
+swing   56
+kit     brushes
+drums   -14
+keys    ep
+bass    upright
+voice   48
+loop    head
+
+beat alone
+  comp   6.......n.......
+
+beat main
+  kick   3.......3.......
+  snare  ..3.r.3...r.3.r.
+  hat    1...1...1...1...
+  comp   6.......n.......
+  bass   R.......5.......
+
+section in beat alone parts keys
+  chords Cm | Fm | G7 | Cm
+
+section head beat main parts keys tune bass drums
+  chords Cm | Fm | G7 | Cm
+  chords Ab | Fm | G7 | Cm
+  tune   G4:4 C5:4 D5:4 Eb5:4 | F5:6 Eb5:2 D5:4 C5:4 | B4:4 D5:4 F5:4 Eb5:2 D5:2 | C5:12 -:4
+  tune   Eb5:4 Ab5:4 G5:4 F5:4 | Ab5:6 G5:2 F5:4 Eb5:4 | D5:4 F5:4 Ab5:2 G5:2 B4:4 | C5:12 -:4
+
+section play like head parts all
+  arp    -:10 C5:2@4 Eb5:2@4 G5:2@4 | -:10 F5:2@4 Ab5:2@4 C6:2@4 | -:10 G5:2@4 B5:2@4 D6:2@4 | -:10 C5:2@4 Eb5:2@4 G5:2@4
+  arp    -:10 Ab5:2@4 C6:2@4 Eb6:2@4 | -:10 F5:2@4 Ab5:2@4 C6:2@4 | -:10 G5:2@4 B5:2@4 D6:2@4 | -:10 C5:2@4 Eb5:2@4 G5:2@4
+
+section drift beat main parts keys bass drums
+  chords Cm | Fm | G7 | Cm
+  chords Ab | Fm | G7 | Cm

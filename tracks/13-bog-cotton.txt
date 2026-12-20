@@ -1,0 +1,43 @@
+# Bog Cotton: a tune of Lo-FM's own, for the TURF SMOKE pack. D major. The white tufts that stand up out of a bog in June.
+# Written by tools/three_tracks.py.
+name    BOG COTTON
+credit  Lo-FM
+shot    cover
+light   FCF3DB twinkle
+bar     16
+tempo   76
+swing   56
+kit     brushes
+drums   -14
+keys    piano
+lead    vibes
+bass    upright
+voice   50
+loop    head
+
+beat alone
+  comp   6.......n.......
+
+beat main
+  kick   2.......1.......
+  snare  ....2.......2...
+  hat    1.1.1.1.1.1.1.11
+  comp   6.......n.......
+  bass   R.......5...a...
+
+section in beat alone parts keys
+  chords D | G | D | A
+
+section head beat main parts keys tune bass drums
+  chords D | G | D | A
+  chords Bm | G | A7sus4 A7 | D
+  tune   F#5:4 A5:4 B5:2 A5:2 F#5:4 | G5:6 F#5:2 E5:4 D5:4 | F#5:4 A5:4 D6:4 A5:4 | E5:12 -:4
+  tune   F#5:4 D5:4 B4:4 D5:4 | E5:4 G5:4 B5:4 A5:4 | G5:4 F#5:4 E5:4 C#5:4 | D5:12 -:4
+
+section play like head parts all
+  arp    -:10 D5:2@4 F#5:2@4 A5:2@4 | -:10 G5:2@4 B5:2@4 D6:2@4 | -:10 D5:2@4 F#5:2@4 A5:2@4 | -:10 A5:2@4 C#6:2@4 E6:2@4
+  arp    -:10 B5:2@4 D6:2@4 F#6:2@4 | -:10 G5:2@4 B5:2@4 D6:2@4 | -:10 A5:2@4 D6:2@4 E6:2@4 | -:10 D5:2@4 F#5:2@4 A5:2@4
+
+section drift beat main parts keys bass drums
+  chords D | G | D | A
+  chords Bm | G | A7sus4 A7 | D

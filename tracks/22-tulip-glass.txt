@@ -1,0 +1,43 @@
+# Tulip Glass: a tune of Lo-FM's own, for the TULIP GLASS pack. Nihavend on G, over Duyek: tea in the narrow-waisted glass, too hot to hold by anything but its rim.
+# Written by tools/three_tracks.py.
+name    TULIP GLASS
+credit  Lo-FM
+shot    cover
+light   A72918 glow
+bar     16
+tempo   70
+swing   56
+kit     brushes
+drums   -14
+keys    piano
+lead    sax
+bass    upright
+voice   50
+loop    head
+
+beat alone
+  comp   6.......n.......
+
+beat main
+  kick   3.......3.......
+  snare  ..3.r.3...r.3.r.
+  hat    1...1...1...1...
+  comp   6.......n.......
+  bass   R.......5.......
+
+section in beat alone parts keys
+  chords Gm | Cm | D7 | Gm
+
+section head beat main parts keys tune bass drums
+  chords Gm | Cm | D7 | Gm
+  chords Eb | Cm | D7 | Gm
+  tune   D5:4 G5:4 F#5:2 G5:2 A5:4 | Bb5:6 A5:2 G5:8 | F#5:4 A5:4 C6:4 A5:4 | G5:8 -:8
+  tune   Eb5:4 G5:4 Bb5:4 G5:4 | C5:4 Eb5:4 G5:4 F5:2 Eb5:2 | D5:4 F#5:4 A5:4 C5:4 | G5:8 -:8
+
+section play like head parts all
+  arp    -:10 G5:2@4 Bb5:2@4 D6:2@4 | -:10 C5:2@4 Eb5:2@4 G5:2@4 | -:10 D5:2@4 F#5:2@4 A5:2@4 | -:10 G5:2@4 Bb5:2@4 D6:2@4
+  arp    -:10 Eb5:2@4 G5:2@4 Bb5:2@4 | -:10 C5:2@4 Eb5:2@4 G5:2@4 | -:10 D5:2@4 F#5:2@4 A5:2@4 | -:10 G5:2@4 Bb5:2@4 D6:2@4
+
+section drift beat main parts keys bass drums
+  chords Gm | Cm | D7 | Gm
+  chords Eb | Cm | D7 | Gm

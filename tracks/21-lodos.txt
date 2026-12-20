@@ -1,0 +1,42 @@
+# Lodos: a tune of Lo-FM's own, for the TULIP GLASS pack. Kurdi on D, over Sofyan, the strings as an arabesk section: the warm south-westerly that piles the water up.
+# Written by tools/three_tracks.py.
+name    LODOS
+credit  Lo-FM
+shot    cover
+light   F8D2A1 glow
+bar     16
+tempo   76
+swing   56
+kit     brushes
+drums   -14
+keys    strings
+bass    upright
+voice   50
+loop    head
+
+beat alone
+  comp   6...n...6...n...
+
+beat main
+  kick   3.......3.......
+  snare  ....3.r.....3.r.
+  shaker ..1...1...1...1.
+  comp   6...n...6...n...
+  bass   R.......5.......
+
+section in beat alone parts keys
+  chords Dm | Eb | Cm | Dm
+
+section head beat main parts keys tune bass drums
+  chords Dm | Eb | Cm | Dm
+  chords Gm | F | Eb | Dm
+  tune   D5:4 Eb5:4 F5:4 G5:4 | G5:6 F5:2 Eb5:8 | Eb5:4 D5:4 C5:4 Eb5:4 | D5:12 -:4
+  tune   Bb5:4 A5:4 G5:4 F5:4 | A5:6 G5:2 F5:8 | G5:4 F5:4 Eb5:4 D5:2 Eb5:2 | D5:12 -:4
+
+section play like head parts all
+  arp    -:10 D5:2@4 F5:2@4 A5:2@4 | -:10 Eb5:2@4 G5:2@4 Bb5:2@4 | -:10 C5:2@4 Eb5:2@4 G5:2@4 | -:10 D5:2@4 F5:2@4 A5:2@4
+  arp    -:10 G5:2@4 Bb5:2@4 D6:2@4 | -:10 F5:2@4 A5:2@4 C6:2@4 | -:10 Eb5:2@4 G5:2@4 Bb5:2@4 | -:10 D5:2@4 F5:2@4 A5:2@4
+
+section drift beat main parts keys bass drums
+  chords Dm | Eb | Cm | Dm
+  chords Gm | F | Eb | Dm

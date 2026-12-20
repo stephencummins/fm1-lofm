@@ -1,0 +1,42 @@
+# Ferry Wake: a tune of Lo-FM's own, for the TULIP GLASS pack. Hicaz on A, over Duyek: the white water behind a ferry crossing to the other shore.
+# Written by tools/three_tracks.py.
+name    FERRY WAKE
+credit  Lo-FM
+shot    cover
+bar     16
+tempo   80
+swing   56
+kit     brushes
+drums   -14
+keys    guitar
+lead    sax
+bass    upright
+voice   50
+loop    head
+
+beat alone
+  comp   6.......n.......
+
+beat main
+  kick   3.......3.......
+  snare  ..3.r.3...r.3.r.
+  hat    1...1...1...1...
+  comp   6.......n.......
+  bass   R.......5.......
+
+section in beat alone parts keys
+  chords A7 | Bb | A | Dm
+
+section head beat main parts keys tune bass drums
+  chords A7 | Bb | A | Dm
+  chords Gm | A | Bb | A
+  tune   A4:4 Bb4:4 C#5:4 D5:4 | E5:6 F5:2 E5:4 D5:4 | C#5:6 Bb4:2 A4:8 | D5:4 F5:4 A5:4 G5:4
+  tune   G5:6 F5:2 E5:4 D5:4 | C#5:4 D5:4 E5:4 C#5:4 | D5:4 C#5:2 Bb4:2 C#5:4 Bb4:4 | A4:8 -:8
+
+section play like head parts all
+  arp    -:10 A5:2@4 C#6:2@4 E6:2@4 | -:10 Bb5:2@4 D6:2@4 F6:2@4 | -:10 A5:2@4 C#6:2@4 E6:2@4 | -:10 D5:2@4 F5:2@4 A5:2@4
+  arp    -:10 G5:2@4 Bb5:2@4 D6:2@4 | -:10 A5:2@4 C#6:2@4 E6:2@4 | -:10 Bb5:2@4 D6:2@4 F6:2@4 | -:10 A5:2@4 C#6:2@4 E6:2@4
+
+section drift beat main parts keys bass drums
+  chords A7 | Bb | A | Dm
+  chords Gm | A | Bb | A

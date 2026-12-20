@@ -1,0 +1,41 @@
+# Slow Reel: a tune of Lo-FM's own, for the TURF SMOKE pack. A Dorian. A reel's running eighths, at half the speed a session would take them.
+# Written by tools/three_tracks.py.
+name    SLOW REEL
+credit  Lo-FM
+shot    cover
+bar     16
+tempo   84
+swing   56
+kit     brushes
+drums   -14
+keys    guitar
+bass    upright
+voice   50
+loop    head
+
+beat alone
+  comp   6.......n.......
+
+beat main
+  kick   2.......1.......
+  snare  ....2.......2...
+  hat    1.1.1.1.1.1.1.11
+  comp   6.......n.......
+  bass   R.......5...a...
+
+section in beat alone parts keys
+  chords Am | G | Am | D
+
+section head beat main parts keys tune bass drums
+  chords Am | G | Am | D
+  chords Am | G | Em | Am
+  tune   A4:2 B4:2 C5:2 A4:2 E5:4 A4:2 C5:2 | B4:2 G4:2 D5:2 G4:2 B4:2 G4:2 D5:4 | A4:2 B4:2 C5:2 D5:2 E5:4 F#5:2 G5:2 | A5:2 F#5:2 D5:2 F#5:2 E5:4 D5:4
+  tune   E5:2 A5:2 A5:2 G5:2 E5:4 D5:2 C5:2 | D5:2 G5:2 G5:2 F#5:2 D5:4 B4:2 G4:2 | B4:2 C5:2 D5:2 E5:2 G5:2 E5:2 D5:2 B4:2 | A4:12 -:4
+
+section play like head parts all
+  arp    -:10 A5:2@4 C6:2@4 E6:2@4 | -:10 G5:2@4 B5:2@4 D6:2@4 | -:10 A5:2@4 C6:2@4 E6:2@4 | -:10 D5:2@4 F#5:2@4 A5:2@4
+  arp    -:10 A5:2@4 C6:2@4 E6:2@4 | -:10 G5:2@4 B5:2@4 D6:2@4 | -:10 E5:2@4 G5:2@4 B5:2@4 | -:10 A5:2@4 C6:2@4 E6:2@4
+
+section drift beat main parts keys bass drums
+  chords Am | G | Am | D
+  chords Am | G | Em | Am

@@ -1,0 +1,45 @@
+# Mustard Field: a tune of Lo-FM's own, for the MUSTARD FIELD pack. Pahari on G, the chaal at a walk: yellow to the edge of everything in February.
+# Written by tools/three_tracks.py.
+name    MUSTARD FIELD
+credit  Lo-FM
+shot    cover
+weather motes
+bar     16
+tempo   84
+swing   62 eighths
+kit     brushes
+drums   -14
+keys    guitar
+bass    upright
+voice   47
+loop    head
+
+beat alone
+  comp   ..5...5...5...5.
+
+beat main
+  kick   3.........3.3...
+  snare  ..r.r.r.r.....r.
+  hat    1.1.1.1.1.1.1.1.
+  comp   ..5...5...5...5.
+  bass   R.........5.R...
+
+section in beat alone parts keys bells
+  chords G | C | G | D
+  bells  E5:2@5 G5:2@6 G5:2@4 G5:2@5 G5:2@4 G5:2@5 G5:2@4 A5:2@5 | -:16 | E5:2@5 G5:2@6 G5:2@4 G5:2@5 G5:2@4 G5:2@5 G5:2@4 A5:2@5 | -:16
+
+section head beat main parts keys tune bass drums
+  chords G | C | G | D
+  chords Em | C | D | G
+  tune   B4:4 D5:4 E5:2 D5:2 B4:4 | E5:4 G5:4 E5:4 D5:4 | D5:4 B4:4 A4:4 G4:4 | A4:12 -:4
+  tune   B4:4 E5:4 G5:4 E5:4 | G5:6 E5:2 D5:8 | A4:4 B4:4 D5:4 A4:4 | G4:12 -:4
+
+section play like head parts keys tune bass drums bells
+  bells  E5:2@5 G5:2@6 G5:2@4 G5:2@5 G5:2@4 G5:2@5 G5:2@4 A5:2@5 | -:16 | E5:2@5 G5:2@6 G5:2@4 G5:2@5 G5:2@4 G5:2@5 G5:2@4 A5:2@5 | -:16
+  bells  E5:2@5 G5:2@6 G5:2@4 G5:2@5 G5:2@4 G5:2@5 G5:2@4 A5:2@5 | -:16 | E5:2@5 G5:2@6 G5:2@4 G5:2@5 G5:2@4 G5:2@5 G5:2@4 A5:2@5 | -:16
+
+section drift beat main parts keys bass drums bells
+  chords G | C | G | D
+  chords Em | C | D | G
+  bells  E5:2@5 G5:2@6 G5:2@4 G5:2@5 G5:2@4 G5:2@5 G5:2@4 A5:2@5 | -:16 | E5:2@5 G5:2@6 G5:2@4 G5:2@5 G5:2@4 G5:2@5 G5:2@4 A5:2@5 | -:16
+  bells  E5:2@5 G5:2@6 G5:2@4 G5:2@5 G5:2@4 G5:2@5 G5:2@4 A5:2@5 | -:16 | E5:2@5 G5:2@6 G5:2@4 G5:2@5 G5:2@4 G5:2@5 G5:2@4 A5:2@5 | -:16

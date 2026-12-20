@@ -1,0 +1,43 @@
+# Monsoon: a tune of Lo-FM's own, for the MUSTARD FIELD pack. D minor, i flat VII flat VI: the rains arriving, no drum but the brushes.
+# Written by tools/three_tracks.py.
+name    MONSOON
+credit  Lo-FM
+shot    cover
+weather rain
+bar     16
+tempo   70
+swing   56
+kit     brushes
+drums   -14
+keys    piano
+lead    vibes
+bass    upright
+voice   50
+loop    head
+
+beat alone
+  comp   5.......n.......
+
+beat main
+  kick   2.......1.......
+  snare  ....2.......2...
+  hat    1.1.1.1.1.1.1.1.
+  comp   5.......n.......
+  bass   R.......5.......
+
+section in beat alone parts keys
+  chords Dm | C | Bb | C
+
+section head beat main parts keys tune bass drums
+  chords Dm | C | Bb | C
+  chords Dm | C | Bb C | Dm
+  tune   A4:4 D5:4 E5:4 F5:4 | E5:6 D5:2 C5:8 | D5:4 F5:4 Bb5:4 A5:4 | G5:12 -:4
+  tune   F5:4 E5:4 D5:4 A4:4 | C5:4 E5:4 G5:4 E5:4 | F5:4 D5:4 E5:4 C5:4 | D5:12 -:4
+
+section play like head parts all
+  arp    -:10 D5:2@4 F5:2@4 A5:2@4 | -:10 C5:2@4 E5:2@4 G5:2@4 | -:10 Bb5:2@4 D6:2@4 F6:2@4 | -:10 C5:2@4 E5:2@4 G5:2@4
+  arp    -:10 D5:2@4 F5:2@4 A5:2@4 | -:10 C5:2@4 E5:2@4 G5:2@4 | -:10 Bb5:2@4 D6:2@4 F6:2@4 | -:10 D5:2@4 F5:2@4 A5:2@4
+
+section drift beat main parts keys bass drums
+  chords Dm | C | Bb | C
+  chords Dm | C | Bb C | Dm

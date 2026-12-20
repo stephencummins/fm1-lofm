@@ -1,0 +1,42 @@
+# Long Evening: a tune of Lo-FM's own, for the TURF SMOKE pack. G major in six-eight, a lullaby by the fire on a summer night that will not get dark.
+# Written by tools/three_tracks.py.
+name    LONG EVENING
+credit  Lo-FM
+shot    cover
+weather smoke
+bar     12
+tempo   50
+swing   56
+kit     brushes
+drums   -14
+keys    piano
+bass    upright
+voice   47
+loop    head
+
+beat alone
+  comp   6.....n.....
+
+beat main
+  kick   2.....1.....
+  snare  ......2.....
+  hat    1.1.1.1.1.1.
+  comp   6.....n.....
+  bass   R.....5.....
+
+section in beat alone parts keys
+  chords G | C | G | D
+
+section head beat main parts keys tune bass drums
+  chords G | C | G | D
+  chords Em | C | D | G
+  tune   D5:6 B4:4 G4:2 | E5:6 G5:6 | D5:4 B4:2 G4:6 | A4:12
+  tune   B4:6 E5:4 D5:2 | C5:4 E5:2 G5:6 | F#5:4 E5:2 D5:4 A4:2 | G4:10 -:2
+
+section play like head parts all
+  arp    -:6 G5:2@4 B5:2@4 D6:2@4 | -:6 C5:2@4 E5:2@4 G5:2@4 | -:6 G5:2@4 B5:2@4 D6:2@4 | -:6 D5:2@4 F#5:2@4 A5:2@4
+  arp    -:6 E5:2@4 G5:2@4 B5:2@4 | -:6 C5:2@4 E5:2@4 G5:2@4 | -:6 D5:2@4 F#5:2@4 A5:2@4 | -:6 G5:2@4 B5:2@4 D6:2@4
+
+section drift beat main parts keys bass drums
+  chords G | C | G | D
+  chords Em | C | D | G

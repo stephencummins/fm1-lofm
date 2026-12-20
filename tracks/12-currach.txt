@@ -1,0 +1,42 @@
+# Currach: a tune of Lo-FM's own, for the TURF SMOKE pack. E Aeolian, a slow air on the strings, the piano under it: a tarred canvas boat going out.
+# Written by tools/three_tracks.py.
+name    CURRACH
+credit  Lo-FM
+shot    cover
+weather motes
+bar     16
+tempo   64
+swing   56
+kit     brushes
+drums   -14
+keys    strings
+bass    upright
+voice   47
+loop    head
+
+beat alone
+  comp   6.......n.......
+
+beat main
+  kick   2...............
+  snare  ........2.......
+  hat    1...1...1...1...
+  comp   6.......n.......
+  bass   R.......5.......
+
+section in beat alone parts keys
+  chords Em | G | D | Em
+
+section head beat main parts keys tune bass drums
+  chords Em | G | D | Em
+  chords Am | Em | D | Em
+  tune   E5:8 G5:4 F#5:4 | G5:4 B5:4 A5:4 G5:4 | F#5:8 D5:4 E5:4 | E5:12 -:4
+  tune   A5:6 G5:2 E5:8 | G5:4 F#5:4 E5:4 D5:4 | D5:4 E5:4 F#5:4 A5:4 | E5:12 -:4
+
+section play like head parts all
+  arp    -:10 E5:2@4 G5:2@4 B5:2@4 | -:10 G5:2@4 B5:2@4 D6:2@4 | -:10 D5:2@4 F#5:2@4 A5:2@4 | -:10 E5:2@4 G5:2@4 B5:2@4
+  arp    -:10 A5:2@4 C6:2@4 E6:2@4 | -:10 E5:2@4 G5:2@4 B5:2@4 | -:10 D5:2@4 F#5:2@4 A5:2@4 | -:10 E5:2@4 G5:2@4 B5:2@4
+
+section drift beat main parts keys bass drums
+  chords Em | G | D | Em
+  chords Am | Em | D | Em
