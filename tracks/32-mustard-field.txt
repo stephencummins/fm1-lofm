@@ -7,7 +7,7 @@ weather motes
 bar     16
 tempo   84
 swing   62 eighths
-kit     brushes
+kit     dhol
 drums   -14
 keys    guitar
 bass    upright

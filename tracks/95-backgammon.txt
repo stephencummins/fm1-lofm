@@ -6,7 +6,7 @@ shot    cover
 bar     16
 tempo   92
 swing   56
-kit     brushes
+kit     darbuka
 drums   -14
 keys    vibes
 bass    upright

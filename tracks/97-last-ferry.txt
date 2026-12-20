@@ -7,7 +7,7 @@ light   B18D79 glow
 bar     16
 tempo   64
 swing   56
-kit     brushes
+kit     darbuka
 drums   -14
 keys    ep
 bass    upright

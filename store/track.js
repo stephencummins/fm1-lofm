@@ -14,10 +14,10 @@
   };
   const WEATHER = ["none", "rain", "snow", "bubbles", "smoke", "motes"], LIGHTS = ["flicker", "twinkle", "pulse", "glow"];   /* core/lf_scene.h */
   const SHOTS = ["tree", "pond", "lot", "walk", "flakes", "window", "snowman", "sleigh", "night", "bleak", "cover"];
-  const KITS = ["sticks", "brushes"];
-  const KEYS = ["piano", "ep", "organ", "guitar", "vibes", "strings", "celesta"];
+  const KITS = ["sticks", "brushes", "darbuka", "dhol"];   // (darbuka, dhol, harmonium, tumbi: Lo-FM 0.5)
+  const KEYS = ["piano", "ep", "organ", "guitar", "vibes", "strings", "celesta", "harmonium"];
   const BASS = ["pluck", "upright"];
-  const LEAD = ["keys", "trumpet", "vibes", "sax"];
+  const LEAD = ["keys", "trumpet", "vibes", "sax", "tumbi"];
   const PARTS = { keys: 1, bass: 2, drums: 4, tune: 8, bells: 16, arp: 32, all: 63, none: 0 };
   const PATTERN = { kick: "123456789", snare: "123456789rs", hat: "123456789oRr", foot: "123456789",
                     shaker: "123456789", sleigh: "123456789", comp: "123456789n", bass: "R5oan" };
@@ -156,7 +156,7 @@
     const t = parse(text), steps = t.bar;
     if (!t.name) throw new Bad("no name");
     if (steps !== 12 && steps !== 16 && steps !== 20) throw new Bad("bar must be 16 (four beats), 12 (two beats of three) or 20 (five beats)");
-    if (!KITS.includes(t.kit) || !KEYS.includes(t.keys)) throw new Bad("kit is sticks or brushes; keys is " + KEYS.join(", "));
+    if (!KITS.includes(t.kit) || !KEYS.includes(t.keys)) throw new Bad("kit is " + KITS.join(", ") + "; keys is " + KEYS.join(", "));
     if (!BASS.includes(t.bass) || !LEAD.includes(t.lead)) throw new Bad("bass is " + BASS.join(" or ") + "; lead is " + LEAD.join(", "));
     if (!(t.drums >= -24.0 && t.drums <= 6.0)) throw new Bad("drums is how loud the drums are, in dB: -24 to 6 (0 if left out)");
     if (!WEATHER.includes(t.weather)) throw new Bad("weather is one of: " + WEATHER.join(", "));
@@ -281,7 +281,7 @@
   function make(text, cover) {
     const b = build(text), rec = pack(b, cover), bars = b.secs.reduce((n, s) => n + s.bars, 0);
     return { rec, name: b.t.name, bars, secs: bars * (b.t.bar === 16 ? 4 : b.t.bar === 20 ? 5 : 2) * 60 / b.t.tempo, sections: b.secs.length, loop: b.secs[b.loop].s.name,
-             new_sounds: KEYS.indexOf(b.t.keys) > 3 || b.t.bass !== "pluck" || b.t.lead !== "keys" || b.t.bar === 20 };
+             new_sounds: KEYS.indexOf(b.t.keys) > 3 || b.t.bass !== "pluck" || b.t.lead !== "keys" || b.t.bar === 20 || KITS.indexOf(b.t.kit) > 1 };
   }
 
   const api = { Bad, QUALITY, KEYS, BASS, LEAD, KITS, PATTERN, LINES, MAX, SECS, BEATS, NAME, chord, parse, build, pack, make };

@@ -77,16 +77,16 @@ about  Six records from the west of Ireland: slow airs, a jig and a reel taken s
 15-long-evening
 
 pack   TULIP GLASS
-about  Six records from the Bosphorus: the makams Hicaz, Kürdi, Nihavend and Uşşak, as near as a piano's twelve notes come to them, over Düyek and Sofyan on a soft kit, with a soprano saxophone, a nylon guitar and the strings. All Lo-FM's own tunes.
-20-ferry-wake
-21-lodos
-22-tulip-glass
-23-backgammon
-24-gull-roof
-25-last-ferry
+about  Six records from the Bosphorus: the makams Hicaz, Kürdi, Nihavend and Uşşak, as near as a piano's twelve notes come to them, over Düyek and Sofyan on a darbuka, with a soprano saxophone, a nylon guitar and the strings. All Lo-FM's own tunes. Needs Lo-FM 0.5.
+92-ferry-wake
+93-lodos
+94-tulip-glass
+95-backgammon
+96-gull-roof
+97-last-ferry
 
 pack   MUSTARD FIELD
-about  Six records inspired by Punjabi folk and bhangra: the dhol's chaal laid back on a soft kit, an organ pumping chords on the off-beat as a harmonium does, a glockenspiel picking a tumbi's riff, in Bhairavi, Pahari and the minor. All Lo-FM's own tunes, made by an outsider: corrections from Punjabi listeners are welcome.
+about  Six records inspired by Punjabi folk and bhangra: the dhol's chaal laid back, a harmonium pumping chords on the off-beat, a tumbi with the tune and a glockenspiel picking its riff, in Bhairavi, Pahari and the minor. All Lo-FM's own tunes, made by an outsider: corrections from Punjabi listeners are welcome. Needs Lo-FM 0.5.
 30-rooftop
 31-kite-string
 32-mustard-field

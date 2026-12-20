@@ -45,11 +45,15 @@ typedef struct {
     float drums;                         /* the drums' level on this record: 1 as they are, 0.355 is 9 dB down */
     uint8_t bass, lead;                  /* LF_BASS_*: who plays the bass's line; LF_LEAD_*: who plays the tune */
 } LfTrack;
-enum { LF_KIT_STICKS, LF_KIT_BRUSHES };
+enum { LF_KIT_STICKS, LF_KIT_BRUSHES, LF_KIT_DARBUKA, LF_KIT_DHOL, LF_KIT_N };   /* (0.5) the darbuka and the dhol, made, not recorded:
+       on them the kick is the dum (the dhol's bass skin), the snare the tek (its treble skin; 'r' the ka, a lighter one) and
+       the hats the other hand's light strokes */
 enum { LF_KEYS_PIANO, LF_KEYS_EP, LF_KEYS_ORGAN, LF_KEYS_GUITAR,     /* the upright piano; an electric piano; a small organ, for a hymn; a guitar with nylon strings */
-       LF_KEYS_VIBES, LF_KEYS_STRINGS, LF_KEYS_CELESTA, LF_KEYS_N }; /* a vibraphone, soft mallets; strings on tape, as a tape keyboard plays them; a celesta */
+       LF_KEYS_VIBES, LF_KEYS_STRINGS, LF_KEYS_CELESTA,              /* a vibraphone, soft mallets; strings on tape, as a tape keyboard plays them; a celesta */
+       LF_KEYS_HARMONIUM, LF_KEYS_N };                               /* (0.5) a harmonium: reeds and a bellows */
 enum { LF_BASS_PLUCK, LF_BASS_UPRIGHT, LF_BASS_N };                  /* the plucked string the engine makes; a double bass, recorded */
-enum { LF_LEAD_KEYS, LF_LEAD_TRUMPET, LF_LEAD_VIBES, LF_LEAD_SAX, LF_LEAD_N };    /* the tune on the keys; on a trumpet with a Harmon mute; on the vibraphone; on a saxophone */
+enum { LF_LEAD_KEYS, LF_LEAD_TRUMPET, LF_LEAD_VIBES, LF_LEAD_SAX, LF_LEAD_TUMBI, LF_LEAD_N };    /* the tune on the keys; on a trumpet with a Harmon mute; on the vibraphone; on a saxophone;
+       (0.5) on a tumbi, the single bright string of Punjabi folk, its accented notes picked three times */
 
 enum { LF_FILTER, LF_WOBBLE, LF_DUST, LF_CHOP, LF_KNOBS };   /* FILTER -1 low pass .. 0 off .. 1 high pass; the rest 0..1 */
 enum { LF_P_KEYS = 1, LF_P_BASS = 2, LF_P_DRUMS = 4, LF_P_TUNE = 8, LF_P_BELLS = 16, LF_P_ARP = 32, LF_P_ALL = 63 };   /* (a recording, LfTrack.rec, is no part: it always plays) */

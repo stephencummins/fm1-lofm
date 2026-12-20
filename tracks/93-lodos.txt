@@ -7,7 +7,7 @@ light   F8D2A1 glow
 bar     16
 tempo   76
 swing   56
-kit     brushes
+kit     darbuka
 drums   -14
 keys    strings
 bass    upright

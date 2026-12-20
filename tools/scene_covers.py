@@ -13,7 +13,7 @@ ART = os.path.join(HERE, "cover-art")
 OUT = os.path.join(HERE, "..", "tracks", "covers")
 
 STEMS = ("10-soft-day", "11-half-door", "12-currach", "13-bog-cotton", "14-slow-reel", "15-long-evening",
-         "20-ferry-wake", "21-lodos", "22-tulip-glass", "23-backgammon", "24-gull-roof", "25-last-ferry",
+         "92-ferry-wake", "93-lodos", "94-tulip-glass", "95-backgammon", "96-gull-roof", "97-last-ferry",
          "30-rooftop", "31-kite-string", "32-mustard-field", "33-tubewell", "34-monsoon", "35-moonrise")
 
 

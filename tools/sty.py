@@ -25,9 +25,9 @@ ROOT = track.ROOT
 TPQ, STEP = 480, 120                                    # ticks a quarter note; a step is a sixteenth
 CH_DRUMS, CH_BASS, CH_KEYS = 9, 10, 11                  # a style's own channels: 10 the rhythm, 11 the bass, 12 the first chord part
 # General MIDI programs: a grand, an electric piano, a reed organ, nylon strings, a vibraphone, a string ensemble, a celesta
-VOICE = {"piano": 0, "ep": 4, "organ": 20, "guitar": 24, "vibes": 11, "strings": 48, "celesta": 8}
+VOICE = {"piano": 0, "ep": 4, "organ": 20, "guitar": 24, "vibes": 11, "strings": 48, "celesta": 8, "harmonium": 20}   # (the harmonium: a reed organ too)
 BASS_VOICE = {"pluck": 32, "upright": 32}               # both an upright there: lofm's plucked string is made after one
-KIT = {"sticks": 0, "brushes": 40}                      # XG's Standard Kit and its Brush Kit (bank 127)
+KIT = {"sticks": 0, "brushes": 40, "darbuka": 0, "dhol": 0}   # XG's Standard Kit and its Brush Kit (bank 127); the darbuka and dhol on the Standard Kit's congas and toms
 # the drums' notes, as core/lofm.c's drum_note gives them over MIDI
 KICK, RIM, SNARE, HAT, FOOT, OPEN, RIDE, SHAKER, SLEIGH = 36, 37, 38, 42, 44, 46, 51, 70, 83
 STYLE_PARTS = track.PARTS["keys"] | track.PARTS["bass"] | track.PARTS["drums"]

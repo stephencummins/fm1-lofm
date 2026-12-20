@@ -16,14 +16,18 @@ sets the order on PRESET). It refuses a track that does not add up, and says whi
                         # time; a patch of it is left alone), pulse (brighter on the beat) or glow (a slow breath)
     swing   58          # 50 straight .. 66 a triplet: how long the first of each pair of steps is
                         # 'swing 66 eighths' swings the eighths instead (jazz, not hip-hop); bars of 16 or 20
-    kit     brushes     # or sticks
+    kit     brushes     # or sticks; or (Lo-FM 0.5) darbuka or dhol, made, not recorded: on them the kick is the
+                        # dum (the dhol's bass skin), the snare the tek (its treble skin; 'r' a lighter ka) and
+                        # the hats the other hand's light strokes between
     drums   -9          # optional: the drums louder or quieter on this record, in dB (0 if left out)
     keys    piano       # or ep (an electric piano), organ (a small one, for a hymn), guitar (nylon strings),
                         # vibes (a vibraphone, soft mallets), strings (cellos and violas on tape, as a Mellotron plays
-                        # them), celesta (steel bars and felt hammers; `voice 60` or so sits its chords well)
+                        # them), celesta (steel bars and felt hammers; `voice 60` or so sits its chords well),
+                        # (0.5) harmonium (reeds and a bellows)
     lead    trumpet     # optional: who plays the tune. trumpet (a Harmon mute in it; one note at a time, and a note
                         # lasts about a second and a half at most), sax (a soprano saxophone, played the same
-                        # way), vibes, or keys (the keys, if left out)
+                        # way), vibes, (0.5) tumbi (one bright steel string; a note
+                        # @7 or harder, two steps or longer, is picked three times, TU-tu-tu), or keys (the keys, if left out)
     bass    upright     # optional: a double bass, recorded. pluck (the plucked string the engine makes) if left out
     voice   52          # optional: the lowest note of the keys' chords (MIDI; 52 is the E below middle C)
     loop    head        # the section played after the last one

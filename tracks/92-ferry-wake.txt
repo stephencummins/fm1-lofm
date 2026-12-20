@@ -6,7 +6,7 @@ shot    cover
 bar     16
 tempo   80
 swing   56
-kit     brushes
+kit     darbuka
 drums   -14
 keys    guitar
 lead    sax

@@ -6,9 +6,10 @@ shot    cover
 bar     16
 tempo   100
 swing   64 eighths
-kit     brushes
+kit     dhol
 drums   -14
 keys    ep
+lead    tumbi
 bass    pluck
 voice   52
 loop    head
@@ -30,8 +31,8 @@ section in beat alone parts keys bells
 section head beat main parts keys tune bass drums
   chords Em | F | G F | Em
   chords Am | F | G F | Em
-  tune   E5:2 F5:2 G5:4 F5:2 E5:2 D5:4 | C5:4 F5:4 E5:2 F5:2 A5:4 | G5:4 F5:4 E5:4 D5:4 | E5:12 -:4
-  tune   A5:4 G5:2 F5:2 E5:4 C5:4 | F5:4 E5:2 D5:2 C5:4 A4:4 | B4:4 D5:4 C5:4 B4:2 C5:2 | E5:12 -:4
+  tune   E5:2@7 F5:2@5 G5:4@5 F5:2@5 E5:2@5 D5:4@5 | C5:4@7 F5:4@5 E5:2@5 F5:2@5 A5:4@5 | G5:4@7 F5:4@5 E5:4@5 D5:4@5 | E5:12@7 -:4
+  tune   A5:4@7 G5:2@5 F5:2@5 E5:4@5 C5:4@5 | F5:4@7 E5:2@5 D5:2@5 C5:4@5 A4:4@5 | B4:4@7 D5:4@5 C5:4@5 B4:2@5 C5:2@5 | E5:12@7 -:4
 
 section play like head parts keys tune bass drums bells
   bells  D5:2@5 E5:2@6 E5:2@4 E5:2@5 E5:2@4 E5:2@5 E5:2@4 F5:2@5 | -:16 | D5:2@5 E5:2@6 E5:2@4 E5:2@5 E5:2@4 E5:2@5 E5:2@4 F5:2@5 | -:16

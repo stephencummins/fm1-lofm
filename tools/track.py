@@ -17,9 +17,10 @@ QUALITY = {
     "add9": (0, 4, 7, 2),
 }
 SHOTS = ["tree", "pond", "lot", "walk", "flakes", "window", "snowman", "sleigh", "night", "bleak", "cover"]                       # the picture: core/lf_scene.h
-KEYS = ["piano", "ep", "organ", "guitar", "vibes", "strings", "celesta"]    # core/lofm.h: LF_KEYS_*, in its order
+KEYS = ["piano", "ep", "organ", "guitar", "vibes", "strings", "celesta", "harmonium"]    # core/lofm.h: LF_KEYS_*, in its order
+KITS = ["sticks", "brushes", "darbuka", "dhol"]                  # LF_KIT_* (darbuka, dhol, harmonium, tumbi: Lo-FM 0.5)
 BASS = ["pluck", "upright"]                                      # LF_BASS_*
-LEAD = ["keys", "trumpet", "vibes", "sax"]                              # LF_LEAD_*
+LEAD = ["keys", "trumpet", "vibes", "sax", "tumbi"]                              # LF_LEAD_*
 WEATHER = ["none", "rain", "snow", "bubbles", "smoke", "motes"]   # core/lf_scene.h: LF_WX_*, in its order
 LIGHTS = ["flicker", "twinkle", "pulse", "glow"]                 # LF_LIGHT_*: 1 on
 BEATS = {16: 4, 12: 2, 20: 5}                                   # beats in a bar, by its steps
@@ -178,8 +179,8 @@ def build(path):
             raise Bad("no name")
         if steps not in (12, 16, 20):
             raise Bad("bar must be 16 (four beats), 12 (two beats of three) or 20 (five beats)")
-        if t["kit"] not in ("sticks", "brushes") or t["keys"] not in KEYS:
-            raise Bad("kit is sticks or brushes; keys is " + ", ".join(KEYS))
+        if t["kit"] not in KITS or t["keys"] not in KEYS:
+            raise Bad("kit is " + ", ".join(KITS) + "; keys is " + ", ".join(KEYS))
         if t["bass"] not in BASS or t["lead"] not in LEAD:
             raise Bad("bass is " + " or ".join(BASS) + "; lead is " + ", ".join(LEAD))
         if not -24.0 <= t["drums"] <= 6.0:
@@ -395,7 +396,7 @@ def pack(track, cover=None):
     if len(body) > 8192:
         raise Bad(f"{t['name']}: {len(body)} bytes as a record: 8192 is the most")
     f32 = lambda text: struct.pack("<f", float(text))        # the same figures the C has (emit below)
-    body[12:44] = (bytes([steps, ("sticks", "brushes").index(t["kit"]), KEYS.index(t["keys"]), len(secs),
+    body[12:44] = (bytes([steps, KITS.index(t["kit"]), KEYS.index(t["keys"]), len(secs),
                           loop, t["swing8"], len(beats), SHOTS.index(t["shot"])])
                    + f32(f"{t['tempo']:.4f}") + f32(f"{t['swing'] / 100:.3f}") + f32(f"{10 ** (t['drums'] / 20):.4f}")
                    + struct.pack("<5HBB", name, credit, b_at, s_at, c_at, BASS.index(t["bass"]), LEAD.index(t["lead"])))

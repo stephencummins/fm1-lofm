@@ -1,4 +1,4 @@
-# Rooftop: a tune of Lo-FM's own, for the MUSTARD FIELD pack. A minor's i and flat VII, over a laid-back chaal: string lights on a flat roof, the organ pumping like a harmonium.
+# Rooftop: a tune of Lo-FM's own, for the MUSTARD FIELD pack. A minor's i and flat VII, over a laid-back chaal: string lights on a flat roof, a harmonium pumping the chords.
 # Written by tools/three_tracks.py.
 name    ROOFTOP
 credit  Lo-FM
@@ -7,9 +7,9 @@ light   F7B294 twinkle
 bar     16
 tempo   90
 swing   64 eighths
-kit     brushes
+kit     dhol
 drums   -14
-keys    organ
+keys    harmonium
 bass    pluck
 voice   52
 loop    head

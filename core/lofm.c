@@ -112,6 +112,7 @@ typedef struct { float ph, hz, env, vel, hold; int on; } Org;
 static Org org[NORG];
 static int org_next, org_on_any;
 static float org_trem;
+static int org_reed;                                /* (0.5) the harmonium: the organ's pipes as reeds, and a bellows */
 static void organ_on(float midi, float secs, float vel)
 {
     Org *o = &org[org_next]; org_next = (org_next + 1) % NORG;
@@ -135,10 +136,16 @@ static inline float organ_tick(void)
         float p2 = 2.0f * p; if (p2 >= 1.0f) p2 -= 1.0f;
         float p3 = 3.0f * p; p3 -= (float)(int)p3;
         float p4 = 2.0f * p2; if (p4 >= 1.0f) p4 -= 1.0f;
+        if (org_reed) {                                     /* a reed: its odd harmonics strong and the upper ones not far behind */
+            float p5 = 5.0f * p; p5 -= (float)(int)p5;
+            out += (fm_sin_turns(p) + 0.6f * fm_sin_turns(p2) + 0.62f * fm_sin_turns(p3) + 0.34f * fm_sin_turns(p4) + 0.3f * fm_sin_turns(p5))
+                   * o->env * o->vel * 0.8f;
+        } else
         out += (fm_sin_turns(p) + 0.55f * fm_sin_turns(p2) + 0.22f * fm_sin_turns(p3) + 0.16f * fm_sin_turns(p4)) * o->env * o->vel;
     }
     org_on_any = any;
     org_trem += K.org_trem; if (org_trem >= 1.0f) org_trem -= 1.0f;
+    if (org_reed) return out * (0.86f + 0.14f * fm_sin_turns(0.37f * org_trem));   /* (the bellows: slower and deeper than a tremulant) */
     return out * (0.93f + 0.07f * fm_sin_turns(org_trem));
 }
 
@@ -186,6 +193,125 @@ static inline float guitar_tick(void)
     }
     gtr_on_any = any;
     return out;
+}
+
+/* ---- (0.5) the tumbi: one steel string, high and bright, plucked hard and short; the guitar's string, with a brighter
+        burst, a brighter loop and less ring. Its accented notes are picked three times (do_step). At the third rate ---- */
+#define NTUM 4
+#define TUM_N 128
+#define TUM_GAIN 0.9f
+typedef struct { float buf[TUM_N], len, last, fb, hold; int w, on, left; } Tum;
+static Tum tum[NTUM];
+static int tum_next, tum_any;
+static void tumbi_on(float midi, float secs, float vel)
+{
+    Tum *g = &tum[tum_next];
+    float hz = hz_of(midi + 0.04f * rnds()), len = SR3 / hz - 0.25f, lp = 0.0f;
+    if (len < 2.0f || len > (float)(TUM_N - 4)) return;
+    tum_next = (tum_next + 1) % NTUM;
+    for (int i = 0; i < NTUM; i++) if (!tum[i].on) { g = &tum[i]; break; }
+    int n = (int)len + 3;
+    for (int i = 0; i < TUM_N; i++) g->buf[i] = 0.0f;
+    for (int i = 0; i < n; i++) { lp += (rnds() - lp) * (0.7f + 0.25f * vel); g->buf[i] = lp * (0.2f + 0.8f * vel); }
+    g->w = n; g->len = len; g->last = 0.0f; g->fb = 0.996f - 0.3f / len;
+    g->hold = (secs < 0.6f ? secs : 0.6f) * SR3; g->left = (int)(2.5f * SR3); g->on = 1;   /* (a tumbi is struck, not held: it dies quickly) */
+    tum_any = 1;
+}
+static inline float tumbi_tick(void)
+{
+    if (!tum_any) return 0.0f;
+    float out = 0.0f;
+    int any = 0;
+    for (int v = 0; v < NTUM; v++) {
+        Tum *g = &tum[v];
+        if (!g->on) continue;
+        if (--g->left <= 0) { g->on = 0; continue; }
+        if (g->hold > 0.0f) { g->hold -= 1.0f; if (g->hold <= 0.0f) { g->fb = 0.95f; if (g->left > 1500) g->left = 1500; } }
+        any = 1;
+        float at = (float)g->w - g->len;
+        int i = (int)at;
+        float fr = at - (float)i, a = g->buf[i & (TUM_N - 1)], b = g->buf[(i + 1) & (TUM_N - 1)], x = a + (b - a) * fr;
+        float y = (0.8f * x + 0.2f * g->last) * g->fb;     /* (a brighter loop than the guitar's: steel, not nylon) */
+        g->last = x;
+        g->buf[g->w & (TUM_N - 1)] = y; g->w++;
+        if (g->w >= 2 * TUM_N) g->w -= TUM_N;
+        out += y;
+    }
+    tum_any = any;
+    return out;
+}
+
+/* ---- (0.5) the darbuka and the dhol: skins, made, as AISLING makes them. A stroke is the skin's tone, its pitch
+        falling a little as the skin settles, the head's next mode over it (1.59 times: a head's overtones are not
+        harmonics) and the shell's hollow under it (two thirds); the strike's noise through a band-pass; and on the
+        darbuka the goblet's metal, two sines at its own pitches (694 and 1307 Hz, measured from a recorded one).
+        At the full rate, with the drums ---- */
+enum { SK_DUM, SK_TEK, SK_KA, SK_DAGGA, SK_TILLI, SK_TILLI_SOFT, SK_N };
+#define NSKIN 8
+#define SKIN_GAIN 0.6f
+typedef struct { float p1, p2, p3, f, fall, fe, fdec, a1, a2, a3, env, edec, nz, nzdec, bp_lo, bp_bd, bp_f, bp_q, sa, sb, q1, q2, sh, shdec, pan; int on; } Skin;
+static Skin skin[NSKIN];
+static int skin_next, skin_any;
+static inline float dec_ms(float ms) { return fm_exp2f(-1442.695f / (ms * SR)); }   /* a sample's fall, to 1/e in ms */
+static void skin_hit(int k, float vel, float pan)
+{
+    Skin *s = &skin[skin_next]; skin_next = (skin_next + 1) % NSKIN;
+    for (int i = 0; i < NSKIN; i++) if (!skin[i].on) { s = &skin[i]; break; }
+    ZERO(*s);
+    float j = 1.0f + 0.015f * rnds(), bpf = 1000.0f, q = 1.0f;
+    switch (k) {
+    case SK_DUM:   s->f = 150.0f * j; s->fall = 0.15f; s->fdec = dec_ms(15.0f); s->a1 = 1.0f; s->a2 = 0.35f; s->a3 = 0.25f;
+                   s->edec = dec_ms(140.0f); s->nz = 0.25f; s->nzdec = dec_ms(8.0f); bpf = 900.0f; s->sh = 0.15f; s->shdec = dec_ms(90.0f); break;
+    case SK_TEK:   s->f = 520.0f * j; s->fall = 0.05f; s->fdec = dec_ms(8.0f); s->a1 = 0.35f; s->a2 = 0.2f;
+                   s->edec = dec_ms(70.0f); s->nz = 0.9f; s->nzdec = dec_ms(22.0f); bpf = 2042.0f; q = 6.0f; s->sh = 0.8f; s->shdec = dec_ms(100.0f); break;
+    case SK_KA:    s->f = 560.0f * j; s->fall = 0.04f; s->fdec = dec_ms(6.0f); s->a1 = 0.2f; s->a2 = 0.12f;
+                   s->edec = dec_ms(45.0f); s->nz = 0.5f; s->nzdec = dec_ms(14.0f); bpf = 2600.0f; q = 4.0f; s->sh = 0.4f; s->shdec = dec_ms(60.0f); break;
+    case SK_DAGGA: s->f = 68.0f * j; s->fall = 0.35f; s->fdec = dec_ms(30.0f); s->a1 = 1.0f; s->a2 = 0.25f;
+                   s->edec = dec_ms(420.0f); s->nz = 0.2f; s->nzdec = dec_ms(10.0f); bpf = 500.0f; break;
+    case SK_TILLI: case SK_TILLI_SOFT:
+                   s->f = 430.0f * j; s->fall = 0.08f; s->fdec = dec_ms(8.0f); s->a1 = 0.4f; s->a2 = 0.25f;
+                   s->edec = dec_ms(90.0f); s->nz = 1.0f; s->nzdec = dec_ms(12.0f); bpf = 3800.0f; q = 1.6f;
+                   if (k == SK_TILLI_SOFT) { vel *= 0.55f; s->edec = dec_ms(60.0f); } break;
+    }
+    float g = vel * fm_sqrtf(vel);                         /* (a harder stroke is louder by more than its velocity) */
+    s->a1 *= g; s->a2 *= g; s->a3 *= g; s->nz *= vel; s->sh *= g;
+    s->bp_f = 2.0f * fm_sinf(3.14159265f * bpf * DT); s->bp_q = 1.0f / q;
+    s->sa = 694.0f * DT; s->sb = 1307.0f * DT; s->fe = 1.0f; s->env = 1.0f; s->pan = pan; s->on = 1;
+    skin_any = 1;
+}
+static inline void skins_tick(float *l, float *r)
+{
+    if (!skin_any) return;
+    int any = 0;
+    for (int v = 0; v < NSKIN; v++) {
+        Skin *s = &skin[v];
+        if (!s->on) continue;
+        if (s->env < 1e-4f) { s->on = 0; continue; }
+        any = 1;
+        float f = s->f * (1.0f + s->fall * s->fe) * DT;
+        s->fe *= s->fdec;
+        s->p1 += f; if (s->p1 >= 1.0f) s->p1 -= 1.0f;
+        s->p2 += 1.59f * f; if (s->p2 >= 1.0f) s->p2 -= 1.0f;
+        s->p3 += 0.667f * f; if (s->p3 >= 1.0f) s->p3 -= 1.0f;
+        float x = (s->a1 * fm_sin_turns(s->p1) + s->a2 * fm_sin_turns(s->p2) + s->a3 * fm_sin_turns(s->p3)) * s->env;
+        s->env *= s->edec;
+        if (s->nz > 1e-4f) {                               /* the strike: noise through a band-pass */
+            float w = rnds() * s->nz;
+            s->nz *= s->nzdec;
+            s->bp_lo += s->bp_f * s->bp_bd;
+            float hh = w - s->bp_lo - s->bp_q * s->bp_bd;
+            s->bp_bd += s->bp_f * hh;
+            x += s->bp_bd;
+        }
+        if (s->sh > 1e-4f) {                               /* the darbuka's metal */
+            s->q1 += s->sa; if (s->q1 >= 1.0f) s->q1 -= 1.0f;
+            s->q2 += s->sb; if (s->q2 >= 1.0f) s->q2 -= 1.0f;
+            x += s->sh * 0.5f * (fm_sin_turns(s->q1) + 0.7f * fm_sin_turns(s->q2));
+            s->sh *= s->shdec;
+        }
+        *l += x * (1.0f - s->pan); *r += x * s->pan;
+    }
+    skin_any = any;
 }
 
 /* ---- the piano: the upright's recordings, the nearest one bent to the note. At the third rate ---- */
@@ -612,7 +738,7 @@ static inline float dj(float x, int ch, float f, int hp)      /* f: the filter's
 }
 
 /* ---- the clock and what is waiting to be played ---- */
-enum { EV_DRUM, EV_HAT, EV_KEY, EV_BASS, EV_BELL, EV_ARP, EV_REC, EV_CLK, EV_TUNE };
+enum { EV_DRUM, EV_HAT, EV_KEY, EV_BASS, EV_BELL, EV_ARP, EV_REC, EV_CLK, EV_TUNE, EV_SKIN };
 typedef struct { int32_t at; uint8_t kind, a; float vel, secs, pitch, pan; } Ev;
 #define NEV 64
 static Ev ev[NEV];
@@ -702,7 +828,7 @@ static void post(float ms, int kind, int a, float vel, float secs, float pitch, 
 {
     if (n_ev >= NEV) return;
     Ev *e = &ev[n_ev++];
-    if (kind == EV_DRUM || kind == EV_HAT || kind == EV_BASS) ms += 12.0f;   /* (the record is 12 ms later than it was: these keep their place by it) */
+    if (kind == EV_DRUM || kind == EV_HAT || kind == EV_BASS || kind == EV_SKIN) ms += 12.0f;   /* (the record is 12 ms later than it was: these keep their place by it) */
     e->at = now + (int32_t)((14.0f + ms) * 0.001f * SR); e->kind = (uint8_t)kind; e->a = (uint8_t)a;
     e->vel = vel; e->secs = secs; e->pitch = pitch; e->pan = pan;
     if (n_ev == 1 || e->at < next_due) next_due = e->at;
@@ -717,7 +843,14 @@ static void fire(void)
         case EV_DRUM: drum_hit(e->a, e->vel, e->pitch, e->pan, 0); if (e->a == LF_KICK || e->a == LF_KICK_SOFT) duck = e->vel;
             note_out(LF_CH_DRUMS, drum_note(e->a), e->vel, 0.06f); break;
         case EV_HAT: drum_hit(e->a, e->vel, e->pitch, e->pan, 1); note_out(LF_CH_DRUMS, drum_note(e->a), e->vel, 0.06f); break;
+        case EV_SKIN: {                                         /* (0.5) the darbuka's and the dhol's strokes; as General MIDI: congas, a floor tom, a side stick */
+            static const uint8_t GM[SK_N] = { 64, 63, 62, 41, 37, 37 };
+            skin_hit(e->a, e->vel, e->pan);
+            if (e->a == SK_DUM || e->a == SK_DAGGA) duck = e->vel;
+            note_out(LF_CH_DRUMS, GM[e->a], e->vel, 0.06f); break;
+        }
         case EV_TUNE:                                           /* the tune: on its own instrument if the record names one, else on the keys */
+            if (trk->lead == LF_LEAD_TUMBI) { note_out(LF_CH_KEYS, e->a, e->vel * 1.8f, 0.2f); tumbi_on((float)e->a, e->secs, e->vel); break; }
             if (trk->lead == LF_LEAD_TRUMPET || trk->lead == LF_LEAD_SAX || trk->lead == LF_LEAD_VIBES || (trk->lead == LF_LEAD_KEYS && trk->keys == LF_KEYS_VIBES)) {
                 note_out(LF_CH_KEYS, e->a, e->vel * 1.8f, e->secs);
                 if (trk->lead == LF_LEAD_TRUMPET || trk->lead == LF_LEAD_SAX) trumpet_on((float)e->a, e->secs, e->vel, trk->lead == LF_LEAD_SAX);
@@ -733,7 +866,7 @@ static void fire(void)
         case EV_KEY:
             note_out(LF_CH_KEYS, e->a, e->vel * 1.8f, e->secs);
             if (trk->keys == LF_KEYS_EP) key_on((float)e->a, e->secs, e->vel);
-            else if (trk->keys == LF_KEYS_ORGAN) organ_on((float)e->a, e->secs, e->vel);
+            else if (trk->keys == LF_KEYS_ORGAN || trk->keys == LF_KEYS_HARMONIUM) organ_on((float)e->a, e->secs, e->vel);
             else if (trk->keys == LF_KEYS_GUITAR) guitar_on((float)e->a, e->secs, e->vel);
             else if (trk->keys == LF_KEYS_VIBES) vibes_on((float)e->a, e->secs, e->vel);
             else if (trk->keys == LF_KEYS_STRINGS) strings_on((float)e->a, e->secs, e->vel);
@@ -809,7 +942,25 @@ static void do_step(void)
     }
     float v;
     char c;
-    if (on & LF_P_DRUMS) {
+    if ((on & LF_P_DRUMS) && t->kit >= LF_KIT_DARBUKA) {       /* (0.5) the darbuka or the dhol: the kick its dum, the snare its tek, the hats its light strokes */
+        int dhol = t->kit == LF_KIT_DHOL;
+        if ((c = B->kick[s]) != '.') { v = (float)(c - '0') / 9.0f * (1.0f + 0.07f * rnds());
+            post(2.0f * rnds(), EV_SKIN, dhol ? SK_DAGGA : SK_DUM, v, 0, 1.0f, 0.5f); }
+        c = B->snare[s];
+        if (c == 'r' || c == 's') post(6.0f + 4.0f * rnds(), EV_SKIN, dhol ? SK_TILLI_SOFT : SK_KA, (c == 's' ? 0.45f : 0.62f) + 0.08f * rnds(), 0, 1.0f, 0.56f);
+        else if (c != '.') { v = (float)(c - '0') / 9.0f * (1.0f + 0.08f * rnds());
+            post(6.0f + 4.0f * rnds(), EV_SKIN, dhol ? SK_TILLI : SK_TEK, v, 0, 1.0f, 0.56f); }
+        else if ((c = B->hat[s]) != '.' && rnd() > 0.06f) {     /* the other hand, between: a light stroke where the hats were */
+            v = (c >= '1' && c <= '9' ? (float)(c - '0') / 9.0f : 0.3f) * (1.0f + 0.12f * rnds());
+            post(4.0f + 5.0f * rnds(), EV_SKIN, dhol ? SK_TILLI_SOFT : SK_KA, (dhol ? 0.55f : 0.4f) + 0.5f * v, 0, 1.0f, 0.44f);
+        }
+        else if (s == t->steps - 1 && rnd() < 0.3f)            /* now and then a soft extra stroke into the next bar */
+            post(6.0f + 6.0f * rnds(), EV_SKIN, dhol ? SK_TILLI_SOFT : SK_KA, 0.35f + 0.1f * rnd(), 0, 1.0f, 0.44f);
+        if ((c = B->sleigh[s]) != '.')
+            post(-4.0f + 8.0f * rnds(), EV_DRUM, LF_SLEIGH, (float)(c - '0') / 9.0f * SLEIGH_VEL * (1.0f + 0.2f * rnds()), 0, 1.0f + 0.02f * rnds(), 0.72f);
+        if ((c = B->shaker[s]) != '.')
+            post(-3.0f + 6.0f * rnds(), EV_DRUM, LF_SHAKER, (float)(c - '0') / 9.0f * (1.0f + 0.15f * rnds()), 0, 1.0f, 0.3f);
+    } else if (on & LF_P_DRUMS) {
         if ((c = B->kick[s]) != '.') { v = (float)(c - '0') / 9.0f * (1.0f + 0.07f * rnds());
             post(2.0f * rnds(), EV_DRUM, brushes || v < 0.5f ? LF_KICK_SOFT : LF_KICK, v, 0, 0.92f, 0.5f); }
         c = B->snare[s];
@@ -846,8 +997,16 @@ static void do_step(void)
     if (on & LF_P_TUNE)
         for (int i = 0; i < S->n_tune; i++) {
             const LfNote *n = &S->tune[i];
-            if (n->at == at)                                    /* the tune sits a little behind the beat */
-                post(8.0f + 22.0f * rnd(), EV_TUNE, n->note, (float)n->vel / 9.0f * (0.9f + 0.1f * rnds()), span(s, n->len), 1.0f, 0.5f);
+            if (n->at == at) {                                  /* the tune sits a little behind the beat */
+                float lag = 8.0f + 22.0f * rnd(), vv = (float)n->vel / 9.0f * (0.9f + 0.1f * rnds());
+                post(lag, EV_TUNE, n->note, vv, span(s, n->len), 1.0f, 0.5f);
+                if (t->lead == LF_LEAD_TUMBI && n->vel >= 7 && n->len >= 2) {   /* (0.5) the tumbi's triple: an accented note picked three times,
+                                                                                   TU-tu-tu, in the time of two steps */
+                    float third = span(s, 2) * (1000.0f / 3.0f);
+                    post(lag + third, EV_TUNE, n->note, vv * 0.55f, span(s, 1), 1.0f, 0.5f);
+                    post(lag + 2.0f * third, EV_TUNE, n->note, vv * 0.45f, span(s, 1), 1.0f, 0.5f);
+                }
+            }
         }
     if (on & LF_P_ARP)
         for (int i = 0; i < S->n_arp; i++) {
@@ -891,6 +1050,7 @@ void lf_play(const LfTrack *t)
     ZERO(vib); ZERO(vib_hold); vib_next = vib_any = 0; vib_ph = 0.0f; ZERO(tpt); ZERO(tpt_hold); tpt_i = tpt_any = 0; tpt_ph = 0.0f;
     ZERO(str); ZERO(str_hold); ZERO(str_inc); str_next = str_any = 0; str_slow = str_fast = 0.0f; ZERO(cel); cel_next = cel_any = 0;
     ZERO(upr); ZERO(upr_hold); upr_i = upr_any = 0;
+    ZERO(skin); skin_next = skin_any = 0; ZERO(tum); tum_next = tum_any = 0; org_reed = t->keys == LF_KEYS_HARMONIUM;
     ring_w = 0; ZERO(ring_set); hd.lag = hd.dlag = 0.0f; hd_old = hd; xf = loop_len = loop_n = shot_n = slot_len = 0;
     chops = chop_at = 0;
     chop_slot = show_slice = -1; hush = hush_aim = 1.0f; held_keys = moves = 0; held_i = 0; stop_rate = 1.0f; beat_heard = 0.0f;
@@ -1023,7 +1183,7 @@ void lf_render(float *lr, int n)
         if (++slow_n >= 3) {                                    /* every third frame: the band, onto the record; and the bass */
             slow_n = 0;
             record_slow(keys_tick() * 0.3f + piano_tick() * 0.34f + bells_tick() * 0.28f + organ_tick() * ORG_GAIN + guitar_tick() * GTR_GAIN + rec_tick() * REC_GAIN
-                        + vibes_tick() * VIB_GAIN + strings_tick() * STR_GAIN + celesta_tick() * CEL_GAIN + trumpet_tick() * TPT_GAIN, trk->steps);
+                        + vibes_tick() * VIB_GAIN + strings_tick() * STR_GAIN + celesta_tick() * CEL_GAIN + trumpet_tick() * TPT_GAIN + tumbi_tick() * TUM_GAIN, trk->steps);
             bass_a = bass_b; bass_b = bass_tick() * 0.16f + upright_tick() * UPR_GAIN;
         }
         float rec = record_fast();
@@ -1037,6 +1197,7 @@ void lf_render(float *lr, int n)
             float pan = drum[v].pan, x = lf_voice(&drum[v]);
             l += x * (1.0f - pan); r += x * pan;
         }
+        if (skin_any) { float sl = 0.0f, sr = 0.0f; skins_tick(&sl, &sr); l += SKIN_GAIN * sl; r += SKIN_GAIN * sr; }
         drum_lp[0] += (soft(1.5f * l) - drum_lp[0]) * K.drum_lp; drum_lp[1] += (soft(1.5f * r) - drum_lp[1]) * K.drum_lp;
         float b = (bass_a + (bass_b - bass_a) * (float)(slow_n + 1) * (1.0f / 3.0f)) * (1.0f - 0.25f * duck);
         float g = 1.0f - 0.3f * duck;

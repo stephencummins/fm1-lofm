@@ -1,4 +1,4 @@
-# Moonrise: a tune of Lo-FM's own, for the MUSTARD FIELD pack. Bhairavi on A, in six: the moon coming up over the village, the organ holding the drone.
+# Moonrise: a tune of Lo-FM's own, for the MUSTARD FIELD pack. Bhairavi on A, in six: the moon coming up over the village, the harmonium holding the drone.
 # Written by tools/three_tracks.py.
 name    MOONRISE
 credit  Lo-FM
@@ -9,7 +9,7 @@ tempo   56
 swing   56
 kit     brushes
 drums   -14
-keys    organ
+keys    harmonium
 lead    vibes
 bass    upright
 voice   48

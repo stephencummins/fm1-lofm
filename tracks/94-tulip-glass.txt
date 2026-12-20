@@ -7,7 +7,7 @@ light   A72918 glow
 bar     16
 tempo   70
 swing   56
-kit     brushes
+kit     darbuka
 drums   -14
 keys    piano
 lead    sax
