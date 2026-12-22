@@ -1,0 +1,56 @@
+# smooth covers (core/lf_pic.c): shown, on every knob, beside a record with a pixel one, and across the store's opening
+data build/records/92-ferry-wake.lfr 0x97000
+data build/records/33-tubewell.lfr 0x99000
+data build/records/01-midwinter.lfr 0x9B000
+reboot
+wait 13000
+expect records 3
+expect tip -1
+expect photo 1
+expect cover 1
+shot smooth-ferry.png
+tap PLAY
+wait 6000
+expect playing 1
+expect torn 0
+shot smooth-ferry-playing.png
+# CHOP cuts it as it cuts the others
+turn K4 20
+wait 1500
+expect photo 1
+shot smooth-ferry-chop.png
+turn K4 -20
+# the next record's, and a pixel one after it
+turn PRESET 1
+wait 1500
+expect photo 1
+shot smooth-tubewell.png
+turn PRESET 1
+wait 1500
+expect photo 0
+expect cover 1
+turn PRESET 1
+wait 1500
+expect photo 1
+# the store opens: the cover on the screen stays, and nothing is read from the crate
+sysex F0 7D 4C 52 01 F7
+wait 60
+expect store 1
+expect photo 1
+# the record shown is emptied, and the next takes its place when the store has closed
+sysex F0 7D 4C 52 06 00 F7
+wait 60
+sysex F0 7D 4C 52 07 F7
+wait 600
+expect store 0
+expect records 2
+expect photo 1
+shot smooth-after-store.png
+# a record sound as a file, with its picture spoiled inside: the plain sleeve
+data build/records-test/spoiled-picture.lfr 0x97000
+reboot
+wait 13000
+expect records 3
+expect photo 0
+expect cover 0
+shot smooth-spoiled.png

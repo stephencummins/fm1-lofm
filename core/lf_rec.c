@@ -2,6 +2,7 @@
 /* A record read from its file (lf_rec.h). No libm, no <string.h>. */
 #include "lf_rec.h"
 #include "lf_scene.h"
+#include "lf_pic.h"
 
 _Static_assert(sizeof(LfNote) == 6 && sizeof(LfChord) == 5, "a note and a chord in the file are as they are in memory");
 
@@ -25,7 +26,7 @@ int lf_rec_check(const uint8_t *p, uint32_t room, uint32_t *len)
 {
     if (!p || ((uintptr_t)p & 1u) || room < HEAD || u32at(p, 0) != LF_REC_MAGIC) return LF_REC_E_MAGIC;
     uint32_t n = u16at(p, 4);
-    if (u16at(p, 6) != 1u || n < HEAD || n > room || n > LF_REC_MAX) return LF_REC_E_LEN;
+    if ((u16at(p, 6) != 1u && u16at(p, 6) != 2u) || n < HEAD || n > room || n > LF_REC_MAX) return LF_REC_E_LEN;
     if (lf_crc32(p + 12, n - 12u) != u32at(p, 8)) return LF_REC_E_CRC;
     if (len) *len = n;
     return LF_REC_OK;
@@ -115,12 +116,23 @@ int lf_rec_open(const uint8_t *p, uint32_t room, LfRec *r)
         S->arp = S->n_arp ? (const LfNote *)(const void *)(p + ar) : 0;
     }
     o = u16at(p, 40);
-    if (o && (o < HEAD || o + LF_COVER_BYTES > n)) return LF_REC_E_COVER;
-    r->cover = o ? p + o : 0;
-    r->fx = 0;
-    if (o && o + LF_COVER_BYTES + 4u <= n && p[o + LF_COVER_BYTES] == 'F' && p[o + LF_COVER_BYTES + 1u] == 'X') {
-        const uint8_t *f = p + o + LF_COVER_BYTES;             /* what moves on the cover */
-        if (f[2] >= LF_WX_N || f[3] > LF_LIGHTS || o + LF_COVER_BYTES + 4u + 2u * f[3] > n) return LF_REC_E_COVER;
+    uint32_t smooth = u16at(p, 6) == 2u, after = o + LF_COVER_BYTES;
+    r->cover = r->pic = r->fx = 0;
+    r->pic_len = 0;
+    if (smooth) {
+        if (o < HEAD || o + 4u > n || p[o] != 'J' || p[o + 1u] != 'P') return LF_REC_E_COVER;
+        r->pic = p + o + 4u;
+        r->pic_len = (uint16_t)u16at(p, o + 2u);
+        after = o + 4u + r->pic_len;
+        if (after > n || lf_pic_check(r->pic, r->pic_len)) return LF_REC_E_COVER;
+        after += after & 1u;
+    } else {
+        if (o && (o < HEAD || after > n)) return LF_REC_E_COVER;
+        r->cover = o ? p + o : 0;
+    }
+    if (o && after + 4u <= n && p[after] == 'F' && p[after + 1u] == 'X') {
+        const uint8_t *f = p + after;                          /* what moves on the cover */
+        if (f[2] >= LF_WX_N || f[3] > (smooth ? 0u : (uint32_t)LF_LIGHTS) || after + 4u + 2u * f[3] > n) return LF_REC_E_COVER;
         for (uint32_t k = 0; k < f[3]; k++)
             if (f[4u + 2u * k] > 15u || !f[5u + 2u * k] || f[5u + 2u * k] >= LF_LIGHT_N) return LF_REC_E_COVER;
         r->fx = f;

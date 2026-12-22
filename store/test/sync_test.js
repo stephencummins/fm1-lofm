@@ -24,7 +24,7 @@ const fnv = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.ch
     mine.push(C.frames.end(9));
     check(mine.length === want.length && mine.every((f, i) => hex(f) === want[i]), `record ${k}: the page's frames are not the tool's`);
     const r = C.read(rec[k]);
-    check(r && r.name.length && (r.cover ? C.cover(rec[k]).length === 25600 : C.cover(rec[k]) === null), `record ${k}: read, and its cover if it has one`);
+    check(r && r.name.length && (r.cover ? C.cover(rec[k]).length === 25600 : C.cover(rec[k]) === null) && (r.pic ? C.picture(rec[k])[0] === 0xFF : C.picture(rec[k]) === null), `record ${k}: read, and its cover if it has one`);
   }
   const torn = rec["01"].slice(); torn[200] ^= 1;
   check(C.read(torn) === null && C.read(rec["01"].subarray(0, 300)) === null, "a wrong file is read as a record");

@@ -5,6 +5,7 @@
   crate.py frames SLOT FILE.lfr        the frames, a line each (hex)
   crate.py test OUT.txt DIR            app/tests/store.txt: the simulator's script, from the records in DIR
   crate.py bare FILE.lfr OUT.lfr       the record without its cover (for the tests)
+  crate.py spoil FILE.lfr OUT.lfr      its smooth cover broken off half way, the sum right (for the tests)
 
 The record store's page does the same in the browser; this is its reference, and the tests' tool."""
 import os, struct, sys, zlib
@@ -86,6 +87,17 @@ def bare(rec):
     return bytes(b)
 
 
+def spoil(rec):
+    """the record's file with its smooth cover ending half way: nothing the reader can see from the front"""
+    b = bytearray(rec)
+    at = struct.unpack("<H", b[40:42])[0]
+    assert b[at:at + 2] == b"JP", "it has no smooth cover"
+    half = at + 4 + struct.unpack("<H", b[at + 2:at + 4])[0] // 2
+    b[half:half + 2] = b"\xff\xd9"
+    b[8:12] = struct.pack("<I", zlib.crc32(bytes(b[12:])) & 0xFFFFFFFF)
+    return bytes(b)
+
+
 def test(out, d):
     rec = {f[:2]: open(os.path.join(d, f), "rb").read() for f in sorted(os.listdir(d)) if f.endswith(".lfr")}
     holy, jazz, lucy, mid = rec["08"], rec["90"], rec["02"], rec["01"]
@@ -148,6 +160,8 @@ if __name__ == "__main__":
         print(end(int(sys.argv[2])))
     elif len(sys.argv) == 4 and sys.argv[1] == "bare":
         open(sys.argv[3], "wb").write(bare(open(sys.argv[2], "rb").read()))
+    elif len(sys.argv) == 4 and sys.argv[1] == "spoil":
+        open(sys.argv[3], "wb").write(spoil(open(sys.argv[2], "rb").read()))
     elif len(sys.argv) == 4 and sys.argv[1] == "test":
         test(sys.argv[2], sys.argv[3])
     else:

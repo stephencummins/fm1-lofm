@@ -81,7 +81,7 @@ static inline void dab(int x, int y, uint16_t col, int t)      /* a pixel toward
 }
 static void weather(const LfView *v)
 {
-    int kind = v->fx && v->cover ? v->fx[2] : LF_WX_NONE;
+    int kind = v->fx && (v->cover || v->photo) ? v->fx[2] : LF_WX_NONE;
     float much = 0.45f + 1.6f * v->dust;
     if (kind == LF_WX_RAIN) {
         int n = (int)(26.0f * much);
@@ -152,6 +152,7 @@ static void weather(const LfView *v)
 static void cover(const LfView *v)
 {
     const uint8_t *c = v->cover;
+    const uint16_t *ph = v->photo;
     lights(v);
     int sway = (int)(1.5f * sn(v->beat * 0.25f) + 1.5f) - 1, n = v->slashes < 0 ? 0 : v->slashes > 4 ? 4 : v->slashes;
     for (int y = Y0; y < Y1; y++) {
@@ -167,7 +168,8 @@ static void cover(const LfView *v)
                     else if (s > 0) open = 1;
                 }
                 if (open || sx < 0 || sx >= W || sy < 0 || sy >= H) { row[x] = RGB(0x0a0810u); continue; }    /* the cut itself, and past the picture's edge */
-                if (c) {
+                if (ph) row[x] = ph[sy * W + sx];
+                else if (c) {
                     int cx = sx / 3, i = AT(cx, sy / 3);
                     row[x] = PAL[i];
                 } else row[x] = sleeve(sx, sy);
@@ -175,6 +177,11 @@ static void cover(const LfView *v)
             continue;
         }
         int sy = y + sway, cy = sy / 3;
+        if (ph) {
+            const uint16_t *from = ph + (sy < 0 ? 0 : sy >= H ? H - 1 : sy) * W;
+            for (int x = 0; x < W; x++) row[x] = from[x];
+            continue;
+        }
         if (cy < 0) cy = 0;
         if (cy > 79) cy = 79;
         if (!c) {

@@ -42,6 +42,7 @@ static LfRec crate_rec[CRATE_SLOTS];             /* each slot's record as the en
 static uint8_t crate_has[CRATE_SLOTS];
 static const LfTrack *crate_list[CRATE_SLOTS];   /* the records, in the slots' order */
 static const uint8_t *crate_cov[CRATE_SLOTS];    /* and their covers */
+static const LfRec *crate_pic[CRATE_SLOTS];      /* the record itself where its cover is a smooth one, else 0 */
 static const uint8_t *crate_fx[CRATE_SLOTS];     /* and what moves on each */
 static int32_t crate_n;
 static volatile uint8_t crate_open;              /* the store is open: the interrupt plays nothing and says so (crate_seen) */
@@ -59,6 +60,7 @@ static void crate_scan(void)
         crate_has[s] = p && lf_rec_open(p, CRATE_SLOT, &crate_rec[s]) == LF_REC_OK;
         if (crate_has[s]) {
             crate_cov[crate_n] = crate_rec[s].cover;
+            crate_pic[crate_n] = crate_rec[s].pic ? &crate_rec[s] : 0;
             crate_fx[crate_n] = crate_rec[s].fx;
             crate_list[crate_n++] = &crate_rec[s].track;
         }

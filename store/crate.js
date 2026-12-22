@@ -39,17 +39,23 @@
   function read(rec) {
     if (!(rec instanceof Uint8Array) || rec.length < 44 || rec.length > MAX) return null;
     const v = new DataView(rec.buffer, rec.byteOffset, rec.byteLength);
-    if (v.getUint32(0, true) !== 0x3152464C || v.getUint16(4, true) !== rec.length || v.getUint16(6, true) !== 1) return null;
+    if (v.getUint32(0, true) !== 0x3152464C || v.getUint16(4, true) !== rec.length || (v.getUint16(6, true) !== 1 && v.getUint16(6, true) !== 2)) return null;
     const crc = v.getUint32(8, true);
     if (crc32(rec.subarray(12)) !== crc) return null;
     const str = at => { let s = ""; for (let i = at; i < rec.length && rec[i]; i++) s += String.fromCharCode(rec[i]); return s; };
     const cover = v.getUint16(40, true);
+    let pic = 0, picLen = 0;                                       // version 2: a smooth cover, a JPEG of 200 x 200
+    if (v.getUint16(6, true) === 2) {
+      if (cover < 44 || cover + 4 > rec.length || rec[cover] !== 0x4A || rec[cover + 1] !== 0x50) return null;
+      pic = cover + 4; picLen = v.getUint16(cover + 2, true);
+      if (pic + picLen > rec.length) return null;
+    }
     return { len: rec.length, crc, steps: rec[12], kit: rec[13], keys: rec[14], bpm: v.getFloat32(20, true),
              bass: rec[42], lead: rec[43],
-             name: str(v.getUint16(32, true)), credit: str(v.getUint16(34, true)), cover: cover && cover + 3232 <= rec.length ? cover : 0 };
+             name: str(v.getUint16(32, true)), credit: str(v.getUint16(34, true)), cover: !pic && cover && cover + 3232 <= rec.length ? cover : 0, pic, picLen };
   }
 
-  /* the cover as the FM-1's screen shows it: 80 x 80, as RGBA bytes; null: the record has none */
+  /* the cover as the FM-1's screen shows it: 80 x 80, as RGBA bytes; null: the record has none, or a smooth one (picture) */
   function cover(rec) {
     const r = read(rec);
     if (!r || !r.cover) return null;
@@ -59,6 +65,12 @@
       px[4 * i] = (c >> 11) * 255 / 31; px[4 * i + 1] = (c >> 5 & 63) * 255 / 63; px[4 * i + 2] = (c & 31) * 255 / 31; px[4 * i + 3] = 255;
     }
     return px;
+  }
+
+  /* a smooth cover: the JPEG's bytes; null: the record has none */
+  function picture(rec) {
+    const r = read(rec);
+    return r && r.pic ? rec.subarray(r.pic, r.pic + r.picLen) : null;
   }
 
   const frames = {
@@ -207,6 +219,6 @@
     }) };
   }
 
-  const api = { SLOTS, CHUNK, MAX, crc32, read, cover, eightForSeven, frames, who, dir, put, add, midiLink, StoreError };
+  const api = { SLOTS, CHUNK, MAX, crc32, read, cover, picture, eightForSeven, frames, who, dir, put, add, midiLink, StoreError };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LofmCrate = api;
 })(typeof self !== "undefined" ? self : this);

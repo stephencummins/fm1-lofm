@@ -5,7 +5,7 @@
 
    The file, little-endian, every place counted in bytes from its start:
       0  "LFR1"
-      4  u16 its length (the cover too), u16 the version (1)
+      4  u16 its length (the cover too), u16 the version (1; 2: its cover is a smooth one)
       8  u32 CRC-32 of everything from 12 on
      12  u8 steps, kit, keys, sections        16  u8 loop_to, swing8, beats, shot
      20  f32 bpm      24  f32 swing      28  f32 the drums' level
@@ -22,7 +22,9 @@
    left one in the high half.
    What moves on it (lf_scene.h), straight after the cover if there is any: "FX", u8 the weather (LF_WX_*), u8 how many
    lights (4 at most), then for each a u8 which of the 16 colours and a u8 how it changes (LF_LIGHT_*). A firmware
-   from before this shows the cover still. */
+   from before this shows the cover still.
+   A smooth cover (version 2, which a firmware from before 0.5 refuses): "JP", u16 its length, then a JPEG of 200 x 200
+   (lf_pic.h). What moves on it follows at the next even place; it has no 16 colours, so it has no lights yet. */
 #ifndef LF_REC_H
 #define LF_REC_H
 #include "lofm.h"
@@ -40,9 +42,10 @@ typedef struct {
     LfSection sec[LF_REC_SECS];
     LfBeat beat[LF_REC_BEATS];
     const uint8_t *cover;            /* the colours, then the pixels (0: no cover) */
+    const uint8_t *pic;              /* or the smooth cover, a JPEG (0: none) */
     const uint8_t *fx;               /* what moves on it, from its "FX" on (0: nothing) */
     uint32_t crc;                    /* the file's own: which record this is */
-    uint16_t len;
+    uint16_t len, pic_len;
 } LfRec;
 
 uint32_t lf_crc32(const uint8_t *p, uint32_t n);

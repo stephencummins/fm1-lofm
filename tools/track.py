@@ -340,10 +340,25 @@ def cover_of(path):
     return bytes(out)
 
 
+JPEG = b"\xff\xd8"
+
+
+def smooth_or(stem):
+    """A record's cover for its file: the smooth one (tools/smooth_covers.py) if it has one, else the 80 x 80 one."""
+    path = os.path.join(ROOT, "tracks", "covers", "smooth", stem + ".jpg")
+    if os.path.exists(path):
+        return open(path, "rb").read()
+    return cover_of(os.path.join(ROOT, "tracks", "covers", stem + ".png"))
+
+
 def fx_of(t, cover):
     """What moves on a cover, as the record keeps it after the cover (core/lf_rec.h); nothing if nothing does."""
     if not cover or (t["weather"] == "none" and not t["lights"]):
         return b""
+    if cover[:2] == JPEG and t["lights"]:
+        raise Bad(f"{t['name']}: lights need the 16 colours, and its cover is a smooth one")
+    if cover[:2] == JPEG:
+        return b"FX" + bytes([WEATHER.index(t["weather"]), 0])
     pal = struct.unpack("<16H", cover[:32])
     used = {b >> 4 for b in cover[32:]} | {b & 15 for b in cover[32:]}
     out = bytearray(b"FX" + bytes([WEATHER.index(t["weather"]), len(t["lights"])]))
@@ -389,8 +404,9 @@ def pack(track, cover=None):
         stab += struct.pack("<BBBBH6HH", bars, beats.index(s["beat"]), s["parts"], 0, c, *where, 0)
     b_at = put(btab, even=True)
     s_at = put(stab, even=True)
-    c_at = put(cover, even=True) if cover else 0
-    put(fx_of(t, cover))                                    # straight after the cover
+    smooth = bool(cover) and cover[:2] == JPEG
+    c_at = put((b"JP" + struct.pack("<H", len(cover)) if smooth else b"") + cover, even=True) if cover else 0
+    put(fx_of(t, cover), even=smooth and t["weather"] != "none")                                    # straight after the cover
     if t["shot"] == "cover" and not cover:
         raise Bad(f"{t['name']}: shot cover, and no picture in tracks/covers")
     if len(body) > 8192:
@@ -400,7 +416,7 @@ def pack(track, cover=None):
                           loop, t["swing8"], len(beats), SHOTS.index(t["shot"])])
                    + f32(f"{t['tempo']:.4f}") + f32(f"{t['swing'] / 100:.3f}") + f32(f"{10 ** (t['drums'] / 20):.4f}")
                    + struct.pack("<5HBB", name, credit, b_at, s_at, c_at, BASS.index(t["bass"]), LEAD.index(t["lead"])))
-    body[0:8] = b"LFR1" + struct.pack("<HH", len(body), 1)
+    body[0:8] = b"LFR1" + struct.pack("<HH", len(body), 2 if smooth else 1)
     body[8:12] = struct.pack("<I", crc32(bytes(body[12:])))
     return bytes(body)
 
@@ -437,7 +453,7 @@ def main():
                 continue
             stem = os.path.splitext(os.path.basename(f))[0]
             try:
-                rec = pack(tr, cover_of(os.path.join(ROOT, "tracks", "covers", stem + ".png")))
+                rec = pack(tr, smooth_or(stem))
             except Bad as e:
                 sys.exit(f"track.py: {e}")
             open(os.path.join(out, stem + ".lfr"), "wb").write(rec)

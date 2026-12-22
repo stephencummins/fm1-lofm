@@ -242,7 +242,8 @@
     };
     if (secs.length > SECS) throw new Bad(`${secs.length} sections: a record holds ${SECS}`);
     if (beats.length > BEATS) throw new Bad(`${beats.length} beats: a record holds ${BEATS}`);
-    if (cover && cover.length !== COVER) throw new Bad("that cover is not a record's cover");
+    const smooth = !!cover && cover[0] === 0xFF && cover[1] === 0xD8;       /* a JPEG: a smooth cover */
+    if (cover && !smooth && cover.length !== COVER) throw new Bad("that cover is not a record's cover");
     const put = (b, even) => { if (even && body.length & 1) body.push(0); const at = body.length; for (const x of b) body.push(x); return at; };
     const u16 = v => [v & 255, v >> 8 & 255];
     const name = put(ascii(t.name, "name", 1, NAME)), credit = put(ascii(t.credit, "credit", 0, 2 * NAME));
@@ -260,8 +261,9 @@
       }
       stab.push(bars, beats.indexOf(s.beat), s.parts, 0, ...u16(c), ...where.flatMap(u16), 0, 0);
     }
-    const bAt = put(btab, true), sAt = put(stab, true), cAt = cover ? put(cover, true) : 0;
-    put(fxOf(t, cover));                                               /* straight after the cover */
+    const bAt = put(btab, true), sAt = put(stab, true), cAt = cover ? put(smooth ? [0x4A, 0x50, ...u16(cover.length), ...cover] : cover, true) : 0;
+    if (smooth && t.lights.length) throw new Bad("lights need the 16 colours, and this cover is a smooth one");
+    put(smooth ? (t.weather === "none" ? [] : [0x46, 0x58, WEATHER.indexOf(t.weather), 0]) : fxOf(t, cover), smooth && t.weather !== "none");                                               /* straight after the cover */
     if (t.shot === "cover" && !cover) throw new Bad("shot cover, and no cover");
     if (body.length > MAX) throw new Bad(`${body.length} bytes as a record: ${MAX} is the most`);
     const out = Uint8Array.from(body), v = new DataView(out.buffer);
@@ -272,7 +274,7 @@
     [name, credit, bAt, sAt, cAt].forEach((x, i) => v.setUint16(32 + 2 * i, x, true));
     out[42] = BASS.indexOf(t.bass); out[43] = LEAD.indexOf(t.lead);
     out.set([0x4C, 0x46, 0x52, 0x31], 0);
-    v.setUint16(4, out.length, true); v.setUint16(6, 1, true);
+    v.setUint16(4, out.length, true); v.setUint16(6, smooth ? 2 : 1, true);
     v.setUint32(8, crc32(out.subarray(12)), true);
     return out;
   }

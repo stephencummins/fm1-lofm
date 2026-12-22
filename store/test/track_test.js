@@ -15,7 +15,7 @@ for (const f of fs.readdirSync(tracks).filter(f => f.endsWith(".txt")).sort()) {
   if (/^record\s/m.test(text) || !fs.existsSync(file)) continue;
   const want = new Uint8Array(fs.readFileSync(file)), at = want[40] | want[41] << 8;
   let got;
-  try { got = T.make(text, at ? want.subarray(at, at + 3232) : null).rec; }
+  try { got = T.make(text, !at ? null : want[6] === 2 ? want.subarray(at + 4, at + 4 + (want[at + 2] | want[at + 3] << 8)) : want.subarray(at, at + 3232)).rec; }
   catch (e) { check(false, `${f}: ${e.message}`); continue; }
   n++;
   check(got.length === want.length && got.every((b, i) => b === want[i]), `${f}: the page's record is not tools/track.py's`);

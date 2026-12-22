@@ -26,6 +26,7 @@ typedef struct {
     float stopped;            /* 0..1: the tape stopped: the picture loses its hold */
     const uint8_t *fx;        /* the cover's lights and weather (lf_rec.h: "FX", the weather, how many lights, then a colour and a kind each); 0: none */
     const uint8_t *cover;     /* 16 colours (two bytes each, low first), then 80 rows of 80 pixels, two a byte (lf_rec.h); 0: a plain sleeve */
+    const uint16_t *photo;    /* a smooth cover (lf_pic.h), 240 x 240 in the screen's colours: shown instead; 0: none */
     /* CHOP's cuts: slashes across the picture, each a line (ax * x + ay * y = c, the pair a unit vector times 256) with
        what lies past it slid along the cut and a little away, by sx, sy pixels; gap: how wide the cut shows, in
        256ths of a pixel. The app starts one at each chop and lets it close again */

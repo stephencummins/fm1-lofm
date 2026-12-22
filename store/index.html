@@ -415,6 +415,10 @@
     document.querySelectorAll("#slots button").forEach(function (b) {
       file(b.dataset.id).then(function (rec) {
         var px = C.cover(rec); if (px) b.firstChild.getContext("2d").putImageData(new ImageData(px, 80, 80), 0, 0);
+        var jpg = !px && C.picture(rec);
+        if (jpg) return createImageBitmap(new Blob([jpg], { type: "image/jpeg" })).then(function (im) {
+          var cv = b.firstChild; cv.width = cv.height = 200; cv.getContext("2d").drawImage(im, 0, 0);
+        });
       }).catch(function () {});
     });
     var n = S.list.length, it = S.items[S.at];

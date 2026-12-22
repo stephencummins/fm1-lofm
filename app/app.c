@@ -15,6 +15,7 @@
  * and the knobs (lf_knob stores one float). */
 #include "lofm.h"
 #include "lf_scene.h"
+#include "lf_pic.h"
 
 #define SET_MAGIC 0x4C4F4632u            /* "LOF2" */
 #define K_MAX 20                         /* a knob's steps: FILTER -K_MAX .. K_MAX, the others 0 .. K_MAX */
@@ -535,6 +536,22 @@ static void input(void)
 
 void app_input_only(void) { input(); }
 
+/* a record's smooth cover, unpacked when the record is chosen and kept until another with one is. While the store is open
+ * its records may be half written, so nothing is unpacked then. 0: it has none, or it is spoiled (the plain sleeve) */
+static const uint16_t *photo_of(const LfRec *r)
+{
+    static uint16_t px[LF_PIC_W * LF_PIC_W];
+    static uint32_t crc;
+    static uint8_t is;                       /* 0 nothing yet, 1 crc's picture, 2 crc's is spoiled */
+    if (!r)
+        return 0;
+    if ((!is || crc != r->crc) && !crate_open) {
+        crc = r->crc;
+        is = lf_pic_draw(r->pic, r->pic_len, px) ? 2 : 1;
+    }
+    return is == 1 && crc == r->crc ? px : 0;
+}
+
 /* what the picture is shown: the time, the beat, the slice playing, the knobs */
 static void look(void)
 {
@@ -547,6 +564,7 @@ static void look(void)
     if (dt > 0.25f)
         dt = 0.25f;
     view.cover = crate_n ? crate_cov[want] : lf_covers[want];        /* the picture is the record's cover */
+    view.photo = photo_of(crate_n ? crate_pic[want] : 0);
     view.fx = crate_n ? crate_fx[want] : lf_fx[want];                /* and what moves on it */
     view.t += dt;
     if (view.t > 4096.0f)
@@ -777,7 +795,9 @@ int app_expect(const char *what, int *got)
     else if (!strcmp(what, "lasttrack"))
         *got = want == NTRACKS - 1;
     else if (!strcmp(what, "cover"))      /* the picture: 1 a record's cover, 0 the plain sleeve */
-        *got = view.cover != 0;
+        *got = view.cover != 0 || view.photo != 0;
+    else if (!strcmp(what, "photo"))      /* a smooth one */
+        *got = view.photo != 0;
     else if (!strcmp(what, "slot"))
         *got = lf_slot();
     else if (!strcmp(what, "hands"))
