@@ -86,6 +86,13 @@ what the store puts on an FM-1.
 
 A record's cover is `covers/NAME.png`: square, 240 pixels or more across. The store shows it large; the record's
 file carries it at 80 by 80 in 16 colours, and that is the picture on the FM-1's screen while the record plays. A
-record with no cover shows a plain sleeve. The FM-1 writes the record's name along the bottom of the picture and
+record with no cover shows a plain sleeve.
+
+From Lo-FM 0.5 a record can carry a smooth cover instead: `covers/smooth/NAME.jpg`, a baseline JPEG of 200 by 200,
+small enough for the whole record to stay within 8 KB. `tools/smooth_covers.py NAME` makes one from
+`tools/cover-art/NAME.jpg`, at the best quality that fits. The store still shows `covers/NAME.png`. A smooth cover can
+have `weather` but no `light`, and an older Lo-FM refuses the record.
+
+The FM-1 writes the record's name along the bottom of the picture and
 puts its lamps along the top, so keep the title off the cover and anything that matters out of its bottom tenth. (`shot` in a track's file named a scene the Christmas edition drew in
 code; this firmware draws none, and shows the cover.)

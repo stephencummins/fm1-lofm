@@ -23,6 +23,7 @@ LoFM-1 is by Stephen Cummins, under GPL-3.0-only (LICENSE).
   That library's LICENSE is the CC0 1.0 text without Creative Commons's opening notice; `tools/samples/fetch.py`
   accepts exactly those two texts.
 - **The celesta** is made by the firmware (a bar's note and the steel's short ring over it): no recording.
+- **The darbuka, the dhol, the tumbi and the harmonium** are made by the firmware too: no recordings.
 - **In the Bleak Midwinter** is Gustav Holst's tune "Cranham" (1906; Holst died in 1934). The notes were checked
   against the Mutopia Project's public-domain score. The chords and the arrangement are LoFM-1's own.
 - **VNL-1** by pianomansam is the earlier lofi firmware for the FM-1. LoFM-1 shares none of its code; storing
@@ -68,3 +69,10 @@ Fourteen records from the store: four of electroswing, **Gin Fizz**, **Spats**, 
 **Slow Dial**, **Corner Table**, **Tape Head**, **After Hours** and **Last Orders** (`tracks/60-*.txt` to
 `tracks/69-*.txt`). Every tune, and its chords, is Lo-FM's own: nothing in them is taken from another piece. The
 covers are drawn by `tools/jazz_covers.py`.
+
+## TURF SMOKE, TULIP GLASS and MUSTARD FIELD (records 10 to 15, 92 to 97 and 30 to 35)
+
+Eighteen records from the store, six in the old modes of Irish music, six in Turkish makams (as near as a piano's twelve
+notes come to them) and six inspired by Punjabi folk and bhangra. Every tune is Lo-FM's own; the rhythms Düyek, Sofyan
+and the chaal are traditional. They are made by an outsider to these traditions: corrections are welcome. The covers
+are made by `tools/scene_covers.py` from the pictures in `tools/cover-art/`.

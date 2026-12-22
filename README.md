@@ -7,8 +7,12 @@ The FM-1 holds a crate of up to 32 records. One is built in; the rest come from 
 puts records on the FM-1 over USB, and from the record maker, a page where you write your own.
 
 - The site, with the installer, the emulator, the record store and the record maker: <https://lofm.stephen8n.com/>
-- 0.4.0 brings the covers to life (lights that flicker, twinkle and pulse; rain, snow, bubbles, smoke), adds a bar of
-  five beats and a phaser, and lets DUST go right down to a clean record. A record in five needs 0.4.0 on the FM-1.
+- 0.5.0 adds four instruments made by the firmware, with no recordings: a darbuka, a dhol, a tumbi and a harmonium.
+  With them come three record packs: TURF SMOKE (Irish), TULIP GLASS (Turkish) and MUSTARD FIELD (inspired by Punjabi
+  folk and bhangra). It also lets a record carry a smooth cover, and emptying a slot of the crate now works on the FM-1.
+  A record with one of the new instruments, or with a smooth cover, needs 0.5.0.
+  0.4.0 brought the covers to life (lights that flicker, twinkle and pulse; rain, snow, bubbles, smoke), added a bar of
+  five beats and a phaser, and let DUST go right down to a clean record. A record in five needs 0.4.0 on the FM-1.
   0.3.0 added a saxophone, for the electroswing records in the store. 0.2.0 was the first release of the player. LoFM-1 0.1.0, the Christmas build with SNOW GNOMES built in, came before
   it; its eight records are now the store's first record pack.
 
@@ -46,8 +50,11 @@ loaded into a keyboard.**
 
 A record is a small file (8 KB at most): a tune written as text, and its cover. `tracks/` holds the tracks and its
 README the format; `tools/track.py` makes each into `build/records/NN-name.lfr`. The band a record can ask for: piano,
-electric piano, organ, guitar, vibraphone, tape strings or celesta for the keys; a plucked or an upright bass; a
-muted trumpet, saxophone, vibraphone or the keys for the tune; sticks or brushes; glockenspiel, sleigh bells and a shaker.
+electric piano, organ, harmonium, guitar, vibraphone, tape strings or celesta for the keys; a plucked or an upright bass;
+a muted trumpet, saxophone, vibraphone, tumbi or the keys for the tune; sticks, brushes, a darbuka or a dhol;
+glockenspiel, sleigh bells and a shaker.
+
+A cover is 80 by 80 in 16 colours, or a small JPEG (a smooth cover, which can have weather but no lights).
 
 - **The record store** (`store/index.html`) shows the packs' sleeves, reads the FM-1's crate over Web MIDI (Chrome or
   Edge) and puts records on and takes them off.
@@ -68,7 +75,7 @@ muted trumpet, saxophone, vibraphone or the keys for the tune; sticks or brushes
     ./build.sh --web             # the firmware in the browser: app/build/emu/
     sh tests/run_tests.sh        # the core's checks, the record tools', then the simulator's scripts
     ./build.sh                   # the firmware itself: needs JieLi's toolchain (base/README.md)
-    ./build.sh --release 0.4.0   # a release package
+    ./build.sh --release 0.5.0   # a release package
 
 The first build fetches the recordings the samples are made from (CC0 1.0, each library's licence checked) into
 `build/` and packs them into `core/lf_samples.c`: `tools/samples/`.
@@ -77,6 +84,7 @@ The first build fetches the recordings the samples are made from (CC0 1.0, each 
 
 - `core/` the music, no hardware in it: `lofm.c` (the band, the record, the mix), `lf_smp.c` (sample playback),
   `lf_samples.c` (the packed samples, made by `tools/samples/pack.py`), `lf_rec.c` (a record's file),
+  `lf_pic.c` (unpacks a smooth cover),
   `lf_tracks.c` (the built-in record, made from `tracks/`)
 - `app/` the firmware: screen, buttons, knobs, the crate, saved settings
 - `tracks/` the tracks, as text, and their covers

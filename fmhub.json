@@ -1,5 +1,5 @@
 {
-  "what": "A lofi record player. A small band plays a tune onto a worn record, with soft drums and a bass behind. The knobs are filter, wobble, dust and chop; the keys cut the record up. Thirty-two records from the record store, or write your own. New in 0.4.0: the covers move, and one record is in five.",
+  "what": "A lofi record player. A small band plays a tune onto a worn record, with soft drums and a bass behind. The knobs are filter, wobble, dust and chop; the keys cut the record up. Thirty-two records from the record store, or write your own. New in 0.5.0: a darbuka, a dhol, a tumbi and a harmonium.",
   "author": "Stephen Cummins",
   "kinds": ["other"],
   "play": "https://lofm.stephen8n.com/emu/",
