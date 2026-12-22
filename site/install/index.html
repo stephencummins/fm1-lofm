@@ -89,7 +89,7 @@
 <script>(function () { var g = document.querySelector(".sitebar .parts"); if (!g) return; document.addEventListener("click", function (e) { if (!g.contains(e.target)) g.open = false; }); document.addEventListener("keydown", function (e) { if (e.key === "Escape" && g.open) { g.open = false; g.querySelector("summary").focus(); } }); })();</script>
 <!--/LOFM-BAR-->
 <!--LOFM-STRIP-->
-<div class="sitestrip"><span>lo-fm · install · 0.4.0</span><span>by CU_STE · <a href="https://www.stephen8n.com">www.stephen8n.com</a></span></div>
+<div class="sitestrip"><span>lo-fm · install · 0.5.0</span><span>by CU_STE · <a href="https://www.stephen8n.com">www.stephen8n.com</a></span></div>
 <!--/LOFM-STRIP-->
 <script>document.getElementById("ltheme").addEventListener("click", function () { var r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; r.dataset.theme = dark ? "light" : "dark"; try { localStorage.setItem("lofm:theme", r.dataset.theme); } catch (e) {} });</script>
 <div class="lrow" aria-hidden="true"><img src="../store/cover/00-first-pressing.png" alt=""><img src="../store/cover/60-night-bus.png" alt=""><img src="../store/cover/71-spats.png" alt=""><img src="../store/cover/67-tape-head.png" alt=""><img src="../store/cover/40-clair-de-lune.png" alt=""><img src="../store/cover/46-fur-elise.png" alt=""><img src="../store/cover/01-midwinter.png" alt=""><img src="../store/cover/90-ice-jazz.png" alt=""></div>
@@ -1152,7 +1152,7 @@ const log = (t) => {
   if (atEnd) el.scrollTop = el.scrollHeight;
 };
 let image = null, boot = null, res = null;
-const meta = {"version": "0.4.0", "product": "FM-1_357000400", "pkg": "../firmware/lofm-0.4.0.fwsc", "backup": false, "res": null, "boot": {"pkg": "../firmware/m-bootloader-2.4.fwsc", "version": "2.4", "sha256": "28fb1336dbff22882f545169d57afbb5a732eeb6268331aaa444f1c657b286d3"}};
+const meta = {"version": "0.5.0", "product": "FM-1_357000500", "pkg": "../firmware/lofm-0.5.0.fwsc", "backup": false, "res": null, "boot": {"pkg": "../firmware/m-bootloader-2.4.fwsc", "version": "2.4", "sha256": "28fb1336dbff22882f545169d57afbb5a732eeb6268331aaa444f1c657b286d3"}};
 /* the firmware's own steps around an install (its site's install_app script, or none): before(midi, ui) runs before
    anything is written, may ask (ui.ask) and returns its state, or false to stop there; after(midi, ui, state) once
    the new firmware has started (it waits for it itself). A failure in after is said, the install stays done */
