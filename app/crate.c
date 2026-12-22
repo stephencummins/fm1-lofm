@@ -181,7 +181,7 @@ static int crate_sysex(const uint8_t *p, uint32_t n)
         break;
     }
     case 0x06: {
-        static const uint8_t none[4] = {0, 0, 0, 0};
+        uint8_t none[4] = {0, 0, 0, 0};          /* on the stack: the flash is written from RAM only, and a const is in flash */
         if (slot >= CRATE_SLOTS)
             break;
         a[1] = 5;
