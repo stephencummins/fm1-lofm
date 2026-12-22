@@ -68,6 +68,7 @@ about  Eight records with a wind chime on them: five glockenspiel tubes struck b
 87-night-garden
 
 pack   TURF SMOKE
+added  2026-12-22
 about  Six records from the west of Ireland: slow airs, a jig and a reel taken slowly, in the old modes, on a nylon guitar, a piano and the tape strings, the glockenspiel for a harp's top strings. All Lo-FM's own tunes.
 10-soft-day
 11-half-door
@@ -77,6 +78,7 @@ about  Six records from the west of Ireland: slow airs, a jig and a reel taken s
 15-long-evening
 
 pack   TULIP GLASS
+added  2026-12-22
 about  Six records from the Bosphorus: the makams Hicaz, Kürdi, Nihavend and Uşşak, as near as a piano's twelve notes come to them, over Düyek and Sofyan on a darbuka, with a soprano saxophone, a nylon guitar and the strings. All Lo-FM's own tunes. All but GULL ROOF need Lo-FM 0.5.0.
 92-ferry-wake
 93-lodos
@@ -86,6 +88,7 @@ about  Six records from the Bosphorus: the makams Hicaz, Kürdi, Nihavend and U�
 97-last-ferry
 
 pack   MUSTARD FIELD
+added  2026-12-22
 about  Six records inspired by Punjabi folk and bhangra: the dhol's chaal laid back, a harmonium pumping chords on the off-beat, a tumbi with the tune and a glockenspiel picking its riff, in Bhairavi, Pahari and the minor. All Lo-FM's own tunes, made by an outsider: corrections from Punjabi listeners are welcome. All but MONSOON need Lo-FM 0.5.0.
 30-rooftop
 31-kite-string
