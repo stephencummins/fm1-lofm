@@ -114,6 +114,7 @@
   .slots button.out canvas { opacity: .28; }
   .slots button.out::after { content: "\00d7"; position: absolute; inset: 0; display: grid; place-items: center; font: 600 clamp(40px, 6vw, 64px)/1 var(--mono); color: var(--holly); pointer-events: none; }
   .slots canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  .slots .other { box-sizing: border-box; height: 100%; display: grid; place-items: center; padding: 24px 5px 6px; border: 1px solid var(--rule); overflow: hidden; text-align: center; overflow-wrap: anywhere; font: 11px/1.25 var(--mono); color: var(--ink); }
   .slots .n { position: absolute; left: 0; top: 0; font: 500 11.5px/1 var(--mono); padding: 4px 5px; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); pointer-events: none; }
   .mine .acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .mine .btn:disabled { opacity: .4; cursor: default; border-color: var(--rule); }
@@ -166,10 +167,9 @@
     </section>
 
     <section class="mine" aria-labelledby="mineh">
-      <div class="top"><h2 id="mineh">On your FM-1</h2><span class="label" id="count"></span></div>
+      <div class="top"><h2 id="mineh">Your list</h2><span class="label" id="count"></span></div>
       <ol class="slots" id="slots"></ol>
       <div class="acts">
-        <button type="button" class="btn" id="connect">Connect the FM-1</button>
         <button type="button" class="btn go" id="put">Put these on the FM-1</button>
         <button type="button" class="btn" id="pick">Remove some…</button>
         <button type="button" class="btn" id="unpick" hidden>Cancel</button>
@@ -177,6 +177,15 @@
       </div>
       <progress id="bar" max="1" value="0" hidden></progress>
       <p class="say" id="say" role="status"></p>
+    </section>
+
+    <section class="mine" aria-labelledby="heldh">
+      <div class="top"><h2 id="heldh">On your FM-1</h2><span class="label" id="heldcount"></span></div>
+      <ol class="slots" id="held" hidden></ol>
+      <div class="acts">
+        <button type="button" class="btn" id="connect">Connect the FM-1</button>
+        <button type="button" class="btn" id="copy" hidden>Make this my list</button>
+      </div>
     </section>
 
     <ol class="steps">
@@ -403,16 +412,9 @@
   $("#crate").addEventListener("pointerup", drop);
   $("#crate").addEventListener("pointercancel", drop);
 
-  // ---------- the list ----------
-  function mine() {
-    var h = "";
-    for (var i = 0; i < S.slots; i++) {
-      var id = S.list[i], r = id && S.recs[id];
-      h += r ? '<li><button type="button" data-id="' + id + '" aria-label="Slot ' + (i + 1) + ": " + esc(r.name) + (S.pick ? (S.pick[id] ? ", to be removed" : ", click to remove") : "") + '"' + (S.pick ? ' aria-pressed="' + !!S.pick[id] + '"' + (S.pick[id] ? ' class="out"' : "") : "") + '><canvas width="80" height="80"></canvas></button><span class="n">' + (i + 1) + '</span></li>'
-             : '<li class="empty" aria-label="Slot ' + (i + 1) + ', empty">' + (i + 1) + '</li>';
-    }
-    $("#slots").innerHTML = h;
-    document.querySelectorAll("#slots button").forEach(function (b) {
+  // ---------- the list, and what the FM-1 holds ----------
+  function covers(where) {                // each button's cover, drawn from its record's file
+    document.querySelectorAll(where + " button").forEach(function (b) {
       file(b.dataset.id).then(function (rec) {
         var px = C.cover(rec); if (px) b.firstChild.getContext("2d").putImageData(new ImageData(px, 80, 80), 0, 0);
         var jpg = !px && C.picture(rec);
@@ -421,6 +423,36 @@
         });
       }).catch(function () {});
     });
+  }
+  function ours(d) { return d && Object.keys(S.recs).find(function (k) { return S.recs[k].crc === d.crc && S.recs[k].size === d.len; }); }
+  function known() { return S.fm ? S.fm.dir.map(ours).filter(function (id, i, a) { return id && a.indexOf(id) === i; }) : []; }
+  function holds() {                      // the FM-1's own slots, as it last gave them; one of another pressing has its name's cover
+    var dir = S.fm && S.fm.dir, n = dir ? dir.filter(Boolean).length : 0;
+    $("#held").hidden = !dir;
+    $("#heldcount").textContent = dir ? n + " of " + dir.length : "not connected";
+    var ids = known();
+    $("#copy").hidden = !ids.length || ids.join() === S.list.join();
+    $("#copy").disabled = S.busy || !!S.pick;
+    if (S.drawn === dir) return;
+    S.drawn = dir;
+    $("#held").innerHTML = (dir || []).map(function (d, i) {
+      if (!d) return '<li class="empty" aria-label="Slot ' + (i + 1) + ', empty">' + (i + 1) + '</li>';
+      var id = ours(d) || Object.keys(S.recs).find(function (k) { return S.recs[k].name === d.name; }), num = '<span class="n">' + (i + 1) + '</span></li>';
+      return id ? '<li><button type="button" data-id="' + id + '" title="' + esc(d.name) + '" aria-label="Slot ' + (i + 1) + ": " + esc(d.name) + '"><canvas width="80" height="80"></canvas></button>' + num
+                : '<li><div class="other">' + esc(d.name) + '</div>' + num;
+    }).join("");
+    covers("#held");
+  }
+  function mine() {
+    var h = "";
+    for (var i = 0; i < S.slots; i++) {
+      var id = S.list[i], r = id && S.recs[id];
+      h += r ? '<li><button type="button" data-id="' + id + '" aria-label="Slot ' + (i + 1) + ": " + esc(r.name) + (S.pick ? (S.pick[id] ? ", to be removed" : ", click to remove") : "") + '"' + (S.pick ? ' aria-pressed="' + !!S.pick[id] + '"' + (S.pick[id] ? ' class="out"' : "") : "") + '><canvas width="80" height="80"></canvas></button><span class="n">' + (i + 1) + '</span></li>'
+             : '<li class="empty" aria-label="Slot ' + (i + 1) + ', empty">' + (i + 1) + '</li>';
+    }
+    $("#slots").innerHTML = h;
+    covers("#slots");
+    holds();
     var n = S.list.length, it = S.items[S.at];
     document.querySelectorAll("#slots button").forEach(function (b) { b.classList.toggle("here", !!(it && it.rec) && b.dataset.id === it.rec.id); });
     $("#count").textContent = n + " of " + S.slots + (n >= S.slots ? " \u00b7 full" : "");
@@ -446,9 +478,17 @@
       var again = $('#slots button[data-id="' + keep + '"]'); if (again) again.focus();
       return;
     }
-    var i = S.items.findIndex(function (it) { return it.rec && it.rec.id === b.dataset.id; });
-    if (i >= 0) { go(i); $("#crate").scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+    show(b.dataset.id);
   });
+  function show(id) {
+    var i = S.items.findIndex(function (it) { return it.rec && it.rec.id === id; });
+    if (i >= 0) { go(i); $("#crate").scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+  }
+  $("#held").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) show(b.dataset.id); });
+  $("#copy").onclick = function () {
+    var odd = strangers(); S.sure = false; S.list = known(); changed();
+    say("Your list is now what the FM-1 holds" + (odd.length ? ", without " + names(odd) + ", which " + (odd.length === 1 ? "is" : "are") + " not from this store" : "") + ".");
+  };
   $("#clear").onclick = function () { S.list = []; changed(); };
   $("#pick").onclick = function () {                      // remove mode on; or, with some marked, take them off
     if (!S.pick) { S.pick = {}; mine(); say("Click the records to take off your list, then Remove. Nothing changes on the FM-1 until you put the list on."); return; }
@@ -473,7 +513,7 @@
   function names(a) { return a.length < 3 ? a.join(" and ") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
   function strangers() {                 // records on the FM-1 that are not this store's
     if (!S.fm) return [];
-    return S.fm.dir.filter(function (d) { return d && !Object.keys(S.recs).some(function (id) { return S.recs[id].crc === d.crc && S.recs[id].size === d.len; }); })
+    return S.fm.dir.filter(function (d) { return d && !ours(d); })
       .map(function (d) { return d.name; });
   }
   async function connect() {
@@ -516,10 +556,7 @@
       say("Looking for the FM-1…");
       await connect();
       if (!S.list.length) {              // an empty list starts from what the FM-1 holds
-        S.fm.dir.forEach(function (d) {
-          var id = d && Object.keys(S.recs).find(function (k) { return S.recs[k].crc === d.crc && S.recs[k].size === d.len; });
-          if (id && S.list.indexOf(id) < 0) S.list.push(id);
-        });
+        S.list = known();
         if (S.list.length) { save(); paint(); }
       }
       say(report());
@@ -534,10 +571,12 @@
       var recs = await Promise.all(S.list.map(file));
       $("#bar").hidden = false; $("#bar").value = 0;
       say("Putting them on. Leave the FM-1 plugged in…");
-      var n = await C.put(S.fm.link, recs, function (p) {
+      var n, fm = S.fm;
+      try { n = await C.put(fm.link, recs, function (p) {
         $("#bar").value = p.total ? p.sent / p.total : 1;
         if (p.slot < p.of) say("Record " + (p.slot + 1) + " of " + p.of + ": " + S.recs[S.list[p.slot]].name + (p.did === "there already" ? ", there already" : "") + "…");
-      });
+      }); }
+      catch (e) { try { fm.dir = await C.dir(fm.link, S.slots); } catch (x) { S.fm = null; } throw e; }      // it stopped part way: what it holds now, not before
       S.fm.dir = await C.dir(S.fm.link, S.slots);
       say(n ? "Done: " + (n === 1 ? "one record is" : n + " records are") + " on the FM-1. Turn PRESET to choose one." : "Done: the FM-1 holds no records now.");
     });
