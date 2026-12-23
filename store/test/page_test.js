@@ -130,6 +130,19 @@ const fake = `
   /* the list is kept, and an empty one starts from what the FM-1 holds */
   await page.reload({ waitUntil: "networkidle" });
   check(await page.$eval("#count", el => el.textContent) === "2 of 32", "the list is kept");
+  await page.evaluate(async () => {            /* a kept list, and an FM-1 that holds other records */
+    const C = window.LofmCrate, fm = window.__fm = new (window.__mock().MockFM1)();
+    for (const [s, id] of [[0, "90-ice-jazz"], [2, "08-o-holy-night"]]) { const r = new Uint8Array(await (await fetch("rec/" + id + ".lfr")).arrayBuffer()); fm.slot[s].set(r); fm.has[s] = C.read(r); }
+  });
+  await page.click("#connect");
+  await page.waitForFunction(() => /holds/.test(document.querySelector("#say").textContent));
+  await page.waitForTimeout(400);
+  const list = () => page.$$eval("#slots button", a => a.map(b => b.dataset.id).join());
+  check(await page.$$eval("#held button", a => a.map(b => b.dataset.id).join()) === "90-ice-jazz,08-o-holy-night" && await page.$eval("#heldcount", el => el.textContent) === "2 of 32", "On your FM-1 is what it holds, not the list");
+  check(await list() === "01-midwinter,05-slow-bells", "and the list is left alone: " + await list());
+  check(await page.$$eval("#held canvas", a => a.every(c => { const d = c.getContext("2d").getImageData(0, 0, 80, 80).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += d[i] + d[i + 1] + d[i + 2] > 0; return n > 3000; })), "with its covers");
+  await page.click("#copy");
+  check(await list() === "90-ice-jazz,08-o-holy-night" && await page.$eval("#copy", b => b.hidden), "Make this my list takes them over: " + await list());
   await page.click("#clear");
   await page.evaluate(async () => {            /* a home-made record in slot 5: one of the store's with another name's letter */
     const C = window.LofmCrate, rec = new Uint8Array(await (await fetch("rec/90-ice-jazz.lfr")).arrayBuffer());
@@ -144,6 +157,8 @@ const fake = `
   await page.waitForFunction(() => /holds/.test(document.querySelector("#say").textContent));
   check(/2 records: SLOW BELLS and NCE JAZZ\. NCE JAZZ is not from this store/.test(await said(page)), "a record that is not the store's is named: " + await said(page));
   check(await page.$eval("#count", el => el.textContent) === "1 of 32", "an empty list starts from what the FM-1 holds");
+  const held = () => page.$$eval("#held li", a => a.map(li => li.querySelector("button") ? li.querySelector("button").title : li.querySelector(".other") ? "?" + li.querySelector(".other").textContent : "").join("|").replace(/\|+$/, ""));
+  check(await held() === "SLOW BELLS|||||?NCE JAZZ", "On your FM-1 shows its own slots, a stranger by name: " + await held());
   check(/It runs Lo-FM DEV, build 89ABCDEF\./.test(await said(page)), "the page says which firmware the FM-1 runs: " + await said(page));
   await page.click("#put");
   await page.waitForFunction(() => /Press again/.test(document.querySelector("#say").textContent));
