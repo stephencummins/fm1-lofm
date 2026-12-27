@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* Lo-FM on the FM-1: a band on a worn record, with clean drums and bass over it (the core, ../core).
- * PLAY puts the needle down and lifts it; PRESET chooses the record (left alone, the records follow one another); K1 is FILTER (left of the middle a low pass,
+ * PLAY puts the needle down and lifts it; PRESET chooses the record (left alone, the records follow one another,
+ * unless REC is on: then this record comes round for ever); K1 is FILTER (left of the middle a low pass,
  * right a high pass), K2 WOBBLE, K3 DUST, K4 CHOP (the record cut up by itself, more and more); SELECT is the tempo; SAVE keeps the knobs for this record.
  * The sixteen white keys are the last two bars in sixteen slices: one held plays its slice over, several held play in
  * turn. The black keys are the moves (MOVE[], left to right). The screen is the track's
@@ -47,6 +48,8 @@ static int32_t tempo;                    /* SELECT: -8 .. 8, a fortieth faster o
  * every play is seeded anew. Anything touched, here or over MIDI, and the record comes round as before. */
 #define ALONE_MS 20000u
 #define RUNOUT (int)(2.4f * 44100.0f)
+static volatile uint8_t again;           /* REC: 1 a record comes round for ever, 0 the next goes on when it is left alone */
+#define ID_AGAIN 0x53455121u             /* where `again` is kept: a place in set.kept with an id of its own, in k[0] */
 static volatile uint32_t touched;        /* plat_ms at the last touch: the main loop's and the interrupt's (MIDI) */
 static volatile uint8_t moved;           /* the interrupt went on to the next record: the main loop says so */
 #define CC0 20u                          /* the knobs over MIDI: CC 20 FILTER (64 the middle), 21 WOBBLE, 22 DUST, 23 CHOP */
@@ -149,11 +152,15 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         music_out(t0);
         return;
     }
-    lf_once(!(hands | midi_hands) && plat_ms() - touched >= ALONE_MS);
+    lf_once(!again && !(hands | midi_hands) && plat_ms() - touched >= ALONE_MS);
     if (needle && was_down && w == playing && lf_ended() >= RUNOUT) {   /* run out: the next record, by itself */
-        w = (w + 1) % NTRACKS;
-        want = w;
-        moved = 1;
+        if (again)
+            playing = -1;                /* (REC pressed as it ran out: this one, from its start) */
+        else {
+            w = (w + 1) % NTRACKS;
+            want = w;
+            moved = 1;
+        }
     }
     if (!needle && was_down)
         lf_quiet();                      /* the needle lifts: its notes off, its clock stopped */
@@ -271,10 +278,35 @@ static int knobs_keep(int32_t t)         /* SAVE: 1 kept, 0 they were kept alrea
     return 1;
 }
 
+static int again_keep(void)              /* REC: kept at once. 1 kept, -1 no place for it, or the flash would not */
+{
+    settings_t was = set;
+    int32_t i, at = -1;
+    for (i = 0; i < NKEPT; i++)
+        if (set.kept[i].id == ID_AGAIN || (at < 0 && !set.kept[i].id))
+            at = i;
+    if (at < 0)
+        return -1;
+    for (i = 0; i < LF_KNOBS; i++)
+        set.kept[at].k[i] = 0;
+    set.kept[at].id = ID_AGAIN;
+    set.kept[at].k[0] = (int8_t)again;
+    if (plat_store_save(OBJ_SETTINGS, &set, sizeof set) != 0) {
+        set = was;
+        return -1;
+    }
+    return 1;
+}
+
 static void settings_load(void)
 {
     int32_t i, k, t, bad = plat_store_load(OBJ_SETTINGS, &set, sizeof set) != (int)sizeof set || set.magic != SET_MAGIC;
+    again = 0;
     for (i = 0; i < NKEPT && !bad; i++) {
+        if (set.kept[i].id == ID_AGAIN) {
+            again = set.kept[i].k[0] == 1;
+            continue;
+        }
         for (k = 0; k < LF_KNOBS && set.kept[i].id; k++)
             if (set.kept[i].k[k] > K_MAX || set.kept[i].k[k] < (k == LF_FILTER ? -K_MAX : 0))
                 set.kept[i].id = 0;
@@ -371,7 +403,7 @@ static const Tip TIPS[] = {
     {"TIP TRY", "TRY THIS", {"Hold the first", "black key. The", "record slows", "to a stop.", "Let go and it", "comes back."}, {0, AT_KEYS}},
     {"TIP TEMPO", "TEMPO", {"Turn SELECT:", "slower or faster."}, {0, AT_SELECT}},
     {"TIP SAVE", "SAVE", {"SAVE keeps the", "four knobs for", "this record.", "They come back", "with it."}, {0, AT_BUTTONS}},
-    {"TIP LEAVE", "LEAVE IT PLAYING", {"Left alone, the", "records play", "one after", "another. Touch", "it and this one", "comes round."}, {0}},
+    {"TIP LEAVE", "LEAVE IT PLAYING", {"Left alone, the", "records play one", "after another.", "Press REC and", "this one comes", "round for good."}, {0, 0, 0, 0, AT_BUTTONS}},
     {"NUMBERS", "THE NUMBERS", {0}, {0}},            /* (its lines are written as it is shown: numbers_page) */
 };
 #define NTIPS ((int32_t)(sizeof TIPS / sizeof TIPS[0]))
@@ -476,6 +508,12 @@ static void input(void)
         app_say(needle ? "PLAYING" : "STOPPED", 0);
         say_on_screen(TRACK[want]->name, -1);
     }
+    if (down & 1u << B_REC) {                /* REC: the next record goes on by itself, or this one comes round */
+        again = !again;
+        again_keep();
+        app_say(again ? "REPEAT" : "AUTO NEXT", 0);
+        say_on_screen(again ? "REPEAT" : "AUTO NEXT", -1);
+    }
     if ((e = plat_enc(EN_PRESET)) != 0) {
         int32_t w = (want + e) % NTRACKS;
         tip = -1;
@@ -531,7 +569,7 @@ static void input(void)
         k = tip < 0 ? (e > 0 ? 1 : NTIPS - 1) : (tip + e) % NTIPS;
         tip_show(k < 0 ? k + NTIPS : k);
     }
-    plat_leds((needle ? 1u << B_PLAY : 0u) | (set_dirty ? 1u << B_SAVE : 0u), 0);
+    plat_leds((needle ? 1u << B_PLAY : 0u) | (set_dirty ? 1u << B_SAVE : 0u) | (again ? 1u << B_REC : 0u), 0);
 }
 
 void app_input_only(void) { input(); }
@@ -810,6 +848,8 @@ int app_expect(const char *what, int *got)
 #endif
     else if (!strcmp(what, "dirty"))
         *got = set_dirty;
+    else if (!strcmp(what, "again"))         /* REC: 1 repeat, 0 the next by itself */
+        *got = again;
     else if (!strcmp(what, "kept"))          /* this record has knobs kept */
         *got = kept_at(want) >= 0;
     else if (!strcmp(what, "loops"))
