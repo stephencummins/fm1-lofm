@@ -1,0 +1,46 @@
+# Buna: a tune of Lo-FM's own, grown from the piece of the same name in AISLING's Addis pack.
+# Coffee, taken slowly. D Tizita major (D E F# A B): a vibraphone over a warm organ, the congas a long way back.
+name    BUNA
+credit  Lo-FM
+shot    cover
+weather smoke
+bar     16
+tempo   70
+swing   56
+kit     congas
+drums   -13
+keys    organ
+bass    upright
+lead    vibes
+voice   50
+loop    head
+
+beat pour
+  comp   4...............
+
+beat main
+  kick   ............4.3.
+  snare  ....s...........
+  hat    2.2...2.2.2.....
+  comp   5.......n.......
+  bass   R.....5.....5...
+
+section in beat pour parts keys tune
+  chords D69 | Bm7
+  tune   -:8 A4:8@4 | -:8 F#4:8@4
+
+section head beat main parts keys tune bass drums
+  chords D69 | Bm7 | Em7 A7sus4 | D69
+  chords D69 | Gmaj7 | Em7 A7sus4 | Bm7
+  tune   A4:4@6 B4:2@5 D5:8@7 B4:2@5 | A4:4@6 F#4:4@5 E4:8@5 | F#4:2@5 A4:6@6 F#4:4@5 E4:4@5 | D4:16@5
+  tune   D5:4@6 E5:2@5 F#5:8@7 E5:2@5 | D5:4@6 B4:4@5 A4:8@5 | B4:2@5 D5:6@6 B4:4@5 A4:4@5 | F#4:6@5 E4:2@4 D4:8@5
+
+section sip beat main parts keys bass drums arp
+  chords Bm7 | Gmaj7 | Em7 A7sus4 | D69
+  arp    -:8 F#4:2@4 A4:6@4 | -:16 | -:8 B4:2@4 A4:2@3 F#4:4@3 | -:16
+
+section second beat main parts keys tune bass drums
+  chords Bm7 | Gmaj7 | D69 | A7sus4
+  chords Bm7 | Gmaj7 | Em7 A7sus4 | D69
+  tune   F#5:6@7 E5:2@5 D5:8@6 | B4:4@5 D5:12@6 | A4:2@5 B4:2@5 D5:4@6 E5:8@6 | E5:4@5 D5:4@5 B4:8@5
+  tune   F#5:4@6 A5:4@7 F#5:8@6 | E5:4@6 D5:4@5 B4:8@5 | A4:4@5 B4:4@5 A4:4@5 E4:4@4 | D4:16@5

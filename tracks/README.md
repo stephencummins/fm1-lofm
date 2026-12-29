@@ -18,7 +18,8 @@ sets the order on PRESET). It refuses a track that does not add up, and says whi
                         # 'swing 66 eighths' swings the eighths instead (jazz, not hip-hop); bars of 16 or 20
     kit     brushes     # or sticks; or (Lo-FM 0.5) darbuka or dhol, made, not recorded: on them the kick is the
                         # dum (the dhol's bass skin), the snare the tek (its treble skin; 'r' a lighter ka) and
-                        # the hats the other hand's light strokes between
+                        # the hats the other hand's light strokes between; or (0.6) congas: the kick the low
+                        # drum, the snare the high one ('r' a slap, 's' a soft one), the hats heel and toe
     drums   -9          # optional: the drums louder or quieter on this record, in dB (0 if left out)
     keys    piano       # or ep (an electric piano), organ (a small one, for a hymn), guitar (nylon strings),
                         # vibes (a vibraphone, soft mallets), strings (cellos and violas on tape, as a Mellotron plays

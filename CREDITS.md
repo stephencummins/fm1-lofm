@@ -23,7 +23,7 @@ LoFM-1 is by Stephen Cummins, under GPL-3.0-only (LICENSE).
   That library's LICENSE is the CC0 1.0 text without Creative Commons's opening notice; `tools/samples/fetch.py`
   accepts exactly those two texts.
 - **The celesta** is made by the firmware (a bar's note and the steel's short ring over it): no recording.
-- **The darbuka, the dhol, the tumbi, the harmonium, the koto, the shamisen and the kokyu** are made by the firmware too: no recordings.
+- **The darbuka, the dhol, the tumbi, the harmonium, the koto, the shamisen, the kokyu and the congas** are made by the firmware too: no recordings.
 - **In the Bleak Midwinter** is Gustav Holst's tune "Cranham" (1906; Holst died in 1934). The notes were checked
   against the Mutopia Project's public-domain score. The chords and the arrangement are LoFM-1's own.
 - **VNL-1** by pianomansam is the earlier lofi firmware for the FM-1. LoFM-1 shares none of its code; storing
@@ -83,3 +83,10 @@ Eight records, **Asagiri**, **Hanami**, **Fūrin**, **Matsuri**, **Yūdachi**, *
 the pieces of those names in AISLING's Engawa pack. Every tune is Lo-FM's own; the scales (Miyako, Hirajoshi and the
 five-note ones) are traditional. They are made by an outsider to this music: corrections are welcome. The covers are
 made from the pictures in `tools/cover-art/`.
+
+## ADDIS (records 53 to 59 and 75)
+
+BUNA, PIASSA LATE, RAIN ON TIN, ADEY ABEBA, MERKATO, ENTOTO, ABAY and LAST TAXI. Every tune is Lo-FM's own, in the
+manner of Ethiopian jazz and copied from no recording; the scales (Tizita, Bati, Ambassel and Anchihoye) are traditional,
+and here in equal temperament. They were made by an outsider and no Ethiopian musician has checked them yet: corrections
+are welcome. The cover pictures were drawn with an image generator (Google's Gemini).

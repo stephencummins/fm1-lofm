@@ -1,0 +1,42 @@
+# Adey Abeba: a tune of Lo-FM's own, grown from the piece of the same name in AISLING's Addis pack.
+# The yellow daisies of the new year. Eb Tizita major (Eb F G Bb C), in three: a vibraphone over a piano.
+name    ADEY ABEBA
+credit  Lo-FM
+shot    cover
+bar     12
+tempo   88
+swing   54
+kit     congas
+drums   -12
+keys    piano
+bass    upright
+lead    vibes
+voice   52
+loop    head
+
+beat main
+  kick   ........4.3.
+  snare  ....s.......
+  hat    3.2...2.....
+  comp   ....4...3...
+
+section in beat main parts keys
+  chords Eb6 | Abmaj7 | Eb6 | Bb7sus4
+
+section head beat main parts keys tune drums
+  chords Eb6 | Cm7 | Abmaj7 | Bb7sus4
+  chords Eb6 | Cm7 | Abmaj7 | Eb6
+  tune   Eb4:2@5 G4:2@5 Bb4:4@6 C5:4@6 | Bb4:4@5 G4:8@5 | C5:2@5 Bb4:2@5 G4:4@5 Eb4:4@5 | F4:12@5
+  tune   G4:2@5 Bb4:2@5 Eb5:8@7 | C5:4@6 Bb4:4@5 G4:4@5 | C5:4@6 Bb4:2@5 G4:2@5 F4:4@5 | Eb4:12@5
+
+section field beat main parts keys drums bells
+  chords Cm7 | Abmaj7 | Cm7 | Bb7sus4
+  bells  G5:12@3 | -:12 | Eb5:12@3 | -:12
+
+section second beat main parts keys tune drums
+  chords Abmaj7 | Eb6 | Cm7 | Bb7sus4
+  chords Abmaj7 | Eb6 | Bb7sus4 | Eb6
+  tune   C5:4@6 Eb5:4@6 F5:4@6 | G5:8@7 F5:4@5 | Eb5:4@6 C5:8@5 | Bb4:12@5
+  tune   C5:2@5 Eb5:2@6 G5:8@7 | F5:2@5 Eb5:2@5 Bb4:8@5 | C5:4@5 Bb4:4@5 F4:4@5 | Eb4:12@5
+
+section again like head

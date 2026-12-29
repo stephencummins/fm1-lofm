@@ -14,7 +14,7 @@
   };
   const WEATHER = ["none", "rain", "snow", "bubbles", "smoke", "motes"], LIGHTS = ["flicker", "twinkle", "pulse", "glow"];   /* core/lf_scene.h */
   const SHOTS = ["tree", "pond", "lot", "walk", "flakes", "window", "snowman", "sleigh", "night", "bleak", "cover"];
-  const KITS = ["sticks", "brushes", "darbuka", "dhol"];   // (darbuka, dhol, harmonium, tumbi: Lo-FM 0.5; koto, shamisen, kokyu: 0.6)
+  const KITS = ["sticks", "brushes", "darbuka", "dhol", "congas"];   // (darbuka, dhol, harmonium, tumbi: Lo-FM 0.5; koto, shamisen, kokyu, congas: 0.6)
   const KEYS = ["piano", "ep", "organ", "guitar", "vibes", "strings", "celesta", "harmonium", "koto"];
   const BASS = ["pluck", "upright"];
   const LEAD = ["keys", "trumpet", "vibes", "sax", "tumbi", "koto", "shamisen", "kokyu"];

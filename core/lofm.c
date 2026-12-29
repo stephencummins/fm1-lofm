@@ -313,7 +313,7 @@ static inline float tumbi_tick(void)
         harmonics) and the shell's hollow under it (two thirds); the strike's noise through a band-pass; and on the
         darbuka the goblet's metal, two sines at its own pitches (694 and 1307 Hz, measured from a recorded one).
         At the full rate, with the drums ---- */
-enum { SK_DUM, SK_TEK, SK_KA, SK_DAGGA, SK_TILLI, SK_TILLI_SOFT, SK_N };
+enum { SK_DUM, SK_TEK, SK_KA, SK_DAGGA, SK_TILLI, SK_TILLI_SOFT, SK_TUMBA, SK_CONGA, SK_SLAP, SK_HEEL, SK_N };
 #define NSKIN 8
 #define SKIN_GAIN 0.6f
 typedef struct { float p1, p2, p3, f, fall, fe, fdec, a1, a2, a3, env, edec, nz, nzdec, bp_lo, bp_bd, bp_f, bp_q, sa, sb, q1, q2, sh, shdec, pan; int on; } Skin;
@@ -339,6 +339,14 @@ static void skin_hit(int k, float vel, float pan)
                    s->f = 430.0f * j; s->fall = 0.08f; s->fdec = dec_ms(8.0f); s->a1 = 0.4f; s->a2 = 0.25f;
                    s->edec = dec_ms(90.0f); s->nz = 1.0f; s->nzdec = dec_ms(12.0f); bpf = 3800.0f; q = 1.6f;
                    if (k == SK_TILLI_SOFT) { vel *= 0.55f; s->edec = dec_ms(60.0f); } break;
+    /* (0.6) the congas: a thick, taut skin on a tall wooden barrel, by hand. No metal; a round tone whose pitch hardly falls */
+    case SK_TUMBA: case SK_CONGA:
+                   s->f = (k == SK_TUMBA ? 146.0f : 204.0f) * j; s->fall = 0.05f; s->fdec = dec_ms(12.0f); s->a1 = 0.85f; s->a2 = 0.16f; s->a3 = 0.1f;
+                   s->edec = dec_ms(k == SK_TUMBA ? 190.0f : 150.0f); s->nz = 0.3f; s->nzdec = dec_ms(6.0f); bpf = 850.0f; break;
+    case SK_SLAP:  s->f = 318.0f * j; s->fall = 0.06f; s->fdec = dec_ms(6.0f); s->a1 = 0.3f; s->a2 = 0.24f;
+                   s->edec = dec_ms(42.0f); s->nz = 0.95f; s->nzdec = dec_ms(13.0f); bpf = 1750.0f; q = 2.0f; break;
+    case SK_HEEL:  s->f = 186.0f * j; s->fall = 0.03f; s->fdec = dec_ms(6.0f); s->a1 = 0.3f; s->a2 = 0.08f;
+                   s->edec = dec_ms(28.0f); s->nz = 0.22f; s->nzdec = dec_ms(9.0f); bpf = 620.0f; break;
     }
     float g = vel * fm_sqrtf(vel);                         /* (a harder stroke is louder by more than its velocity) */
     s->a1 *= g; s->a2 *= g; s->a3 *= g; s->nz *= vel; s->sh *= g;
@@ -1011,7 +1019,7 @@ static void fire(void)
             note_out(LF_CH_DRUMS, drum_note(e->a), e->vel, 0.06f); break;
         case EV_HAT: drum_hit(e->a, e->vel, e->pitch, e->pan, 1); note_out(LF_CH_DRUMS, drum_note(e->a), e->vel, 0.06f); break;
         case EV_SKIN: {                                         /* (0.5) the darbuka's and the dhol's strokes; as General MIDI: congas, a floor tom, a side stick */
-            static const uint8_t GM[SK_N] = { 64, 63, 62, 41, 37, 37 };
+            static const uint8_t GM[SK_N] = { 64, 63, 62, 41, 37, 37, 64, 63, 62, 62 };
             skin_hit(e->a, e->vel, e->pan);
             if (e->a == SK_DUM || e->a == SK_DAGGA) duck = e->vel;
             note_out(LF_CH_DRUMS, GM[e->a], e->vel, 0.06f); break;
@@ -1146,7 +1154,18 @@ static void do_step(void)
     }
     float v;
     char c;
-    if ((on & LF_P_DRUMS) && t->kit >= LF_KIT_DARBUKA) {       /* (0.5) the darbuka or the dhol: the kick its dum, the snare its tek, the hats its light strokes */
+    if ((on & LF_P_DRUMS) && t->kit == LF_KIT_CONGAS) {        /* (0.6) the congas: the kick the low drum, the snare the high one, r and s slaps, the hats heel and toe */
+        if ((c = B->kick[s]) != '.') post(3.0f + 3.0f * rnds(), EV_SKIN, SK_TUMBA, (float)(c - '0') / 9.0f * (1.0f + 0.08f * rnds()), 0, 1.0f, 0.4f);
+        c = B->snare[s];
+        if (c == 'r' || c == 's') post(5.0f + 4.0f * rnds(), EV_SKIN, SK_SLAP, (c == 's' ? 0.42f : 0.62f) + 0.07f * rnds(), 0, 1.0f, 0.57f);
+        else if (c != '.') post(5.0f + 4.0f * rnds(), EV_SKIN, SK_CONGA, (float)(c - '0') / 9.0f * (1.0f + 0.08f * rnds()), 0, 1.0f, 0.57f);
+        else if ((c = B->hat[s]) != '.' && rnd() > 0.05f)
+            post(5.0f + 5.0f * rnds(), EV_SKIN, SK_HEEL, (c >= '1' && c <= '9' ? (float)(c - '0') / 9.0f : 0.3f) * (1.0f + 0.15f * rnds()), 0, 1.0f, 0.54f);
+        if ((c = B->shaker[s]) != '.')
+            post(-3.0f + 6.0f * rnds(), EV_DRUM, LF_SHAKER, (float)(c - '0') / 9.0f * (1.0f + 0.15f * rnds()), 0, 1.0f, 0.3f);
+        if ((c = B->sleigh[s]) != '.')
+            post(-4.0f + 8.0f * rnds(), EV_DRUM, LF_SLEIGH, (float)(c - '0') / 9.0f * SLEIGH_VEL * (1.0f + 0.2f * rnds()), 0, 1.0f + 0.02f * rnds(), 0.72f);
+    } else if ((on & LF_P_DRUMS) && t->kit >= LF_KIT_DARBUKA) {       /* (0.5) the darbuka or the dhol: the kick its dum, the snare its tek, the hats its light strokes */
         int dhol = t->kit == LF_KIT_DHOL;
         if ((c = B->kick[s]) != '.') { v = (float)(c - '0') / 9.0f * (1.0f + 0.07f * rnds());
             post(2.0f * rnds(), EV_SKIN, dhol ? SK_DAGGA : SK_DUM, v, 0, 1.0f, 0.5f); }

@@ -18,7 +18,7 @@ QUALITY = {
 }
 SHOTS = ["tree", "pond", "lot", "walk", "flakes", "window", "snowman", "sleigh", "night", "bleak", "cover"]                       # the picture: core/lf_scene.h
 KEYS = ["piano", "ep", "organ", "guitar", "vibes", "strings", "celesta", "harmonium", "koto"]    # core/lofm.h: LF_KEYS_*, in its order
-KITS = ["sticks", "brushes", "darbuka", "dhol"]                  # LF_KIT_* (darbuka, dhol, harmonium, tumbi: Lo-FM 0.5; koto, shamisen, kokyu: 0.6)
+KITS = ["sticks", "brushes", "darbuka", "dhol", "congas"]        # LF_KIT_* (darbuka, dhol, harmonium, tumbi: Lo-FM 0.5; koto, shamisen, kokyu, congas: 0.6)
 BASS = ["pluck", "upright"]                                      # LF_BASS_*
 LEAD = ["keys", "trumpet", "vibes", "sax", "tumbi", "koto", "shamisen", "kokyu"]                              # LF_LEAD_*
 WEATHER = ["none", "rain", "snow", "bubbles", "smoke", "motes"]   # core/lf_scene.h: LF_WX_*, in its order

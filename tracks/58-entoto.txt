@@ -1,0 +1,38 @@
+# Entoto: a tune of Lo-FM's own, grown from the piece of the same name in AISLING's Addis pack.
+# The hills over the city, early. E Ambassel (E F A B C): strings and a vibraphone, and no drums at all.
+name    ENTOTO
+credit  Lo-FM
+shot    cover
+weather motes
+bar     16
+tempo   62
+swing   50
+kit     brushes
+drums   -14
+keys    strings
+bass    upright
+lead    vibes
+voice   50
+loop    head
+
+beat still
+  comp   5...............
+
+section in beat still parts keys
+  chords Am | Fmaj7
+
+section head beat still parts keys tune
+  chords Am | Fmaj7 | Am/E | Esus4
+  chords Am | Fmaj7 | Esus4 | Am
+  tune   B4:10@6 C5:2@5 B4:4@5 | A4:4@5 F4:4@5 E4:8@5 | A4:4@5 B4:12@6 | F4:4@5 E4:12@5
+  tune   E5:10@7 C5:2@5 B4:4@5 | C5:4@6 B4:4@5 A4:8@5 | B4:4@5 A4:4@5 F4:8@5 | E4:16@5
+
+section mist beat still parts keys bells
+  chords Fmaj7 | Am/E | Fmaj7 | Esus4
+  bells  -:8 E5:8@3 | -:16 | -:8 C5:8@3 | -:16
+
+section second beat still parts keys tune
+  chords Fmaj7 | Am | Esus4 | Am/E
+  chords Fmaj7 | Am | Esus4 | Am
+  tune   C5:12@6 E5:4@6 | F5:4@6 E5:12@7 | B4:6@5 C5:2@5 B4:8@5 | A4:16@5
+  tune   F5:8@6 E5:4@5 C5:4@5 | B4:4@5 C5:4@5 E5:8@6 | B4:8@5 F4:8@4 | E4:16@5

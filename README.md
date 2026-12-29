@@ -51,7 +51,7 @@ loaded into a keyboard.**
 A record is a small file (8 KB at most): a tune written as text, and its cover. `tracks/` holds the tracks and its
 README the format; `tools/track.py` makes each into `build/records/NN-name.lfr`. The band a record can ask for: piano,
 electric piano, organ, harmonium, guitar, vibraphone, tape strings, celesta or koto for the keys; a plucked or an upright bass;
-a muted trumpet, saxophone, vibraphone, tumbi, koto, shamisen, kokyu or the keys for the tune; sticks, brushes, a darbuka or a dhol;
+a muted trumpet, saxophone, vibraphone, tumbi, koto, shamisen, kokyu or the keys for the tune; sticks, brushes, a darbuka, a dhol or congas;
 glockenspiel, sleigh bells and a shaker.
 
 A cover is 80 by 80 in 16 colours, or a small JPEG (a smooth cover, which can have weather but no lights).
