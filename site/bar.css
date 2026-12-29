@@ -23,10 +23,12 @@ body > .sitestrip { box-sizing: border-box; max-width: 1148px; margin: 20px auto
 .sitebar .kit > a, .sitebar .parts > summary { padding: 7px 11px 6px; text-decoration: none; white-space: nowrap; }
 .sitebar .kit > * + * { border-left: 1px solid var(--b-rule); }
 .sitebar .kit > a:hover, .sitebar .parts > summary:hover, .sitebar .parts[open] > summary { background: var(--b-panel); color: var(--b-red); }
-.sitebar .kit > a[aria-current] { background: var(--b-red); color: var(--b-on); }
-/* AISLING's parts (FM-1, FX-1, SMK-37, VOXBOX) hang under its name, a menu, as on AISLING's own bar */
+.sitebar .kit > a[aria-current], .sitebar .parts.here > summary, .sitebar .parts.here[open] > summary { background: var(--b-red); color: var(--b-on); }
+/* AISLING's parts (FM-1, SMK-37, VOXBOX) hang under its name, a menu, as on AISLING's own bar */
+.sitebar .parts:not(.here) > summary { color: var(--b-ink); }
+.sitebar .parts:not(.here) > summary:hover, .sitebar .parts:not(.here)[open] > summary { color: var(--b-red); }
 .sitebar .parts { margin: 0; padding: 0; border: 0; background: none; }
-.sitebar .parts > summary { display: block; margin: 0; color: var(--b-ink); font: inherit; letter-spacing: inherit; cursor: pointer; list-style: none; user-select: none; -webkit-user-select: none; }
+.sitebar .parts > summary { display: block; margin: 0; font: inherit; letter-spacing: inherit; cursor: pointer; list-style: none; user-select: none; -webkit-user-select: none; }
 .sitebar .parts > summary::-webkit-details-marker { display: none; }
 .sitebar .parts > summary::after { content: ""; display: inline-block; margin-left: 6px; border: 4px solid transparent; border-top-color: currentColor; border-bottom-width: 0; vertical-align: middle; opacity: .6; }
 .sitebar .parts[open] > summary::after { transform: rotate(180deg); }
@@ -34,10 +36,13 @@ body > .sitestrip { box-sizing: border-box; max-width: 1148px; margin: 20px auto
   background: var(--b-ground); border: 1px solid var(--b-rule); box-shadow: 3px 3px 0 var(--b-rule); }
 .sitebar .parts > .menu a { display: block; padding: 8px 10px 9px; white-space: normal; text-decoration: none; font: 600 15px/1.1 var(--b-display); letter-spacing: .04em; color: var(--b-ink); }
 .sitebar .parts > .menu a small { display: block; margin-top: 4px; font: 400 11.5px/1.45 var(--b-mono); letter-spacing: 0; color: var(--b-mute); }
+/* the others' menu hangs from the switch's right end; the firmware you are on is marked in it */
+.sitebar .kit > .parts:last-child > .menu { left: auto; right: -1px; }
+.sitebar .parts > .menu a[aria-current] { color: var(--b-red); box-shadow: inset 3px 0 0 var(--b-red); }
 .sitebar .parts > .menu a:hover, .sitebar .parts > .menu a:focus-visible { background: var(--b-panel); color: var(--b-red); }
 .sitebar .pages { margin: 0 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; font: 400 12.5px/1 var(--b-mono); letter-spacing: 0; }
 .sitebar .pages a, .sitebar .pages button { padding: 8px 0; color: var(--b-ink); background: none; border: 0; border-radius: 0; font: inherit; letter-spacing: inherit; cursor: pointer;
-  font-size: 12.5px !important; 
+  font-size: 12.5px !important;
   text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--b-rule); text-underline-offset: 3px; white-space: nowrap; }
 .sitebar .pages button { padding: 8px 0 !important; font-family: var(--b-mono) !important; }
 .sitebar .pages a:hover, .sitebar .pages button:hover { color: var(--b-red); }
@@ -47,3 +52,10 @@ body > .sitestrip { box-sizing: border-box; max-width: 1148px; margin: 20px auto
 .sitestrip { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin: 0; padding: 8px 16px; background: var(--b-panel); border-bottom: 1px solid var(--b-rule);
   font: 400 12.5px/1.5 "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .045em; color: var(--b-mute); }
 .sitestrip a { color: inherit; }
+
+/* five in the switch: on a telephone they are set closer, so the row still fits */
+@media (max-width: 480px) { .sitebar .kit { font-size: 13px; letter-spacing: .03em; } .sitebar .kit > a, .sitebar .parts > summary { padding: 7px 6px 6px; }
+  /* and either menu hangs from the switch's left end, so neither runs off the side */
+  .sitebar .kit { position: relative; }
+  .sitebar .kit > .parts { position: static; }
+  .sitebar .kit > .parts > .menu, .sitebar .kit > .parts:last-child > .menu { left: -1px; right: auto; } }

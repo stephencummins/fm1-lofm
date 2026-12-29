@@ -16,21 +16,33 @@ from pathlib import Path
 OPEN, CLOSE = "<!--LOFM-BAR-->", "<!--/LOFM-BAR-->"
 SOPEN, SCLOSE = "<!--LOFM-STRIP-->", "<!--/LOFM-STRIP-->"
 WIDTH = 1148                                # the sheet, as wide as AISLING's bench; the bar's own row is 32 wider
-KIT = [(None, "LO-FM", "Lo-FM: a lofi record player for the FM-1"),
-       ("https://zodiac.stephen8n.com/", "ZODIAC", "Zodiac: twelve signs that play themselves"),
-       ("https://drover.stephen8n.com/", "DROVER", "DROVER: a generative sequencer for VIBE FM")]
-# AISLING's own parts: they hang under its name in the switch, a menu, as on AISLING's own bar
-PARTS = [("https://aisling.stephen8n.com/fm1/", "FM-1", "AISLING on the M-VAVE FM-1: the instrument, to install"),
-         ("https://aisling.stephen8n.com/fx1/", "FX-1", "AISLING FX-1: an FM-1 as a USB effects box for a computer's sound"),
-         ("https://aisling.stephen8n.com/smk37/", "SMK-37", "AISLING on the M-VAVE SMK-37 Elite: 37 keys, pads and faders"),
-         ("https://aisling.stephen8n.com/voxbox/", "VOXBOX", "VOXBOX: a touch screen beside the FM-1, a kit you put together"),
-         ("https://sesh.stephen8n.com/", "SESH", "SESH: FM-1s and an SMK-37 that play together as a session band, in a pub in the browser")]
-MENU = ('<details class="parts"><summary>AISLING</summary><div class="menu">'
-        + "".join(f'<a href="{h}">{l}<small>{w}</small></a>' for h, l, w in PARTS) + '</div></details>')
+KIT = [(None, "LO-FM", "A lofi record player for the FM-1"),
+       ("https://zodiac.stephen8n.com/", "ZODIAC", "Twelve signs that play themselves, for the FM-1"),
+       ("https://drover.stephen8n.com/", "DROVER", "A generative sequencer, for VIBE FM")]
+# AISLING's own parts: they hang under its name in the switch, a menu, as on AISLING's own bar; FX-1, SESH and the gnomes
+# stand beside it, and the other firmwares hang under OTHERS
+PARTS = [("https://aisling.stephen8n.com/fm1/", "FM-1", "AISLING on the M-VAVE FM-1"),
+         ("https://aisling.stephen8n.com/smk37/", "SMK-37", "AISLING on the M-VAVE SMK-37 Elite"),
+         ("https://aisling.stephen8n.com/voxbox/", "VOXBOX", "A touch screen beside the FM-1, a kit")]
+BESIDE = [("https://aisling.stephen8n.com/fx1/", "FX-1", "AISLING FX-1: an FM-1 as an effects box"),
+          ("https://sesh.stephen8n.com/", "SESH", "SESH: FM-1s and an SMK-37 playing together as a session band"),
+          ("https://gnomes.stephen8n.com/", "GNOMES", "The gnomes: small music tools in the browser")]
+
+
+def switch(home, front):
+    """The switch, for a page whose way to this site's front page is `home`; `front`: it is that page."""
+    now = ' aria-current="page"' if front else ' aria-current="true"'
+    menu = lambda word, cls, items: f'<details class="parts{cls}"><summary>{word}</summary><div class="menu">{items}</div></details>'
+    return (menu("AISLING", "", "".join(f'<a href="{h}">{l}<small>{w}</small></a>' for h, l, w in PARTS))
+            + "".join(f'<a href="{h}" title="{w}">{l}</a>' for h, l, w in BESIDE)
+            + menu("OTHERS", " here", "".join(f'<a href="{h or home}"{"" if h else now}>{l}<small>{w}</small></a>' for h, l, w in KIT)))
+
+
 # the menu is shut by a click elsewhere or by Escape, as AISLING's menus are
-SHUT = ('<script>(function () { var g = document.querySelector(".sitebar .parts"); if (!g) return; '
-        'document.addEventListener("click", function (e) { if (!g.contains(e.target)) g.open = false; }); '
-        'document.addEventListener("keydown", function (e) { if (e.key === "Escape" && g.open) { g.open = false; g.querySelector("summary").focus(); } }); })();</script>')
+SHUT = ('<script>(function () { var g = [].slice.call(document.querySelectorAll(".sitebar .parts")); '
+        'function shut(but) { g.forEach(function (d) { if (d !== but) d.open = false; }); } '
+        'document.addEventListener("click", function (e) { shut(e.target.closest && e.target.closest(".sitebar .parts")); }); '
+        'document.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; g.forEach(function (d) { if (d.open) { d.open = false; d.querySelector("summary").focus(); } }); }); })();</script>')
 PAGES = [("store", "store/", "Record store"), ("make", "store/make.html", "make a record"), ("emu", "emu/", "emulator"),
          ("install", "install/", "install"), ("controls", "#controls", "controls")]
 
@@ -41,8 +53,7 @@ def bar(root, current, theme="theme", h1=False):
     h1: the name is the page's."""
     home = root or "./"
     name = '<span class="name">LO-FM</span>'
-    kit = MENU + "".join(f'<a href="{h or home}" title="{what}"' + ("" if h else ' aria-current="page"' if current is None else ' aria-current="true"') + f">{label}</a>"
-                  for h, label, what in KIT)
+    kit = switch(home, current is None)
     pages = "".join(f'<a{" class=\"shop\"" if key == "store" else ""} href="{root}{h}"' + (' aria-current="page"' if key == current else "") + f">{label}</a>"
                     for key, h, label in PAGES)
     if theme:
