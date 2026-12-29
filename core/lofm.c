@@ -154,9 +154,22 @@ static inline float organ_tick(void)
 #define NGTR 8
 #define GTR_N 256
 #define GTR_GAIN 0.95f
-typedef struct { float buf[GTR_N], len, last, fb, hold; int w, on, left; } Gtr;
+/* (0.6) the koto is the same eight strings, brighter: picked close to the bridge, a brighter loop (ls), a shallow box that
+   carries little of the lowest partials, and a left hand. The hand pushes the ringing string down behind its bridge: the
+   note rises to the next of the scale and comes back, or only wavers, always up from its pitch (as AISLING 1.12 has it,
+   timed from a player's recording) */
+#define KO_RING 5.5f                                             /* to 60 dB down at D3, seconds; a high string less */
+#define KO_AT 0.28f                                              /* the pluck, then the push, seconds */
+#define KO_HELD 0.62f                                            /* and how long it is held */
+#define KO_TAU 0.055f                                            /* each of its two smoothings */
+#define KO_YURI 5.0f                                             /* the waver, a second */
+#define KO_THIN 0.6f
+#define KO_CTL 16                                                /* the hand moves once in so many samples */
+#define KO_GAIN 0.36f                                            /* as loud as the guitar on the same record */
+typedef struct { float buf[GTR_N], len, last, fb, hold; int w, on, left; float ls, len0, push, yuri, now, mid, y, t, at, held, tau; int koto, midi, ctl; } Gtr;
 static Gtr gtr[NGTR];
 static int gtr_next, gtr_on_any;
+static float ko_body, ko_lp;                                    /* the box: what it takes off, and its step */
 static void guitar_on(float midi, float secs, float vel)
 {
     Gtr *g = &gtr[gtr_next];
@@ -168,13 +181,61 @@ static void guitar_on(float midi, float secs, float vel)
     for (int i = 0; i < GTR_N; i++) g->buf[i] = 0.0f;
     for (int i = 0; i < n; i++) { lp += (rnds() - lp) * (0.3f + 0.4f * vel); g->buf[i] = lp * (0.1f + 0.9f * vel); }   /* a harder pluck is brighter */
     g->w = n; g->len = len; g->last = 0.0f; g->fb = 0.9985f - 0.25f / len; g->hold = (secs + 0.5f) * SR3;   /* (a string rings on after its note) */
-    g->left = (int)(7.0f * SR3); g->on = 1;
+    g->left = (int)(7.0f * SR3); g->on = 1; g->ls = 0.5f; g->koto = 0;
     gtr_on_any = 1;
+}
+/* sham: the shamisen, the same string on a skin: struck with a broad plectrum that hits the skin too, dry and soon gone, its
+   push quick and small (the finger on the neck, not the hand behind a bridge) */
+#define SH_RING 1.7f
+#define SH_GAIN 0.42f                                           /* as loud in the mix as the tumbi it took over from */
+#define SH_AT 0.10f
+#define SH_HELD 0.16f
+#define SH_TAU 0.028f
+static void koto_on(int midi, float secs, float vel, float push, float yuri, int sham)
+{
+    /* what the note's own partial may lose a turn (e, nepers), two fifths of it in the loop's filter, whatever the pitch:
+       so a high string rings as long as a player's does, and its bend is heard */
+    float hz = hz_of((float)midi + 0.02f * rnds()), e = 6.9f / ((sham ? SH_RING : KO_RING) * fm_exp2f((50.0f - (float)midi) * (1.0f / 30.0f)) * hz),
+          q = fm_minf(0.4f * e / (1.0f - fm_cosf(6.2831853f * hz * DT3)), 0.21f), ls = 0.5f - fm_sqrtf(0.25f - q);
+    float len = SR3 / hz - ls, lp = 0.0f, mean = 0.0f;
+    if (len < 6.0f || len > (float)(GTR_N - 4)) return;
+    Gtr *g = &gtr[gtr_next];
+    int same = 0;
+    for (int i = 0; i < NGTR; i++) if (gtr[i].on && gtr[i].koto && gtr[i].midi == midi) { g = &gtr[i]; same = 1; break; }   /* the same string again */
+    if (!same) {
+        gtr_next = (gtr_next + 1) % NGTR;
+        for (int i = 0; i < NGTR; i++) if (!gtr[i].on) { g = &gtr[i]; break; }
+    }
+    int n = (int)len + 3, d = (int)(len * (sham ? 0.06f : 0.12f)) + 1;
+    for (int i = 0; i < GTR_N; i++) g->buf[i] = 0.0f;
+    for (int i = 0; i < n; i++) {                               /* the plectrum: a sharp corner near the bridge, a little noise on it */
+        float tri = i < d ? (float)i / (float)d : (float)(n - i) / (float)(n - d);
+        lp += (1.5f * (tri - 0.5f) + (sham ? 1.0f : 0.45f) * rnds() - lp) * (0.45f + 0.5f * vel);
+        g->buf[i] = lp; mean += lp;
+    }
+    mean /= (float)n;
+    for (int i = 0; i < n; i++) g->buf[i] = (g->buf[i] - mean) * (0.1f + 0.9f * vel);
+    g->w = n; g->len = g->len0 = len; g->last = 0.0f; g->fb = 1.0f - 0.6f * e; g->hold = (secs + (sham ? 0.15f : 1.2f)) * SR3;   /* (nobody damps a koto: it rings into the next notes) */
+    g->left = (int)(7.0f * SR3); g->on = 1; g->ls = ls; g->koto = 1 + sham; g->midi = midi;
+    g->at = sham ? SH_AT : KO_AT; g->held = sham ? SH_HELD : KO_HELD; g->tau = sham ? SH_TAU : KO_TAU;
+    g->push = push; g->yuri = yuri; g->now = g->mid = g->y = g->t = 0.0f; g->ctl = KO_CTL;
+    gtr_on_any = 1;
+}
+static void koto_hand(Gtr *g)
+{
+    const float dt = (float)KO_CTL * DT3, a = dt / g->tau;
+    g->ctl = KO_CTL; g->t += dt;
+    float to = g->t > g->at && g->t < g->at + g->held ? g->push : 0.0f;
+    g->mid += a * (to - g->mid); g->now += a * (g->mid - g->now);
+    g->y += dt * 4.0f * ((g->t > g->at ? g->yuri : 0.0f) - g->y);
+    float ph = KO_YURI * g->t; ph -= (float)(int)ph;
+    float up = g->now + g->y * (0.5f - 0.5f * fm_sin_turns(ph + 0.25f));
+    g->len = (g->len0 + g->ls) * fm_exp2f(up * (-1.0f / 12.0f)) - g->ls;
 }
 static inline float guitar_tick(void)
 {
     if (!gtr_on_any) return 0.0f;
-    float out = 0.0f;
+    float out = 0.0f, ko = 0.0f, sh = 0.0f;
     int any = 0;
     for (int v = 0; v < NGTR; v++) {
         Gtr *g = &gtr[v];
@@ -182,17 +243,23 @@ static inline float guitar_tick(void)
         if (--g->left <= 0) { g->on = 0; continue; }
         if (g->hold > 0.0f) { g->hold -= 1.0f; if (g->hold <= 0.0f) { g->fb = 0.93f; if (g->left > 2000) g->left = 2000; } }   /* damped */
         any = 1;
+        if (g->koto && (g->push > 0.0f || g->yuri > 0.0f) && --g->ctl <= 0) koto_hand(g);
         float at = (float)g->w - g->len;
         int i = (int)at;
         float fr = at - (float)i, a = g->buf[i & (GTR_N - 1)], b = g->buf[(i + 1) & (GTR_N - 1)], x = a + (b - a) * fr;
-        float y = 0.5f * (x + g->last) * g->fb;
+        if (g->koto) {                                          /* (read through four samples, not two: two would dull it, and more or less so as it bends) */
+            float z = g->buf[(i - 1) & (GTR_N - 1)], c = g->buf[(i + 2) & (GTR_N - 1)];
+            x += fr * (1.0f - fr) * (1.0f / 6.0f) * ((a - z) * (2.0f - fr) + (a - b) * (2.0f - fr) + (b - a) * (1.0f + fr) + (b - c) * (1.0f + fr)) ;
+        }
+        float y = ((1.0f - g->ls) * x + g->ls * g->last) * g->fb;
         g->last = x;
         g->buf[g->w & (GTR_N - 1)] = y; g->w++;
         if (g->w >= 2 * GTR_N) g->w -= GTR_N;
-        out += y;
+        if (g->koto == 1) ko += y; else if (g->koto) sh += y; else out += y;
     }
     gtr_on_any = any;
-    return out;
+    ko_body += (ko - ko_body) * ko_lp;
+    return out + KO_GAIN * (ko - KO_THIN * ko_body) + SH_GAIN * sh;
 }
 
 /* ---- (0.5) the tumbi: one steel string, high and bright, plucked hard and short; the guitar's string, with a brighter
@@ -455,6 +522,83 @@ static inline float trumpet_tick(void)
     tpt_any = any;
     return out;
 }
+/* (0.6) the kokyu: a small three-stringed fiddle with a skin for a front, bowed. One string at a time. The bow drags the
+   string into a saw's shape, and where it stands near the bridge takes some harmonics off (a second saw against the
+   first); the skin's three resonances make it nasal and papery; the hair is heard, most as the string slips. There are no
+   frets, so a note touching the one before slides from it, and a note after a rest comes up from a little under; a long
+   note swells to its middle, and shakes only once it has settled */
+#define KY_CTL 8                                                 /* frames between looks at the hand */
+#define KY_UNDER 0.7f                                            /* semitones under, after a rest */
+#define KY_SHAKE 0.22f                                           /* semitones either way, when the shake is full */
+#define KY_GAIN 0.3f
+static struct { float ph, inc, mul, from, to, at, slide, amp, aim, vel, secs, t, shake, wander, lp, cut, dip; int on, ctl; } ky;
+static struct { float b, a1, a2, x1, x2, y1, y2; } ky_skin[3];
+static const float KY_F[3] = { 520.0f, 1150.0f, 2700.0f }, KY_Q[3] = { 2.2f, 3.5f, 3.0f }, KY_A[3] = { 0.35f, 1.6f, 1.9f };
+static void kokyu_init(void)
+{
+    for (int i = 0; i < 3; i++) {
+        float w = KY_F[i] * DT3, a = fm_sin_turns(w) / (2.0f * KY_Q[i]);
+        ky_skin[i].b = a / (1.0f + a); ky_skin[i].a1 = -2.0f * fm_cosf(6.2831853f * w) / (1.0f + a); ky_skin[i].a2 = (1.0f - a) / (1.0f + a);
+    }
+}
+static void kokyu_quiet(void)
+{
+    ZERO(ky);
+    for (int i = 0; i < 3; i++) ky_skin[i].x1 = ky_skin[i].x2 = ky_skin[i].y1 = ky_skin[i].y2 = 0.0f;
+}
+static void kokyu_on(int midi, float secs, float vel)
+{
+    int tied = ky.on && ky.t < ky.secs + 0.06f;                  /* (the bow has not left the string) */
+    float was = ky.at, gap;
+    ky.to = (float)midi; ky.from = tied ? was : ky.to - KY_UNDER; ky.at = ky.from;
+    gap = fm_fabsf(ky.to - ky.from);
+    ky.slide = tied ? 0.07f + 0.012f * fm_minf(gap, 7.0f) : 0.11f;
+    ky.dip = !tied ? 0.0f : gap < 0.5f ? 0.65f : 0.3f;           /* the bow turning round: plain on the same note again, nearly hidden in a slide */
+    ky.vel = vel; ky.secs = secs < 0.12f ? 0.12f : secs; ky.t = 0.0f; ky.on = 1; ky.ctl = 0;
+}
+static inline float ky_saw(float p, float inc)                   /* a saw with its corner rounded off, so it does not fold */
+{
+    float s = 2.0f * p - 1.0f;
+    if (p < inc) { p = p / inc; s -= p + p - p * p - 1.0f; }
+    else if (p > 1.0f - inc) { p = (p - 1.0f) / inc; s -= p * p + p + p + 1.0f; }
+    return s;
+}
+static inline float kokyu_tick(void)
+{
+    if (!ky.on) return 0.0f;
+    if (--ky.ctl <= 0) {
+        ky.ctl = KY_CTL;
+        float u = ky.t / ky.slide, left = ky.secs - ky.t, sh = 0.0f;
+        ky.at = u >= 1.0f ? ky.to : ky.from + (ky.to - ky.from) * u * u * (3.0f - 2.0f * u);
+        ky.wander += (rnds() - ky.wander) * 0.02f;               /* (a hand, not a machine) */
+        ky.shake += (5.1f + 2.0f * ky.wander) * (float)KY_CTL * DT3; if (ky.shake >= 1.0f) ky.shake -= 1.0f;
+        if (ky.secs > 0.8f) sh = fm_clampf((ky.t - 0.45f) * 1.4f, 0.0f, 1.0f) * KY_SHAKE * fm_sin_turns(ky.shake);
+        ky.inc = hz_of(ky.at + sh + 0.35f * ky.wander) * DT3;
+        u = fm_clampf(ky.t / ky.secs, 0.0f, 1.0f);
+        ky.aim = left <= 0.0f ? 0.0f : (0.3f + 0.7f * ky.vel) * (0.62f + 0.38f * fm_sin_turns(0.5f * u));
+        if (ky.t < 0.05f) ky.aim *= 1.0f - ky.dip;
+        ky.mul = (float)KY_CTL * DT3 / (left <= 0.0f ? 0.09f : ky.t < 0.05f ? 0.03f : 0.07f);
+        ky.amp += (ky.aim - ky.amp) * ky.mul;
+        ky.cut = pole3(2600.0f + 4200.0f * ky.amp);              /* a harder bow is a brighter one */
+        ky.t += (float)KY_CTL * DT3;
+        if (left < -0.7f) { kokyu_quiet(); return 0.0f; }
+    }
+    ky.ph += ky.inc; if (ky.ph >= 1.0f) ky.ph -= 1.0f;
+    float q = ky.ph + 0.11f; if (q >= 1.0f) q -= 1.0f;
+    float x = ky_saw(ky.ph, ky.inc) - 0.6f * ky_saw(q, ky.inc);
+    float hair = ky.t < 0.09f ? 0.34f : 0.13f;                   /* the bite as the bow takes hold, then the hair */
+    x = (x + hair * rnds() * (0.35f + ky.ph)) * ky.amp;
+    ky.lp += (x - ky.lp) * ky.cut;
+    x = ky.lp;
+    float out = 0.22f * x;
+    for (int i = 0; i < 3; i++) {
+        float y = ky_skin[i].b * (x - ky_skin[i].x2) - ky_skin[i].a1 * ky_skin[i].y1 - ky_skin[i].a2 * ky_skin[i].y2;
+        ky_skin[i].x2 = ky_skin[i].x1; ky_skin[i].x1 = x; ky_skin[i].y2 = ky_skin[i].y1; ky_skin[i].y1 = y;
+        out += KY_A[i] * y;
+    }
+    return KY_GAIN * out;
+}
+
 
 /* ---- the strings on tape: a section of cellos and violas, each key its own length of tape, as the tape keyboards of the 1960s
         played them. A note starts at its tape's start every time, every key is a few cents out in its own way, all of
@@ -873,6 +1017,11 @@ static void fire(void)
             note_out(LF_CH_DRUMS, GM[e->a], e->vel, 0.06f); break;
         }
         case EV_TUNE:                                           /* the tune: on its own instrument if the record names one, else on the keys */
+            if (trk->lead == LF_LEAD_KOTO || (trk->lead == LF_LEAD_KEYS && trk->keys == LF_KEYS_KOTO)) {   /* (0.6) pitch: how far the hand pushes; pan: how wide it wavers */
+                note_out(LF_CH_KEYS, e->a, e->vel * 1.8f, e->secs); koto_on(e->a, e->secs, e->vel, e->pitch, e->pan, 0); break;
+            }
+            if (trk->lead == LF_LEAD_SHAMISEN) { note_out(LF_CH_KEYS, e->a, e->vel * 1.8f, e->secs); koto_on(e->a, e->secs, e->vel, e->pitch, 0.0f, 1); break; }
+            if (trk->lead == LF_LEAD_KOKYU) { note_out(LF_CH_KEYS, e->a, e->vel * 1.8f, e->secs); kokyu_on(e->a, e->secs, e->vel); break; }
             if (trk->lead == LF_LEAD_TUMBI) { note_out(LF_CH_KEYS, e->a, e->vel * 1.8f, 0.2f); tumbi_on((float)e->a, e->secs, e->vel); break; }
             if (trk->lead == LF_LEAD_TRUMPET || trk->lead == LF_LEAD_SAX || trk->lead == LF_LEAD_VIBES || (trk->lead == LF_LEAD_KEYS && trk->keys == LF_KEYS_VIBES)) {
                 note_out(LF_CH_KEYS, e->a, e->vel * 1.8f, e->secs);
@@ -891,6 +1040,7 @@ static void fire(void)
             if (trk->keys == LF_KEYS_EP) key_on((float)e->a, e->secs, e->vel);
             else if (trk->keys == LF_KEYS_ORGAN || trk->keys == LF_KEYS_HARMONIUM) organ_on((float)e->a, e->secs, e->vel);
             else if (trk->keys == LF_KEYS_GUITAR) guitar_on((float)e->a, e->secs, e->vel);
+            else if (trk->keys == LF_KEYS_KOTO) koto_on(e->a, e->secs, e->vel, 0.0f, 0.0f, 0);
             else if (trk->keys == LF_KEYS_VIBES) vibes_on((float)e->a, e->secs, e->vel);
             else if (trk->keys == LF_KEYS_STRINGS) strings_on((float)e->a, e->secs, e->vel);
             else if (trk->keys == LF_KEYS_CELESTA) celesta_on((float)e->a, e->secs, e->vel);
@@ -908,6 +1058,7 @@ static void fire(void)
         case EV_ARP:                                            /* the other keyboard; a guitar plays its own */
             note_out(LF_CH_KEYS, e->a, e->vel * 1.8f, e->secs);
             if (trk->keys == LF_KEYS_GUITAR) guitar_on((float)e->a, e->secs, e->vel);
+            else if (trk->keys == LF_KEYS_KOTO) koto_on(e->a, e->secs, e->vel, e->pitch, e->pan, 0);
             else if (trk->keys != LF_KEYS_PIANO) piano_on((float)e->a, e->secs, e->vel);
             else key_on((float)e->a, e->secs, e->vel);
             break;
@@ -942,6 +1093,36 @@ static const LfChord *chord_after(int slot)                    /* the chord afte
     return &trk->section[sec + 1 < trk->n_sections ? sec + 1 : trk->loop_to].chord[0];
 }
 #define SLEIGH_VEL 0.65f
+/* (0.6) the koto's scale is the notes its record's tunes use: a push goes to the next of them, one or two semitones up,
+   and the sweep runs down them */
+#define KO_LONG 0.8f                                            /* the left hand has time for a note this long, seconds */
+#define KO_SWEEP 3                                              /* steps: the sweep, before the note it falls onto */
+static unsigned ko_scale;
+static int ko_in(int n) { return (int)(ko_scale >> (n % 12)) & 1; }
+static void koto_scale(const LfTrack *t)
+{
+    ko_scale = 0;
+    for (int k = 0; k < t->n_sections; k++)
+        for (int i = 0; i < t->section[k].n_tune; i++) ko_scale |= 1u << (t->section[k].tune[i].note % 12);
+}
+static float koto_push(const LfNote *n, int s, float least)     /* how far an accented note this long is pushed; 0: not */
+{
+    return n->vel >= 6 && span(s, n->len) >= least ? ko_in(n->note + 1) ? 1.0f : ko_in(n->note + 2) ? 2.0f : 0.0f : 0.0f;
+}
+static float koto_semi(const LfNote *n, int s)                  /* the koto's own: only ever a semitone. A whole tone is a hard press near the
+                                                                   bridge, and not in the tuning's usual pieces (a player's correction) */
+{
+    float p = koto_push(n, s, KO_LONG);
+    return p == 1.0f ? p : 0.0f;
+}
+static void koto_sweep(const LfNote *n, int s)                  /* quick and light, down the strings onto the note */
+{
+    int up[8], k = 0;
+    for (int m = n->note + 1; k < 8 && m < n->note + 25; m++) if (ko_in(m)) up[k++] = m;
+    float gap = span(s, KO_SWEEP) * 1000.0f / (float)(k + 1);
+    for (int i = 0; i < k; i++)
+        post(18.0f + gap * (float)(i + 1), EV_TUNE, up[k - 1 - i], (float)n->vel / 9.0f * (0.34f + 0.02f * (float)i), 0.3f, 0.0f, 0.0f);
+}
 static void do_step(void)
 {
     const LfTrack *t = trk;
@@ -1012,17 +1193,24 @@ static void do_step(void)
         post(4.0f + 3.0f * rnds(), EV_BASS, n, 0.8f + 0.1f * rnds(), until(B->bass, s) * 0.92f, 1.0f, 0.5f);
     }
     if ((on & LF_P_KEYS) && (c = B->comp[s]) != '.' && (c != 'n' || fresh)) {
-        float secs = until(B->comp, s) * 0.96f, lag = 6.0f + 8.0f * rnd(), strum = 9.0f + 14.0f * rnd();
+        float secs = until(B->comp, s) * 0.96f, lag = 6.0f + 8.0f * rnd(), strum = 9.0f + 14.0f * rnd() + (t->keys == LF_KEYS_KOTO ? 30.0f : 0.0f);   /* (a koto's chord is rolled) */
         v = c == 'n' ? 0.55f : (float)(c - '0') / 9.0f;
         for (int i = 0; i < 4 && ch->n[i]; i++)
             post(lag + strum * (float)i, EV_KEY, ch->n[i], v * (0.4f + 0.1f * rnds()), secs, 1.0f, 0.5f);
     }
+    int koto = t->lead == LF_LEAD_KOTO || (t->lead == LF_LEAD_KEYS && t->keys == LF_KEYS_KOTO);
     if (on & LF_P_TUNE)
         for (int i = 0; i < S->n_tune; i++) {
             const LfNote *n = &S->tune[i];
+            if (koto && n->vel >= 8 && n->at == at + KO_SWEEP) koto_sweep(n, s);
             if (n->at == at) {                                  /* the tune sits a little behind the beat */
                 float lag = 8.0f + 22.0f * rnd(), vv = (float)n->vel / 9.0f * (0.9f + 0.1f * rnds());
-                post(lag, EV_TUNE, n->note, vv, span(s, n->len), 1.0f, 0.5f);
+                float push = 1.0f, yuri = 0.5f;
+                if (koto) {                                     /* a long note: pushed if it is accented, or else wavering */
+                    push = koto_semi(n, s);
+                    yuri = span(s, n->len) >= KO_LONG && push == 0.0f ? 0.35f : 0.0f;
+                } else if (t->lead == LF_LEAD_SHAMISEN) push = 0.5f * koto_push(n, s, 0.4f);   /* (half as far) */
+                post(lag, EV_TUNE, n->note, vv, span(s, n->len), push, yuri);
                 if (t->lead == LF_LEAD_TUMBI && n->vel >= 7 && n->len >= 2) {   /* (0.5) the tumbi's triple: an accented note picked three times,
                                                                                    TU-tu-tu, in the time of two steps */
                     float third = span(s, 2) * (1000.0f / 3.0f);
@@ -1042,7 +1230,10 @@ static void do_step(void)
     if (on & LF_P_ARP)
         for (int i = 0; i < S->n_arp; i++) {
             const LfNote *n = &S->arp[i];
-            if (n->at == at) post(5.0f + 10.0f * rnd(), EV_ARP, n->note, (float)n->vel / 9.0f * (0.45f + 0.08f * rnds()), span(s, n->len), 1.0f, 0.5f);
+            if (n->at == at) {
+                float push = t->keys == LF_KEYS_KOTO ? koto_semi(n, s) : 1.0f;   /* (a koto's answers bend as its tune does) */
+                post(5.0f + 10.0f * rnd(), EV_ARP, n->note, (float)n->vel / 9.0f * (0.45f + 0.08f * rnds()), span(s, n->len), push, t->keys == LF_KEYS_KOTO ? 0.0f : 0.5f);
+            }
         }
     if (on & LF_P_BELLS)
         for (int i = 0; i < S->n_bell; i++) {
@@ -1055,7 +1246,7 @@ void lf_init(float sr, uint32_t seed)
 {
     SR = sr; DT = 1.0f / sr; SR3 = sr / 3.0f; DT3 = 3.0f / sr;
     mq_n = mq_r = mq_at = n_noff = clk_run = midi_live = once = ended = 0; noff_due = INT32_MAX;
-    K.bass_glide = pole3(18.0f); K.bass_att = pole3(90.0f); K.bass_gate = 1.0f - DT3 / 1.4f; K.bass_rel = 1.0f - DT3 / 0.07f;
+    ko_lp = pole3(350.0f); kokyu_init(); K.bass_glide = pole3(18.0f); K.bass_att = pole3(90.0f); K.bass_gate = 1.0f - DT3 / 1.4f; K.bass_rel = 1.0f - DT3 / 0.07f;
     K.bass_pluck = 1.0f - DT3 / 0.09f; K.key_att = pole3(250.0f); K.key_rel = 1.0f - DT3 / 0.16f; K.key_bark = 1.0f - DT3 / 0.55f;
     K.key_tine = 1.0f - DT3 / 0.2f; K.piano_rel = 1.0f - DT3 / 0.2f; K.drift = pole3(0.35f); K.rec_hp = pole3(110.0f);
     K.turn = DT3 / 1.8f; K.flut = 7.3f * DT3; K.trem = 4.4f * DT3;
@@ -1081,7 +1272,7 @@ void lf_play(const LfTrack *t)
     ZERO(vib); ZERO(vib_hold); vib_next = vib_any = 0; vib_ph = 0.0f; ZERO(tpt); ZERO(tpt_hold); tpt_i = tpt_any = 0; tpt_ph = 0.0f;
     ZERO(str); ZERO(str_hold); ZERO(str_inc); str_next = str_any = 0; str_slow = str_fast = 0.0f; ZERO(cel); cel_next = cel_any = 0;
     ZERO(upr); ZERO(upr_hold); upr_i = upr_any = 0;
-    ZERO(skin); skin_next = skin_any = 0; ZERO(tum); tum_next = tum_any = 0; org_reed = t->keys == LF_KEYS_HARMONIUM; turk = t->kit == LF_KIT_DARBUKA; ZERO(tpt_bend);
+    ZERO(skin); skin_next = skin_any = 0; ZERO(tum); tum_next = tum_any = 0; org_reed = t->keys == LF_KEYS_HARMONIUM; turk = t->kit == LF_KIT_DARBUKA; ZERO(tpt_bend); ko_body = 0.0f; koto_scale(t); kokyu_quiet();
     ring_w = 0; ZERO(ring_set); hd.lag = hd.dlag = 0.0f; hd_old = hd; xf = loop_len = loop_n = shot_n = slot_len = 0;
     chops = chop_at = 0;
     chop_slot = show_slice = -1; hush = hush_aim = 1.0f; held_keys = moves = 0; held_i = 0; stop_rate = 1.0f; beat_heard = 0.0f;
@@ -1214,7 +1405,7 @@ void lf_render(float *lr, int n)
         if (++slow_n >= 3) {                                    /* every third frame: the band, onto the record; and the bass */
             slow_n = 0;
             record_slow(keys_tick() * 0.3f + piano_tick() * 0.34f + bells_tick() * 0.28f + organ_tick() * ORG_GAIN + guitar_tick() * GTR_GAIN + rec_tick() * REC_GAIN
-                        + vibes_tick() * VIB_GAIN + strings_tick() * STR_GAIN + celesta_tick() * CEL_GAIN + trumpet_tick() * TPT_GAIN + tumbi_tick() * TUM_GAIN, trk->steps);
+                        + vibes_tick() * VIB_GAIN + strings_tick() * STR_GAIN + celesta_tick() * CEL_GAIN + trumpet_tick() * TPT_GAIN + tumbi_tick() * TUM_GAIN + kokyu_tick(), trk->steps);
             bass_a = bass_b; bass_b = bass_tick() * 0.16f + upright_tick() * UPR_GAIN;
         }
         float rec = record_fast();

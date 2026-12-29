@@ -1,0 +1,41 @@
+# Yūdachi (an evening shower): a tune of Lo-FM's own, for the ENGAWA pack, grown from the piece of the same name in AISLING's.
+# A sudden evening shower. E and the koto's Miyako notes (E F A B C): a koto under the eaves, its long notes pushed up to the next of the scale.
+name    YUUDACHI
+credit  Lo-FM
+shot    cover
+weather rain
+bar     16
+tempo   80
+swing   57
+kit     brushes
+drums   -15
+keys    koto
+bass    upright
+voice   52
+loop    head
+
+beat alone
+  comp   5.....3.n.......
+
+beat main
+  kick   2.......1.1.....
+  snare  ....2.......2...
+  hat    1.1.1.1.1.1.1.11
+  comp   5.....3.n.......
+  bass   R.......5.......
+
+section in beat alone parts keys
+  chords Esus4 | Fmaj7 | Am | Esus4
+
+section head beat main parts keys tune bass drums
+  chords Esus4 | Fmaj7 | Am | Esus4
+  chords Am | Fmaj7 | Fmaj7 Esus4 | Esus4
+  tune   E5:4 C5:2@5 B4:8@6 -:2 | A4:2@5 B4:4@5 F4:4@5 -:6 | A4:4@5 B4:2@5 C5:6 B4:4@5 | E4:12@6 -:4
+  tune   E5:6@6 C5:2@5 A4:6@5 -:2 | F5:4@6 E5:4@5 C5:6@5 -:2 | A4:2@5 C5:2@5 B4:4@5 A4:2@4 F4:6@5 | -:4 E4:12@8
+
+section play like head parts all
+  arp    -:16 | -:12 C5:2@4 E5:2@4 | -:16 | -:8 B4:2@4 A4:2@4 F4:2@3 E4:2@4
+  arp    -:14 C5:2@4 | -:16 | -:16 | -:8 E5:2@4 C5:2@4 B4:2@3 A4:2@3
+
+section drift beat main parts keys bass drums
+  chords Esus4 | Fmaj7 | Am | Esus4

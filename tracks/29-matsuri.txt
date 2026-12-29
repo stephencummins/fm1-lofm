@@ -1,0 +1,44 @@
+# Matsuri: a tune of Lo-FM's own, for the ENGAWA pack, grown from the piece of the same name in AISLING's.
+# A summer festival, heard from the next street. A in five notes: a shamisen, a harmonium, and a big drum's own beat.
+name    MATSURI
+credit  Lo-FM
+shot    cover
+bar     16
+tempo   104
+swing   52
+kit     dhol
+drums   -15
+keys    harmonium
+lead    shamisen
+bass    pluck
+voice   52
+loop    head
+
+beat alone
+  comp   4...............
+
+beat main
+  kick   3...3...3.3.3...
+  snare  ......r.......r.
+  comp   4.......n.......
+  bass   R.......R...5...
+
+beat run
+  kick   3...3...3.3.3.2.
+  snare  ..r...r......r.r
+  comp   4.......n.......
+  bass   R.......R...5...
+
+section in beat main parts keys drums
+  chords Am7 | Am7
+
+section head beat main parts keys tune bass drums
+  chords Am7 | C6 | Gsus2 | Am7
+  chords Am7 | C6 | Gsus2 | Am7
+  tune   A4:2 C5:2 D5:2 E5:4@6 D5:2@5 E5:2@5 -:2 | G5:4@6 E5:2@5 D5:2@5 C5:2@5 A4:4@5 -:2 | D5:2@5 E5:2@5 G5:4@6 E5:2@5 D5:2@5 E5:4@5 | A4:8@5 -:8
+  tune   A4:2 C5:2 D5:2 E5:4@6 D5:2@5 E5:2@5 -:2 | A5:4@6 G5:2@5 E5:2@5 G5:4@6 E5:4@5 | D5:2@5 E5:2@5 D5:2@5 C5:2@5 D5:4@6 G4:4@5 | A4:8@5 -:8
+
+section play like head beat run parts keys tune bass drums
+
+section drift beat main parts keys bass drums
+  chords Am7 | C6 | Gsus2 | Am7

@@ -23,14 +23,22 @@ sets the order on PRESET). It refuses a track that does not add up, and says whi
     keys    piano       # or ep (an electric piano), organ (a small one, for a hymn), guitar (nylon strings),
                         # vibes (a vibraphone, soft mallets), strings (cellos and violas on tape, as a Mellotron plays
                         # them), celesta (steel bars and felt hammers; `voice 60` or so sits its chords well),
-                        # (0.5) harmonium (reeds and a bellows)
+                        # (0.5) harmonium (reeds and a bellows), (0.6) koto (thirteen strings, let ring; as
+                        # the tune, see below)
     lead    trumpet     # optional: who plays the tune. trumpet (a Harmon mute in it; one note at a time, and a note
                         # lasts about a second and a half at most), sax (a soprano saxophone, played the same
                         # way), vibes, (0.5) tumbi (one bright steel string; a note
-                        # @7 or harder, two steps or longer, is picked three times, TU-tu-tu), or keys (the keys, if left out)
+                        # @7 or harder, two steps or longer, is picked three times, TU-tu-tu), (0.6) koto, (0.6) shamisen (dry; a note @6 or harder
+                        # and 0.4 s or longer is bent up a little and back), (0.6) kokyu (bowed: see below), or keys (the keys, if left out)
     bass    upright     # optional: a double bass, recorded. pluck (the plucked string the engine makes) if left out
     voice   52          # optional: the lowest note of the keys' chords (MIDI; 52 is the E below middle C)
     loop    head        # the section played after the last one
+
+A koto's tune is played with the left hand too: a note of 0.8 s or longer that is @6 or harder is pushed up a
+semitone and let back, where the scale (the notes the record's tunes use) has a note there; any other long one wavers. A note @8 or harder is led into by a sweep across the strings: leave the three steps before it empty.
+
+A kokyu slides: a note that touches the one before is slid to from it, and a note after a rest comes up from a little
+under. Long notes swell, and waver once settled. Leave a rest where the bow should lift.
 
 A **beat** is one bar of patterns, a character a step, `.` for nothing:
 

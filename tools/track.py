@@ -17,10 +17,10 @@ QUALITY = {
     "add9": (0, 4, 7, 2),
 }
 SHOTS = ["tree", "pond", "lot", "walk", "flakes", "window", "snowman", "sleigh", "night", "bleak", "cover"]                       # the picture: core/lf_scene.h
-KEYS = ["piano", "ep", "organ", "guitar", "vibes", "strings", "celesta", "harmonium"]    # core/lofm.h: LF_KEYS_*, in its order
-KITS = ["sticks", "brushes", "darbuka", "dhol"]                  # LF_KIT_* (darbuka, dhol, harmonium, tumbi: Lo-FM 0.5)
+KEYS = ["piano", "ep", "organ", "guitar", "vibes", "strings", "celesta", "harmonium", "koto"]    # core/lofm.h: LF_KEYS_*, in its order
+KITS = ["sticks", "brushes", "darbuka", "dhol"]                  # LF_KIT_* (darbuka, dhol, harmonium, tumbi: Lo-FM 0.5; koto, shamisen, kokyu: 0.6)
 BASS = ["pluck", "upright"]                                      # LF_BASS_*
-LEAD = ["keys", "trumpet", "vibes", "sax", "tumbi"]                              # LF_LEAD_*
+LEAD = ["keys", "trumpet", "vibes", "sax", "tumbi", "koto", "shamisen", "kokyu"]                              # LF_LEAD_*
 WEATHER = ["none", "rain", "snow", "bubbles", "smoke", "motes"]   # core/lf_scene.h: LF_WX_*, in its order
 LIGHTS = ["flicker", "twinkle", "pulse", "glow"]                 # LF_LIGHT_*: 1 on
 BEATS = {16: 4, 12: 2, 20: 5}                                   # beats in a bar, by its steps

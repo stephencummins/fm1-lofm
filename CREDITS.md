@@ -23,7 +23,7 @@ LoFM-1 is by Stephen Cummins, under GPL-3.0-only (LICENSE).
   That library's LICENSE is the CC0 1.0 text without Creative Commons's opening notice; `tools/samples/fetch.py`
   accepts exactly those two texts.
 - **The celesta** is made by the firmware (a bar's note and the steel's short ring over it): no recording.
-- **The darbuka, the dhol, the tumbi and the harmonium** are made by the firmware too: no recordings.
+- **The darbuka, the dhol, the tumbi, the harmonium, the koto, the shamisen and the kokyu** are made by the firmware too: no recordings.
 - **In the Bleak Midwinter** is Gustav Holst's tune "Cranham" (1906; Holst died in 1934). The notes were checked
   against the Mutopia Project's public-domain score. The chords and the arrangement are LoFM-1's own.
 - **VNL-1** by pianomansam is the earlier lofi firmware for the FM-1. LoFM-1 shares none of its code; storing
@@ -76,3 +76,10 @@ Eighteen records from the store, six in the old modes of Irish music, six in Tur
 notes come to them) and six inspired by Punjabi folk and bhangra. Every tune is Lo-FM's own; the rhythms Düyek, Sofyan
 and the chaal are traditional. They are made by an outsider to these traditions: corrections are welcome. The covers
 are made by `tools/scene_covers.py` from the pictures in `tools/cover-art/`.
+
+## ENGAWA (records 26 to 29 and 36 to 39)
+
+Eight records, **Asagiri**, **Hanami**, **Fūrin**, **Matsuri**, **Yūdachi**, **Tsukimi**, **Kitakaze** and **Yuki**, after
+the pieces of those names in AISLING's Engawa pack. Every tune is Lo-FM's own; the scales (Miyako, Hirajoshi and the
+five-note ones) are traditional. They are made by an outsider to this music: corrections are welcome. The covers are
+made from the pictures in `tools/cover-art/`.

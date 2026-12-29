@@ -14,10 +14,10 @@
   };
   const WEATHER = ["none", "rain", "snow", "bubbles", "smoke", "motes"], LIGHTS = ["flicker", "twinkle", "pulse", "glow"];   /* core/lf_scene.h */
   const SHOTS = ["tree", "pond", "lot", "walk", "flakes", "window", "snowman", "sleigh", "night", "bleak", "cover"];
-  const KITS = ["sticks", "brushes", "darbuka", "dhol"];   // (darbuka, dhol, harmonium, tumbi: Lo-FM 0.5)
-  const KEYS = ["piano", "ep", "organ", "guitar", "vibes", "strings", "celesta", "harmonium"];
+  const KITS = ["sticks", "brushes", "darbuka", "dhol"];   // (darbuka, dhol, harmonium, tumbi: Lo-FM 0.5; koto, shamisen, kokyu: 0.6)
+  const KEYS = ["piano", "ep", "organ", "guitar", "vibes", "strings", "celesta", "harmonium", "koto"];
   const BASS = ["pluck", "upright"];
-  const LEAD = ["keys", "trumpet", "vibes", "sax", "tumbi"];
+  const LEAD = ["keys", "trumpet", "vibes", "sax", "tumbi", "koto", "shamisen", "kokyu"];
   const PARTS = { keys: 1, bass: 2, drums: 4, tune: 8, bells: 16, arp: 32, all: 63, none: 0 };
   const PATTERN = { kick: "123456789", snare: "123456789rs", hat: "123456789oRr", foot: "123456789",
                     shaker: "123456789", sleigh: "123456789", comp: "123456789n", bass: "R5oan" };
