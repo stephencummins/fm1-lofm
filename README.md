@@ -21,6 +21,7 @@ puts records on the FM-1 over USB, and from the record maker, a page where you w
 | Control | Does |
 |---|---|
 | PLAY | puts the needle down, and lifts it |
+| REC | this record comes round for ever, instead of the next going on by itself when left alone (the button lights; kept over a restart) |
 | PRESET | chooses the record; left alone, a record runs out at its end and the next goes on |
 | K1 FILTER | left of the middle a low pass, right a high pass |
 | K2 WOBBLE | how far the record's speed wanders |

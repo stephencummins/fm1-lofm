@@ -1,0 +1,70 @@
+# REC: a record comes round for ever, or the next goes on by itself
+data build/records/02-snowflake-lucy.lfr 0x97000
+data build/records/05-slow-bells.lfr 0x99000
+data build/records/06-silvery-bells.lfr 0x9B000
+reboot
+wait 600
+expect again 0
+turn PRESET 1
+wait 300
+expect track 1
+tap REC
+wait 200
+expect again 1
+shot rec-repeat
+tap PLAY
+# untouched for four minutes: SLOW BELLS (32 s) comes round and never runs out
+wait 240000
+expect track 1
+expect playing 1
+expect loops >3
+expect ended 0
+# remembered over a restart (the simulator's keeps the record too), and so are a record's knobs kept beside it
+spin K2 3
+wait 200
+tap SAVE
+wait 200
+expect kept 1
+tap PLAY
+wait 200
+reboot
+wait 600
+expect again 1
+expect track 1
+expect kept 1
+expect wobble 10
+# off again: left alone the next goes on
+tap REC
+wait 200
+expect again 0
+shot rec-next
+tap PLAY
+wait 70000
+expect track 2
+tap PLAY
+wait 200
+reboot
+wait 600
+expect again 0
+turn PRESET -1
+wait 300
+expect track 1
+expect kept 1
+# a flash that refuses: REC still works, only not remembered
+flash_fail 1
+tap REC
+wait 100
+expect again 1
+flash_fail 0
+tap REC
+# REC in the run-out groove: this record from its start, not the next
+tap PLAY
+wait 34000
+expect ended 1
+tap REC
+wait 3500
+expect track 1
+expect ended 0
+expect again 1
+wait 90000
+expect track 1
