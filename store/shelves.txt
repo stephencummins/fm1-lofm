@@ -96,3 +96,27 @@ about  Six records inspired by Punjabi folk and bhangra: the dhol's chaal laid b
 33-tubewell
 34-monsoon
 35-moonrise
+
+pack   ENGAWA
+added  2026-12-29
+about  Eight records from a Japanese porch, one for each of a year's small moments: mist, blossom, a wind bell, a festival, a shower, the moon, the north wind, snow. With a koto whose long notes bend, a shamisen and a bowed kokyu. All Lo-FM's own tunes, made by an outsider: corrections from Japanese listeners are welcome. ASAGIRI, MATSURI, YUUDACHI, TSUKIMI and KITAKAZE need Lo-FM 0.6.0, the rest 0.5.0.
+26-asagiri
+27-hanami
+28-fuurin
+29-matsuri
+36-yuudachi
+37-tsukimi
+38-kitakaze
+39-yuki
+
+pack   ADDIS
+added  2026-12-29
+about  Eight records after Ethiopian jazz, led by a vibraphone: coffee, a late street, rain on tin roofs, yellow daisies, the market, the hills, the river, the last taxi home. Congas under most of them, and three with no bass at all. All Lo-FM's own tunes, made by an outsider: corrections from Ethiopian listeners are welcome. RAIN ON TIN and ENTOTO need Lo-FM 0.5.0, the rest 0.6.0.
+53-buna
+54-piassa-late
+55-rain-on-tin
+56-adey-abeba
+57-merkato
+58-entoto
+59-abay
+75-last-taxi

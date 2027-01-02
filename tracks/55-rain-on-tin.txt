@@ -1,0 +1,41 @@
+# Rain on Tin: a tune of Lo-FM's own, grown from the piece of the same name in AISLING's Addis pack.
+# Rain on a tin roof. C Anchihoye (C Db F Gb A): an organ and a vibraphone, brushes barely there.
+name    RAIN ON TIN
+credit  Lo-FM
+shot    cover
+weather rain
+bar     16
+tempo   72
+swing   57
+kit     brushes
+drums   -13
+keys    organ
+bass    upright
+lead    vibes
+voice   50
+loop    head
+
+beat main
+  kick   3.........2.....
+  snare  s...s...s...s...
+  comp   4.........3.....
+
+section in beat main parts tune
+  chords F#m | F
+  tune   F4:4@4 Gb4:2@4 A4:10@5 | Gb4:4@4 F4:12@4
+
+section head beat main parts keys tune drums
+  chords Dm7 | F#m | C#7#5 | F
+  chords Dm7 | F#m | C#7#5 | F
+  tune   F4:4@5 Gb4:2@5 A4:6@6 Gb4:4@5 | F4:4@5 Db4:4@5 C4:8@5 | Db4:4@5 F4:2@5 Gb4:2@5 F4:8@6 | Db4:4@5 C4:12@5
+  tune   A4:4@6 C5:2@5 Db5:6@7 C5:4@5 | A4:4@6 Gb4:4@5 A4:8@5 | F4:4@5 Gb4:2@5 F4:2@5 Db4:8@5 | C4:16@5
+
+section drip beat main parts keys drums arp
+  chords Dm7 | F#m | Dm7 | F
+  arp    -:8 A4:4@3 F4:4@3 | -:16 | -:4 C5:4@3 A4:8@3 | -:16
+
+section second beat main parts keys tune drums
+  chords F | Dm7 | F#m | C#7#5
+  chords F | Dm7 | F#m | F
+  tune   C5:8@6 Db5:4@6 C5:4@5 | A4:12@6 -:4 | Gb4:4@5 A4:4@6 Db5:8@7 | C5:4@5 A4:12@5
+  tune   F5:6@7 Db5:2@5 C5:8@6 | A4:4@5 F4:12@5 | Gb4:4@5 F4:4@5 Db4:8@5 | C4:16@5

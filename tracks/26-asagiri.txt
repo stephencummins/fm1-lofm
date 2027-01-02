@@ -1,0 +1,41 @@
+# Asagiri: a tune of Lo-FM's own, for the ENGAWA pack, grown from the piece of the same name in AISLING's.
+# Morning mist. D Hirajoshi (D E F A Bb): a koto, taking its time. Notes @6 and up that are long are pushed; @8 has the sweep before it.
+name    ASAGIRI
+credit  Lo-FM
+shot    cover
+weather smoke
+bar     16
+tempo   72
+swing   54
+kit     brushes
+drums   -18
+keys    koto
+bass    upright
+voice   50
+loop    head
+
+beat alone
+  comp   7...............
+
+beat main
+  kick   2...............
+  snare  ........2.......
+  hat    ....1.......1...
+  comp   7.......n.......
+  bass   R.........5.....
+
+section in beat alone parts keys
+  chords Dsus2 | Bbmaj7
+
+section head beat main parts keys tune bass drums
+  chords Dsus2 | Bbmaj7 | Asus4 | Dm
+  chords Dm | Bbmaj7 | Asus4 | Dsus2
+  tune   D5:4@5 E5:2@5 F5:2@5 A5:8@7 | Bb5:2@6 A5:4@6 F5:2@5 E5:2@5 D5:6@5 | A4:4@5 D5:4@6 E5:8@6 | -:4 F5:2@5 E5:2@4 D5:8@5
+  tune   A5:4@6 Bb5:4@6 A5:8@7 | F5:4@5 E5:2@5 D5:2@5 Bb4:8@5 | A4:4@5 D5:2@5 E5:2@5 A5:4@6 E5:4@5 | -:4 D5:12@8
+
+section play like head parts all
+  arp    -:12 A4:4@3 | -:16 | -:12 A4:4@3 | -:12 D4:4@3
+  arp    -:16 | -:12 D4:4@3 | -:16 | -:10 A4:2@3 D5:4@3
+
+section drift beat main parts keys bass drums
+  chords Dsus2 | Bbmaj7 | Asus4 | Dm

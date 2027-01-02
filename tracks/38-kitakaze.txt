@@ -1,0 +1,39 @@
+# Kitakaze: a tune of Lo-FM's own, for the ENGAWA pack, grown from the piece of the same name in AISLING's.
+# The north wind. B Hirajoshi (B C# D F# G), driven: a shamisen in sixteenths, strings, and the big drum a long way off.
+name    KITAKAZE
+credit  Lo-FM
+shot    cover
+weather snow
+bar     16
+tempo   112
+swing   50
+kit     dhol
+drums   -16
+keys    strings
+lead    shamisen
+bass    pluck
+voice   47
+loop    head
+
+beat alone
+  comp   4...............
+
+beat main
+  kick   3.....3...3.....
+  snare  ....r.......r.r.
+  comp   4...............
+  bass   R.....R...5.....
+
+section in beat alone parts keys
+  chords Bm | Gmaj7
+
+section head beat main parts keys tune bass drums
+  chords Bm | Gmaj7 | F#sus4 | Bm
+  chords Bm | Gmaj7 | F#sus4 | Bsus2
+  tune   B4:1@5 C#5:1@5 D5:2@6 C#5:2@5 D5:2@5 F#5:4@6 D5:1@4 D5:1@4 C#5:2@5 | G5:2@6 F#5:2@5 D5:2@5 C#5:2@5 B4:8@6 | F#4:1@5 F#4:1@4 B4:2@5 C#5:2@5 B4:2@5 C#5:4@6 F#5:4@5 | D5:2@5 C#5:2@5 B4:8@6 -:4
+  tune   F#5:1@6 F#5:1@4 F#5:2@5 G5:2@6 F#5:2@5 D5:4@5 F#5:4@5 | B5:4@6 G5:2@5 F#5:2@5 D5:8@6 | C#5:1@5 C#5:1@4 D5:2@5 C#5:2@5 B4:2@5 F#4:4@5 C#5:4@5 | B4:12@6 -:4
+
+section play like head parts keys tune bass drums
+
+section drift beat main parts keys bass drums
+  chords Bm | Gmaj7 | F#sus4 | Bm

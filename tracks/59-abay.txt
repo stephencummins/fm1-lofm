@@ -1,0 +1,41 @@
+# Abay: a tune of Lo-FM's own, grown from the piece of the same name in AISLING's Addis pack.
+# The Blue Nile at night. Eb Ambassel (Eb E Ab Bb B): an electric piano, a slow bass and a vibraphone.
+name    ABAY
+credit  Lo-FM
+shot    cover
+bar     16
+tempo   78
+swing   56
+kit     congas
+drums   -13
+keys    ep
+bass    upright
+lead    vibes
+voice   50
+loop    head
+
+beat main
+  kick   4.............3.
+  snare  ........s.......
+  hat    ....2.2.....2...
+  comp   4.....3.........
+  bass   R.......5.....5.
+
+section in beat main parts bass tune
+  chords Abm7 | Abm7
+  tune   Eb4:2@4 E4:2@4 Ab4:12@5 | -:16
+
+section head beat main parts keys tune bass drums
+  chords Abm7 | Emaj7 | Abm7 | Ebsus4
+  chords Abm7 | Emaj7 | Ebsus4 | Abm7
+  tune   Eb4:2@5 E4:2@5 Ab4:4@5 Bb4:8@6 | B4:2@5 Bb4:4@5 Ab4:10@5 | Bb4:4@6 Eb5:8@7 B4:4@5 | Bb4:16@5
+  tune   Eb5:6@7 B4:2@5 Bb4:8@6 | Ab4:4@5 B4:4@6 Ab4:8@5 | Bb4:4@5 Ab4:4@5 E4:8@5 | Eb4:16@5
+
+section bend beat main parts keys bass drums
+  chords Emaj7 | Abm7 | Emaj7 | Ebsus4
+
+section second beat main parts keys tune bass drums
+  chords Emaj7 | Abm7 | Ebsus4 | Abm7
+  chords Emaj7 | Ebsus4 | Emaj7 | Abm7
+  tune   -:4 B4:4@6 Eb5:8@7 | E5:4@6 Eb5:12@6 | Bb4:4@5 Ab4:4@5 Bb4:8@5 | B4:4@5 Ab4:12@5
+  tune   Ab5:8@7 E5:4@6 Eb5:4@6 | Bb4:16@6 | B4:4@5 Ab4:4@5 E4:8@5 | Eb4:16@5

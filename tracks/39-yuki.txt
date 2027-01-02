@@ -1,0 +1,36 @@
+# Yuki: a tune of Lo-FM's own, for the ENGAWA pack, grown from the piece of the same name in AISLING's.
+# Snow at night. F sharp Hirajoshi (F# G# A C# D): a celesta, one note at a time, and nearly nothing else.
+name    YUKI
+credit  Lo-FM
+shot    cover
+weather snow
+bar     16
+tempo   60
+swing   50
+kit     brushes
+drums   -24
+keys    celesta
+bass    upright
+voice   57
+loop    head
+
+beat alone
+  comp   3...............
+
+beat main
+  kick   1...............
+  snare  ........s.......
+  comp   3...............
+  bass   R...............
+
+section in beat alone parts keys
+  chords F#m | Dmaj7
+
+section head beat main parts keys tune bass drums
+  chords F#m | Dmaj7 | C#sus4 | F#sus2
+  chords Dmaj7 | F#m | C#sus4 | F#m
+  tune   F#5:8@5 D5:8@5 | C#5:12@5 -:4 | -:4 A4:4@4 G#4:8@4 | F#4:12@5 -:4
+  tune   A5:8@5 F#5:8@4 | C#5:12@5 -:4 | -:8 D5:4@4 C#5:4@4 | F#4:12@4 -:4
+
+section drift beat main parts keys bass drums
+  chords F#m | Dmaj7 | C#sus4 | F#sus2
